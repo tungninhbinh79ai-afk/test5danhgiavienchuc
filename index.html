@@ -221,6 +221,32 @@
   </div>
 </div>
 
+
+<div id="cloudModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <h3>Cấu hình Đồng bộ Đám mây (Đa thiết bị &amp; Trình duyệt)</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('cloudModal')">Đóng</button>
+    </div>
+    <div class="alert alert-info" style="font-size:12.5px;">
+      Mặc định trình duyệt chỉ lưu dữ liệu cục bộ (<code>localStorage</code>) trên từng máy. Để <strong>mật khẩu đã đổi</strong> và <strong>phiếu đánh giá KPI</strong> tự động đồng bộ trên mọi máy tính, điện thoại và trình duyệt khác nhau, hãy dán đường dẫn <strong>Google Apps Script Web App URL</strong> của nhà trường vào ô bên dưới.
+    </div>
+    <div class="form-group">
+      <label>Đường dẫn Google Apps Script Web App URL</label>
+      <input id="cloudUrlInput" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div id="cloudStatusMsg" class="alert hidden" style="font-size:12px;"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+      <button class="btn btn-primary btn-sm" onclick="saveCloudConfig()">Lưu cấu hình &amp; Kiểm tra kết nối</button>
+      <button class="btn btn-success btn-sm" onclick="syncFromCloud(true)">Tải dữ liệu mới nhất về máy</button>
+      <button class="btn btn-outline btn-sm" onclick="pushToCloud(true)">Đẩy toàn bộ dữ liệu lên đám mây</button>
+    </div>
+    <div style="border-top:1px solid #e2e8f0;padding-top:10px;font-size:12px;color:#475569;">
+      <strong>Lưu ý:</strong> Đã đính kèm sẵn tệp <code>Code.gs</code> trong gói ZIP này để thầy/cô tạo nhanh API trên Google Sheets trong 2 phút.
+    </div>
+  </div>
+</div>
+
 <div id="addStaffModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-header"><h3>Thêm viên chức mới</h3><button class="btn btn-outline btn-sm" onclick="closeModal('addStaffModal')">Đóng</button></div>
@@ -255,6 +281,7 @@
     <div class="topbar-right">
       <span class="save-badge" id="saveBadge">Đã lưu</span>
       <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="showHub()">Chọn Năm / Quý</button>
+      <button id="btnCloudSync" class="btn btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="openCloudModal()">Đồng bộ đám mây</button>
       <button id="btnAdminReset" class="btn btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="openAdminResetModal()">Cấp lại MK <span id="resetCountBadge" class="badge-red hidden">0</span></button>
       <button class="btn btn-danger btn-sm" onclick="logout()">Thoát</button>
     </div>
@@ -569,6 +596,108 @@
 const DEFAULT_PW = 'Nguyendu1976@';
 const STORAGE_KEY = 'kpi_thpt_nguyendu_v5';
 
+const CLOUD_URL_KEY = 'kpi_thpt_nguyendu_cloud_url';
+const DEFAULT_CLOUD_URL = ''; // Dán Web App URL Google Apps Script của trường vào đây để dùng chung cho mọi thiết bị ngay khi mở web
+
+function getCloudUrl() {
+  return (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '').trim();
+}
+
+function setCloudStatus(text, type = 'info') {
+  const el = document.getElementById('cloudStatusMsg');
+  if (!el) return;
+  el.className = `alert alert-${type}`;
+  el.textContent = text;
+  el.classList.remove('hidden');
+}
+
+function openCloudModal() {
+  document.getElementById('cloudUrlInput').value = getCloudUrl();
+  document.getElementById('cloudModal').classList.remove('hidden');
+  document.getElementById('cloudStatusMsg').classList.add('hidden');
+}
+
+function saveCloudConfig() {
+  const url = document.getElementById('cloudUrlInput').value.trim();
+  if (url && !url.startsWith('https://script.google.com/')) {
+    setCloudStatus('Vui lòng nhập đúng đường dẫn Google Apps Script Web App URL (bắt đầu bằng https://script.google.com/).', 'danger');
+    return;
+  }
+  localStorage.setItem(CLOUD_URL_KEY, url);
+  if (url) {
+    syncFromCloud(true);
+  } else {
+    setCloudStatus('Đã xóa đường dẫn đám mây. Ứng dụng đang chạy ở chế độ lưu cục bộ trên thiết bị này.', 'warning');
+  }
+}
+
+async function syncFromCloud(showAlert = false) {
+  const url = getCloudUrl();
+  if (!url) return false;
+  try {
+    const res = await fetch(url + '?action=getAll&t=' + Date.now(), { method: 'GET' });
+    const data = await res.json();
+    if (data && data.ok && data.state) {
+      // Merge cloud passwords (priority to cloud so changed passwords persist everywhere)
+      state.passwords = Object.assign({}, state.passwords || {}, data.state.passwords || {});
+      state.resetRequests = data.state.resetRequests || state.resetRequests || [];
+      if (typeof data.state.htxs25 === 'boolean') state.htxs25 = data.state.htxs25;
+      if (data.state.yearData) {
+        Object.keys(data.state.yearData).forEach(y => {
+          if (!state.yearData[y]) {
+            state.yearData[y] = data.state.yearData[y];
+          } else {
+            if (Array.isArray(data.state.yearData[y].staff) && data.state.yearData[y].staff.length) {
+              state.yearData[y].staff = data.state.yearData[y].staff;
+            }
+            state.yearData[y].records = Object.assign({}, state.yearData[y].records || {}, data.state.yearData[y].records || {});
+          }
+        });
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (showAlert) setCloudStatus('Đã tải dữ liệu & mật khẩu mới nhất từ đám mây thành công.', 'success');
+      const b = document.getElementById('saveBadge');
+      if (b) b.textContent = 'Đã đồng bộ đám mây';
+      return true;
+    }
+    if (showAlert) setCloudStatus('Kết nối thành công nhưng chưa có dữ liệu trên Sheet. Hãy bấm "Đẩy toàn bộ dữ liệu lên đám mây".', 'warning');
+  } catch (e) {
+    if (showAlert) setCloudStatus('Không thể kết nối tới Google Apps Script URL. Kiểm tra lại quyền triển khai ("Anyone").', 'danger');
+  }
+  return false;
+}
+
+let pushTimer = null;
+function scheduleCloudPush() {
+  if (!getCloudUrl()) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => pushToCloud(false), 1200);
+}
+
+async function pushToCloud(showAlert = false) {
+  const url = getCloudUrl();
+  if (!url) return false;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'saveAll', state })
+    });
+    const data = await res.json();
+    if (data && data.ok) {
+      if (showAlert) setCloudStatus('Đã lưu toàn bộ mật khẩu và dữ liệu KPI lên đám mây thành công.', 'success');
+      const b = document.getElementById('saveBadge');
+      if (b) b.textContent = 'Đã lưu đám mây';
+      return true;
+    }
+    if (showAlert) setCloudStatus('Máy chủ đám mây trả về lỗi khi lưu.', 'danger');
+  } catch (e) {
+    if (showAlert) setCloudStatus('Lỗi đẩy dữ liệu lên đám mây: ' + e.message, 'danger');
+  }
+  return false;
+}
+
+
 const STATUS_META = {
   draft:              { label:'Nháp (Đang tự chấm)', cls:'st-draft' },
   submitted_to_dept:  { label:'Đã gửi Tổ trưởng', cls:'st-submitted_to_dept' },
@@ -730,6 +859,7 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch (e) { try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {} }
   const b = document.getElementById('saveBadge'); if (b) b.textContent = `Đã lưu (${hh}:${mm})`;
+  scheduleCloudPush();
 }
 function getStaff(email) { return state.yearData[activeYear].staff.find(s => s.email === email) || currentUser; }
 function getRecord(email, year = activeYear, quarter = activeQuarter) {
@@ -753,10 +883,15 @@ function getRecord(email, year = activeYear, quarter = activeQuarter) {
 
 function togglePw(id, btn) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; btn.textContent = el.type === 'password' ? 'Hiện' : 'Ẩn'; }
 function fillDemo(email) { document.getElementById('loginEmail').value = email; document.getElementById('loginPw').value = DEFAULT_PW; }
-function handleLogin() {
+async function handleLogin() {
   const email = document.getElementById('loginEmail').value.trim().toLowerCase();
   const pw = document.getElementById('loginPw').value;
-  const alertEl = document.getElementById('loginAlert'); alertEl.innerHTML = '';
+  const alertEl = document.getElementById('loginAlert');
+  if (getCloudUrl()) {
+    alertEl.innerHTML = '<div class="alert alert-info">Đang kiểm tra mật khẩu từ máy chủ đám mây...</div>';
+    await syncFromCloud(false);
+  }
+  alertEl.innerHTML = '';
   const user = state.yearData[activeYear].staff.find(s => s.email.toLowerCase() === email);
   if (!user) { alertEl.innerHTML = '<div class="alert alert-danger">Email không tồn tại.</div>'; return; }
   const savedPw = state.passwords[email];
@@ -767,13 +902,16 @@ function handleLogin() {
   if (pw !== savedPw) { alertEl.innerHTML = '<div class="alert alert-danger">Mật khẩu không đúng.</div>'; return; }
   currentUser = user; activeStaffEmail = user.email; enterApp();
 }
-function submitNewPassword() {
+async function submitNewPassword() {
   const p1 = document.getElementById('newPw1').value, p2 = document.getElementById('newPw2').value;
   const al = document.getElementById('changePwAlert');
   if (p1.length < 8) { al.innerHTML = '<div class="alert alert-danger">Tối thiểu 8 ký tự.</div>'; return; }
   if (p1 === DEFAULT_PW) { al.innerHTML = '<div class="alert alert-danger">Phải khác MK mặc định.</div>'; return; }
   if (p1 !== p2) { al.innerHTML = '<div class="alert alert-danger">Mật khẩu không khớp.</div>'; return; }
-  state.passwords[currentUser.email.toLowerCase()] = p1; saveState(); closeModal('changePwModal'); activeStaffEmail = currentUser.email; enterApp();
+  state.passwords[currentUser.email.toLowerCase()] = p1;
+  saveState();
+  if (getCloudUrl()) { await pushToCloud(false); }
+  closeModal('changePwModal'); activeStaffEmail = currentUser.email; enterApp();
 }
 function openResetRequestModal() { document.getElementById('resetReqModal').classList.remove('hidden'); }
 function submitResetRequest() {
@@ -798,6 +936,7 @@ function enterApp() {
   document.getElementById('appShell').classList.remove('hidden');
   document.getElementById('userBanner').textContent = `${currentUser.name} • ${currentUser.title} • ${currentUser.dept}`;
   document.getElementById('hubGreeting').textContent = `Xin chào, ${currentUser.name} (${currentUser.title})`;
+  document.getElementById('btnCloudSync').classList.toggle('hidden', currentUser.role !== 'ADMIN');
   document.getElementById('btnAdminReset').classList.toggle('hidden', currentUser.role !== 'ADMIN');
   document.getElementById('adminAddYearWrap').classList.toggle('hidden', currentUser.role !== 'ADMIN');
   document.getElementById('tabSummaryBtn').classList.toggle('hidden', currentUser.role === 'SELF');
