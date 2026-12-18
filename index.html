@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hệ thống Đánh giá, Xếp loại Viên chức (KPI) - THPT Nguyễn Du</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-light: #eff6ff;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+  button, input, select, textarea { font-family: inherit; font-size: 14px; }
+  .hidden { display: none !important; }
+
+  /* Login */
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%); }
+  .login-card { width: 100%; max-width: 440px; background: var(--card); border-radius: 16px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  .login-brand { text-align: center; margin-bottom: 20px; }
+  .login-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--primary-light); color: var(--primary-dark); font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  .login-brand h1 { margin: 4px 0; font-size: 20px; color: var(--primary-dark); }
+  .login-brand p { margin: 0; color: var(--muted); font-size: 13px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 13px; }
+  .input-row { position: relative; display: flex; }
+  .form-control { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; outline: none; background: #fff; }
+  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.15); }
+  .toggle-pw { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 8px; border: 1px solid transparent; font-weight: 600; cursor: pointer; transition: .15s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-block { width: 100%; }
+  .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pill { font-size: 11px; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; cursor: pointer; color: #334155; }
+  .pill:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+  .alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+  .alert-danger { background: var(--danger-bg); color: var(--danger); }
+  .alert-success { background: var(--success-bg); color: var(--success); }
+  .alert-warning { background: var(--warning-bg); color: var(--warning); }
+  .alert-info { background: var(--primary-light); color: var(--primary-dark); }
+
+  /* Header */
+  .topbar { background: var(--primary-dark); color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .topbar-title { font-weight: 700; font-size: 15px; }
+  .topbar-sub { font-size: 12px; opacity: 0.85; }
+  .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .save-badge { font-size: 12px; background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 999px; }
+  .badge-red { background: #ef4444; color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 11px; margin-left: 4px; }
+
+  .container { max-width: 1240px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--card); border-radius: 12px; border: 1px solid #e2e8f0; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary-dark); }
+  .card h3 { margin: 14px 0 8px; font-size: 15px; color: #1e293b; }
+
+  /* Hub */
+  .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .hub-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .hub-step { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; margin-right: 6px; }
+  .quarter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .q-btn { padding: 10px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; text-align: left; }
+  .q-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+  .q-btn small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .dropzone { border: 2px dashed #94a3b8; border-radius: 10px; padding: 16px; text-align: center; background: #f8fafc; cursor: pointer; }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: var(--primary-light); }
+  .file-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .file-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #f1f5f9; border-radius: 6px; font-size: 12px; }
+
+  /* Tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px; }
+  .tab-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; color: var(--muted); }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; }
+  th { background: #e2e8f0; color: #0f172a; font-weight: 700; text-align: center; }
+  tr.axis-row td { background: #eff6ff; font-weight: 700; color: var(--primary-dark); }
+  .num { text-align: right; white-space: nowrap; }
+  .center { text-align: center; }
+  .kpi-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
+  .stat-box .lbl { font-size: 12px; color: var(--muted); }
+  .stat-box .val { font-size: 22px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .modal { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-header h3 { margin: 0; color: var(--primary-dark); }
+
+  @media (max-width: 640px) {
+    .quarter-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 8px 12px; }
+  }
+  @media print {
+    .topbar, .tabs, .no-print { display: none !important; }
+    body { background: #fff; }
+    .card { border: none; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN VIEW ==================== -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-badge">SỞ GD&ĐT NINH BÌNH</div>
+      <h1>TRƯỜNG THPT NGUYỄN DU</h1>
+      <p>Hệ thống Đánh giá, Xếp loại chất lượng Viên chức (KPI)<br>Theo QĐ 444 &amp; QĐ 445/QĐ-THPTND (NĐ 233/2026/NĐ-CP)</p>
+    </div>
+    <div id="loginAlert"></div>
+    <div class="form-group">
+      <label for="loginEmail">Email công vụ (@c3nguyendu.edu.vn)</label>
+      <input id="loginEmail" type="email" class="form-control" placeholder="ví dụ: hieutruong@c3nguyendu.edu.vn" />
+    </div>
+    <div class="form-group">
+      <label for="loginPw">Mật khẩu</label>
+      <div class="input-row">
+        <input id="loginPw" type="password" class="form-control" placeholder="Nhập mật khẩu..." />
+        <button type="button" class="toggle-pw" onclick="togglePw('loginPw', this)">Hiện</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="handleLogin()">Đăng nhập hệ thống</button>
+    <div style="text-align:center; margin-top:10px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="openResetRequestModal()">Quên mật khẩu / Đề nghị BGH cấp lại</button>
+    </div>
+    <div style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:12px;">
+      <div style="font-size:12px; color:#475569; font-weight:600;">Tài khoản mẫu (MK mặc định: <code>Nguyendu1976@</code>):</div>
+      <div class="demo-pills">
+        <span class="pill" onclick="fillDemo('hieutruong@c3nguyendu.edu.vn')">Hiệu trưởng (ADMIN)</span>
+        <span class="pill" onclick="fillDemo('biendv@c3nguyendu.edu.vn')">PHT Đỗ Văn Biền</span>
+        <span class="pill" onclick="fillDemo('buitrongnd@c3nguyendu.edu.vn')">PHT Bùi Văn Trọng</span>
+        <span class="pill" onclick="fillDemo('duongptt@c3nguyendu.edu.vn')">TT Lý-Hóa-Sinh</span>
+        <span class="pill" onclick="fillDemo('antd@c3nguyendu.edu.vn')">GV Trần Đại An</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CHANGE PASSWORD MODAL ==================== -->
+<div id="changePwModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Bắt buộc đổi mật khẩu lần đầu</h3>
+    </div>
+    <div class="alert alert-warning">Để bảo mật tài khoản, bạn cần đổi mật khẩu mới (tối thiểu 8 ký tự và khác mật khẩu mặc định <code>Nguyendu1976@</code>).</div>
+    <div id="changePwAlert"></div>
+    <div class="form-group">
+      <label>Mật khẩu mới</label>
+      <div class="input-row">
+        <input id="newPw1" type="password" class="form-control" />
+        <button type="button" class="toggle-pw" onclick="togglePw('newPw1', this)">Hiện</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Nhập lại mật khẩu mới</label>
+      <div class="input-row">
+        <input id="newPw2" type="password" class="form-control" />
+        <button type="button" class="toggle-pw" onclick="togglePw('newPw2', this)">Hiện</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="submitNewPassword()">Lưu mật khẩu mới &amp; Tiếp tục</button>
+  </div>
+</div>
+
+<!-- ==================== RESET REQUEST MODAL ==================== -->
+<div id="resetReqModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Đề nghị Ban Giám hiệu cấp lại mật khẩu</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('resetReqModal')">Đóng</button>
+    </div>
+    <div class="form-group">
+      <label>Email công vụ cần cấp lại</label>
+      <input id="reqEmail" type="email" class="form-control" placeholder="ví dụ: antd@c3nguyendu.edu.vn" />
+    </div>
+    <div class="form-group">
+      <label>Lý do / Ghi chú</label>
+      <textarea id="reqReason" class="form-control" rows="2" placeholder="Quên mật khẩu, đề nghị đặt lại về mặc định..."></textarea>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="submitResetRequest()">Gửi yêu cầu đến Ban Giám hiệu</button>
+  </div>
+</div>
+
+<!-- ==================== ADMIN MANAGE RESET MODAL ==================== -->
+<div id="adminResetModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Quản lý cấp lại mật khẩu (BGH)</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('adminResetModal')">Đóng</button>
+    </div>
+    <div id="adminResetList"></div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="appShell" class="hidden">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-title">KPI VIÊN CHỨC - THPT NGUYỄN DU</div>
+        <div class="topbar-sub" id="userBanner">-</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="save-badge" id="saveBadge">Đã lưu</span>
+      <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="showHub()">Màn hình chọn Năm/Quý</button>
+      <button id="btnAdminReset" class="btn btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="openAdminResetModal()">Cấp lại MK <span id="resetCountBadge" class="badge-red hidden">0</span></button>
+      <button class="btn btn-danger btn-sm" onclick="logout()">Thoát</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ========== HUB SCREEN (POST-LOGIN) ========== -->
+    <section id="hubView">
+      <div class="card" style="background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;">
+        <h2 style="color:#fff;margin-bottom:4px;" id="hubGreeting">Xin chào</h2>
+        <p style="margin:0;opacity:.92;font-size:13px;">Vui lòng chọn <strong>Năm học</strong>, <strong>Quý đánh giá</strong> và <strong>tải lên Phiếu giao nhiệm vụ (Biểu mẫu 02)</strong> trước khi vào chấm điểm KPI.</p>
+      </div>
+
+      <div class="hub-grid">
+        <!-- Step 1: Year -->
+        <div class="hub-card">
+          <div><span class="hub-step">1</span><strong>Chọn Năm học</strong></div>
+          <select id="hubYearSelect" class="form-control" onchange="onYearChange(this.value)"></select>
+          <div id="hubYearNote" class="alert alert-info" style="margin:0;"></div>
+          <div id="adminAddYearWrap" class="hidden" style="display:flex;gap:6px;">
+            <input id="newYearInput" class="form-control" placeholder="VD: 2027-2028" />
+            <button class="btn btn-outline btn-sm" onclick="addNewYear()">+ Năm</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Quarter -->
+        <div class="hub-card">
+          <div><span class="hub-step">2</span><strong>Chọn Quý đánh giá</strong></div>
+          <div class="quarter-grid" id="hubQuarterGrid"></div>
+        </div>
+
+        <!-- Step 3: Upload Assignment -->
+        <div class="hub-card">
+          <div><span class="hub-step">3</span><strong>Tải Phiếu giao nhiệm vụ (BM02)</strong></div>
+          <div class="dropzone" id="bm02Dropzone" onclick="document.getElementById('bm02Input').click()">
+            <div style="font-weight:600;color:#1e3a8a;">Bấm chọn hoặc kéo thả tệp vào đây</div>
+            <div style="font-size:12px;color:#64748b;">Hỗ trợ .docx, .pdf, .jpg, .png (chọn nhiều tệp)</div>
+            <input id="bm02Input" type="file" multiple accept=".doc,.docx,.pdf,.png,.jpg,.jpeg" class="hidden" onchange="handleBM02Upload(this.files)" />
+          </div>
+          <div id="bm02FileList" class="file-list"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="downloadBM02Template()">Tải mẫu BM02 (.doc)</button>
+            <button class="btn btn-outline btn-sm" onclick="loadSampleTasks()">Nạp nhiệm vụ mẫu theo vị trí</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:20px;">
+        <button class="btn btn-primary" style="padding:12px 32px;font-size:16px;" onclick="enterWorkspace()">Vào không gian chấm điểm KPI →</button>
+      </div>
+    </section>
+
+    <!-- ========== WORKSPACE VIEW (4 TABS) ========== -->
+    <section id="workspaceView" class="hidden">
+      <div class="tabs no-print">
+        <button class="tab-btn active" data-tab="tabB" onclick="switchTab('tabB')">1. Phần B – Nhiệm vụ (70đ)</button>
+        <button class="tab-btn" data-tab="tabA" onclick="switchTab('tabA')">2. Phần A – Tiêu chí chung (30đ)</button>
+        <button class="tab-btn hidden" id="tabSummaryBtn" data-tab="tabSummary" onclick="switchTab('tabSummary')">3. Tổng hợp &amp; Xếp loại</button>
+        <button class="tab-btn" data-tab="tabExport" onclick="switchTab('tabExport')">4. Xuất biểu mẫu &amp; Sao lưu</button>
+      </div>
+
+      <!-- TAB 1: PART B -->
+      <div id="tabB" class="tab-panel">
+        <div class="kpi-summary">
+          <div class="stat-box"><div class="lbl">Năm học / Quý</div><div class="val" style="font-size:16px;" id="wsPeriod">-</div></div>
+          <div class="stat-box"><div class="lbl">Tổng điểm giao (Phần B)</div><div class="val" id="bAssignedTotal">70.00</div></div>
+          <div class="stat-box"><div class="lbl">Điểm đạt Phần B</div><div class="val" id="bScoreTotal">0.00</div></div>
+          <div class="stat-box"><div class="lbl">Tạm tính Tổng (A + B)</div><div class="val" id="abScorePreview">0.00</div></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">Bảng theo dõi &amp; tính điểm KPI theo quý (Biểu mẫu 03)</h2>
+            <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;">
+              <select id="activeStaffSelect" class="form-control hidden" style="width:auto;" onchange="onStaffSelectChange(this.value)"></select>
+              <button class="btn btn-outline btn-sm" onclick="toggleHomeroom(true)">Có chủ nhiệm (T3)</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleHomeroom(false)">Không chủ nhiệm (T3)</button>
+              <button class="btn btn-primary btn-sm" onclick="addTaskRow()">+ Thêm đầu việc</button>
+            </div>
+          </div>
+          <div class="alert alert-info" style="font-size:12px;">
+            Công thức theo QĐ 444 &amp; QĐ 445: <strong>KPI (%) = SL × 20% + CL × 65% + TĐ × 15%</strong>. Điểm đạt = Điểm giao × KPI ÷ 100 (làm tròn 02 chữ số thập phân). Không có minh chứng KPI = 0%.
+          </div>
+          <div class="table-wrap">
+            <table id="partBTable">
+              <thead>
+                <tr>
+                  <th style="width:75px;">Trục / Mã</th>
+                  <th>Tên sản phẩm, công việc</th>
+                  <th style="width:65px;">Điểm giao</th>
+                  <th style="width:65px;">SL (%)</th>
+                  <th style="width:65px;">CL (%)</th>
+                  <th style="width:65px;">TĐ (%)</th>
+                  <th style="width:70px;">KPI (%)</th>
+                  <th style="width:75px;">Điểm đạt</th>
+                  <th style="width:150px;">Minh chứng</th>
+                  <th class="no-print" style="width:45px;">Xóa</th>
+                </tr>
+              </thead>
+              <tbody id="partBBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PART A -->
+      <div id="tabA" class="tab-panel hidden">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0;">Tiêu chí chung (Biểu mẫu 07 – Tối đa 30.00 điểm)</h2>
+              <div style="font-size:12px;color:#475569;">A1: 10.00đ | A2: 15.00đ (2d.1 = 1.50đ, 2d.2 = 1.50đ) | A3: 5.00đ</div>
+            </div>
+            <div class="no-print" style="display:flex;gap:8px;align-items:center;">
+              <strong style="color:var(--primary-dark);font-size:16px;">Tổng A: <span id="aScoreTotal">0.00</span>/30.00</strong>
+              <button class="btn btn-success btn-sm" onclick="setAllPartAGood()">Đặt tất cả mức Tốt (30/30đ)</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:65px;">Mã</th>
+                  <th>Nội dung tiêu chí</th>
+                  <th style="width:70px;">Tối đa</th>
+                  <th style="width:150px;">Mức chấm</th>
+                  <th style="width:70px;">Điểm</th>
+                  <th style="width:170px;">Ghi chú / Minh chứng</th>
+                </tr>
+              </thead>
+              <tbody id="partABody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SUMMARY & RANKING -->
+      <div id="tabSummary" class="tab-panel hidden">
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 style="margin:0;">Tổng hợp &amp; Đối chiếu xếp loại (BM04 / BM06)</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <label style="font-size:13px;"><input type="checkbox" id="htxs25Toggle" onchange="toggleHTXS25(this.checked)" /> Áp dụng trần HTXS 25% (trường đạt HTXS)</label>
+              <button class="btn btn-primary btn-sm" onclick="openAddStaffModal()">+ Thêm viên chức</button>
+            </div>
+          </div>
+          <div id="htxsStats" class="alert alert-info"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Họ và tên</th>
+                  <th>Email</th>
+                  <th>Tổ chuyên môn</th>
+                  <th>Nhóm tương đồng</th>
+                  <th>Điểm A</th>
+                  <th>Điểm B (Quý)</th>
+                  <th>Tổng (A+B)</th>
+                  <th>Đề xuất xếp loại</th>
+                </tr>
+              </thead>
+              <tbody id="summaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: EXPORT & BACKUP -->
+      <div id="tabExport" class="tab-panel hidden">
+        <div class="card">
+          <h2>Xuất biểu mẫu hành chính &amp; Sao lưu dữ liệu</h2>
+          <p style="color:#475569;font-size:13px;">Lưu ý: Dữ liệu được lưu cục bộ trên trình duyệt thiết bị này. Khi đổi máy tính hoặc nộp kết quả về Tổ trưởng/Ban Giám hiệu, vui lòng dùng nút <strong>Sao lưu (.json)</strong>.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+            <button class="btn btn-primary" onclick="window.print()">In / Lưu PDF</button>
+            <button class="btn btn-success" onclick="exportWordDoc()">Tải Phiếu Word (.doc)</button>
+            <button class="btn btn-outline" onclick="exportCSV()">Xuất Excel (.csv UTF-8)</button>
+            <button class="btn btn-outline" onclick="exportJSON()">Sao lưu (.json)</button>
+            <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">Nhập / Gộp (.json)</button>
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" onchange="importJSON(this.files[0])" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ADD STAFF MODAL -->
+<div id="addStaffModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Thêm viên chức mới</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('addStaffModal')">Đóng</button>
+    </div>
+    <div class="form-group"><label>Họ và tên</label><input id="nsName" class="form-control" /></div>
+    <div class="form-group"><label>Email (@c3nguyendu.edu.vn)</label><input id="nsEmail" class="form-control" /></div>
+    <div class="form-group"><label>Tổ chuyên môn</label>
+      <select id="nsDept" class="form-control">
+        <option>Ban Giám hiệu</option>
+        <option>Tổ Toán - Tin</option>
+        <option>Tổ Ngữ văn</option>
+        <option>Tổ Sử - Địa - KT&amp;PL</option>
+        <option>Tổ Tiếng Anh</option>
+        <option>Tổ Lý - Hóa - Sinh</option>
+        <option>Tổ Công nghệ - GDTC - QP&amp;AN</option>
+        <option>Tổ Văn phòng</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Nhóm tương đồng</label>
+      <select id="nsGroup" class="form-control">
+        <option value="1">Nhóm 1: Viên chức quản lý</option>
+        <option value="2" selected>Nhóm 2: Giáo viên biên chế</option>
+        <option value="3">Nhóm 3: Viên chức hỗ trợ / GV hợp đồng</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveNewStaff()">Lưu viên chức</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_PW = 'Nguyendu1976@';
+const STORAGE_KEY = 'kpi_thpt_nguyendu_v2';
+
+const PART_A_ITEMS = [
+  // A1 (10.0)
+  { code:'A1.a', text:'Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước và quy định của cơ quan, đơn vị', max:1.0 },
+  { code:'A1.b', text:'Lập trường chính trị vững vàng; giữ gìn phẩm chất đạo đức, lối sống lành mạnh; không suy thoái', max:1.0 },
+  { code:'A1.c', text:'Thực hiện chuẩn mực đạo đức nghề nghiệp; trung thực, khách quan, công bằng trong chuyên môn', max:1.0 },
+  { code:'A1.d', text:'Không tham nhũng, tiêu cực, lãng phí; không vụ lợi; không để người thân lợi dụng vị trí công tác', max:1.0 },
+  { code:'A1.đ', text:'Tinh thần đoàn kết, hợp tác trong công tác; tích cực tham gia hoạt động tập thể', max:1.0 },
+  { code:'A1.e', text:'Tinh thần tự phê bình và phê bình; chủ động nhận diện hạn chế và khắc phục', max:1.0 },
+  { code:'A1.g', text:'Chấp hành sự phân công của tổ chức; thực hiện đầy đủ chức trách, nhiệm vụ được giao', max:1.0 },
+  { code:'A1.h', text:'Thực hiện quy định, quy chế, nội quy của Trường; trách nhiệm xây dựng tập thể', max:1.0 },
+  { code:'A1.i', text:'Thực hiện kê khai và công khai tài sản, thu nhập; cung cấp thông tin hồ sơ viên chức đúng quy định', max:1.0 },
+  { code:'A1.k', text:'Báo cáo đầy đủ, trung thực, cung cấp thông tin chính xác, khách quan với cấp trên khi yêu cầu', max:1.0 },
+  // A2 (15.0) - Note: 2d.1 = 1.5, 2d.2 = 1.5 -> Total A2 = 15.00
+  { code:'A2.a1', text:'Có kiến thức chuyên sâu, toàn diện về lĩnh vực được phân công; hiểu biết quy trình vị trí việc làm', max:2.0 },
+  { code:'A2.a2', text:'Thường xuyên cập nhật kiến thức mới, nghiên cứu, phân tích, vận dụng sáng tạo vào công việc', max:2.0 },
+  { code:'A2.a3', text:'Kỹ năng xử lý công việc độc lập, làm việc nhóm hiệu quả; sử dụng thành thạo CNTT và công cụ số', max:1.0 },
+  { code:'A2.b1', text:'Nhiệm vụ thường xuyên: vận dụng thành thạo chuyên môn xử lý công việc định kỳ; duy trì ổn định chất lượng', max:1.5 },
+  { code:'A2.b2', text:'Nhiệm vụ đột xuất: chủ động đề xuất giải pháp, phản ứng nhanh, chính xác với công việc phát sinh', max:1.5 },
+  { code:'A2.c1', text:'Trách nhiệm nghiên cứu, đề xuất, tham mưu chuyên môn; kịp thời điều chỉnh cách làm theo yêu cầu mới', max:1.5 },
+  { code:'A2.c2', text:'Tích cực ứng dụng kiến thức, công nghệ mới; cầu thị, phối hợp tốt trong hoạt động chuyên môn', max:1.5 },
+  { code:'A2.d1', text:'Thái độ chuẩn mực, chuyên nghiệp, công bằng, minh bạch với HS, cha mẹ HS và người liên hệ công tác', max:2.0 },
+  { code:'A2.d2', text:'Tinh thần hợp tác, phối hợp tốt với đồng nghiệp và các tổ, bộ phận trong thực hiện nhiệm vụ', max:2.0 },
+  // A3 (5.0)
+  { code:'A3.a', text:'Có sản phẩm, giải pháp đột phá, sáng tạo đem lại giá trị, hiệu quả thiết thực cho tổ, Trường', max:2.0 },
+  { code:'A3.b', text:'Tinh thần chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm và khắc phục sai sót', max:2.0 },
+  { code:'A3.c', text:'Chủ động quyết định trong phạm vi thẩm quyền, không né tránh; tiên phong nhận nhiệm vụ mới', max:1.0 }
+];
+// Ensure exact sum = 30.00 (adjust A2.d1/d2 to 1.50? Let's verify: A1=10, A2=2+2+1+1.5+1.5+1.5+1.5+2+2=15, A3=5 -> Total = 30.00!)
+
+const INITIAL_STAFF = [
+  { email:'hieutruong@c3nguyendu.edu.vn', name:'Nguyễn Thanh Tùng', role:'ADMIN', title:'Hiệu trưởng', dept:'Ban Giám hiệu', group:1 },
+  { email:'biendv@c3nguyendu.edu.vn', name:'Đỗ Văn Biền', role:'ADMIN', title:'Phó Hiệu trưởng', dept:'Ban Giám hiệu', group:1 },
+  { email:'buitrongnd@c3nguyendu.edu.vn', name:'Bùi Văn Trọng', role:'ADMIN', title:'Phó Hiệu trưởng', dept:'Ban Giám hiệu', group:1 },
+  { email:'thoa@c3nguyendu.edu.vn', name:'Phạm Thị Thoa', role:'DEPT', title:'Tổ trưởng CM', dept:'Tổ Toán - Tin', group:1 },
+  { email:'phanvh@c3nguyendu.edu.vn', name:'Vũ Hùng Phấn', role:'DEPT', title:'Tổ trưởng CM', dept:'Tổ Ngữ văn', group:1 },
+  { email:'trangtt@c3nguyendu.edu.vn', name:'Trần Thị Trang', role:'DEPT', title:'Tổ trưởng CM', dept:'Tổ Sử - Địa - KT&PL', group:1 },
+  { email:'tuoitt@c3nguyendu.edu.vn', name:'Trần Thị Tươi', role:'DEPT', title:'Tổ trưởng CM', dept:'Tổ Tiếng Anh', group:1 },
+  { email:'duongptt@c3nguyendu.edu.vn', name:'Phạm Thị Thùy Dương', role:'DEPT', title:'Tổ trưởng CM', dept:'Tổ Lý - Hóa - Sinh', group:1 },
+  { email:'hienpt@c3nguyendu.edu.vn', name:'Phùng Thị Thu Hiền', role:'DEPT', title:'Tổ trưởng CM', dept:'Tổ Công nghệ - GDTC - QP&AN', group:1 },
+  { email:'nganntk@c3nguyendu.edu.vn', name:'Nguyễn Thị Kim Ngân', role:'DEPT', title:'Tổ trưởng VP', dept:'Tổ Văn phòng', group:1 },
+  { email:'antd@c3nguyendu.edu.vn', name:'Trần Đại An', role:'SELF', title:'Giáo viên', dept:'Tổ Lý - Hóa - Sinh', group:2 },
+  { email:'chamnt@c3nguyendu.edu.vn', name:'Nguyễn Thị Chầm', role:'SELF', title:'Giáo viên', dept:'Tổ Lý - Hóa - Sinh', group:2 },
+  { email:'giangdh@c3nguyendu.edu.vn', name:'Đoàn Hương Giang', role:'SELF', title:'Giáo viên', dept:'Tổ Toán - Tin', group:2 },
+  { email:'anh@c3nguyendu.edu.vn', name:'Hoàng Thị Ánh', role:'SELF', title:'Giáo viên', dept:'Tổ Ngữ văn', group:2 },
+  { email:'thuha.elt@c3nguyendu.edu.vn', name:'Đặng Thị Thu Hà', role:'SELF', title:'Giáo viên', dept:'Tổ Tiếng Anh', group:2 }
+];
+
+function getDefaultTasks() {
+  return [
+    { axis:'T1', code:'PT1.301', name:'Trực tiếp giảng dạy theo TKB và KHGD tổ', assigned:17, sl:100, cl:100, td:100, files:[] },
+    { axis:'T1', code:'BP.01', name:'Thực hiện kiểm tra, chấm chữa, nhập điểm SMAS', assigned:8, sl:100, cl:90, td:100, files:[] },
+    { axis:'T2', code:'PT2.301', name:'Xây dựng KHBD chuẩn CT GDPT 2018, hồ sơ điện tử', assigned:10, sl:100, cl:100, td:100, files:[] },
+    { axis:'T3', code:'PT3.301', name:'Công tác GVCN / Phụ đạo HS chưa đạt / Ôn thi TN', assigned:10, sl:100, cl:90, td:100, files:[] },
+    { axis:'T4', code:'PT4.301', name:'Sinh hoạt chuyên môn, dự giờ, BDTX', assigned:10, sl:100, cl:100, td:100, files:[] },
+    { axis:'T5', code:'PT5.301', name:'Nghiên cứu bài học, ứng dụng CNTT/AI, học liệu số', assigned:8, sl:100, cl:90, td:100, files:[] },
+    { axis:'T6', code:'PT6.301', name:'Báo cáo định kỳ, coi/chấm thi, công tác chung', assigned:7, sl:100, cl:100, td:100, files:[] }
+  ];
+}
+
+let state = loadState();
+let currentUser = null;
+let activeYear = '2026-2027';
+let activeQuarter = 'Q2';
+let activeStaffEmail = '';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    passwords: {},
+    resetRequests: [],
+    htxs25: false,
+    yearData: {
+      '2026-2027': {
+        isTransition: true,
+        staff: JSON.parse(JSON.stringify(INITIAL_STAFF)),
+        records: {}
+      }
+    }
+  };
+}
+
+function saveState() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+  }
+  const b = document.getElementById('saveBadge');
+  if (b) b.textContent = `Đã lưu (${hh}:${mm})`;
+}
+
+function getRecord(email, year = activeYear, quarter = activeQuarter) {
+  if (!state.yearData[year]) state.yearData[year] = { isTransition: false, staff: JSON.parse(JSON.stringify(INITIAL_STAFF)), records: {} };
+  const key = `${email}__${quarter}`;
+  if (!state.yearData[year].records[key]) {
+    const partA = {};
+    PART_A_ITEMS.forEach(it => { partA[it.code] = { level: 0, note: '' }; });
+    state.yearData[year].records[key] = {
+      tasks: getDefaultTasks(),
+      partA,
+      bm02Files: []
+    };
+  }
+  return state.yearData[year].records[key];
+}
+
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? 'Hiện' : 'Ẩn';
+}
+
+function fillDemo(email) {
+  document.getElementById('loginEmail').value = email;
+  document.getElementById('loginPw').value = DEFAULT_PW;
+}
+
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('loginPw').value;
+  const alertEl = document.getElementById('loginAlert');
+  alertEl.innerHTML = '';
+
+  const staffList = state.yearData[activeYear].staff;
+  const user = staffList.find(s => s.email.toLowerCase() === email);
+  if (!user) {
+    alertEl.innerHTML = '<div class="alert alert-danger">Email không tồn tại trong danh sách Trường THPT Nguyễn Du.</div>';
+    return;
+  }
+  const savedPw = state.passwords[email];
+  if (!savedPw) {
+    if (pw !== DEFAULT_PW) {
+      alertEl.innerHTML = '<div class="alert alert-danger">Mật khẩu mặc định lần đầu là <code>Nguyendu1976@</code>.</div>';
+      return;
+    }
+    currentUser = user;
+    document.getElementById('changePwModal').classList.remove('hidden');
+    return;
+  }
+  if (pw !== savedPw) {
+    alertEl.innerHTML = '<div class="alert alert-danger">Mật khẩu không chính xác. Nếu quên, hãy bấm "Quên mật khẩu".</div>';
+    return;
+  }
+  currentUser = user;
+  activeStaffEmail = user.email;
+  enterApp();
+}
+
+function submitNewPassword() {
+  const p1 = document.getElementById('newPw1').value;
+  const p2 = document.getElementById('newPw2').value;
+  const al = document.getElementById('changePwAlert');
+  if (p1.length < 8) { al.innerHTML = '<div class="alert alert-danger">Mật khẩu phải tối thiểu 8 ký tự.</div>'; return; }
+  if (p1 === DEFAULT_PW) { al.innerHTML = '<div class="alert alert-danger">Mật khẩu mới phải khác mật khẩu mặc định.</div>'; return; }
+  if (p1 !== p2) { al.innerHTML = '<div class="alert alert-danger">Hai mật khẩu nhập lại không khớp.</div>'; return; }
+  state.passwords[currentUser.email.toLowerCase()] = p1;
+  saveState();
+  closeModal('changePwModal');
+  activeStaffEmail = currentUser.email;
+  enterApp();
+}
+
+function openResetRequestModal() {
+  document.getElementById('resetReqModal').classList.remove('hidden');
+}
+function submitResetRequest() {
+  const email = document.getElementById('reqEmail').value.trim().toLowerCase();
+  const reason = document.getElementById('reqReason').value.trim();
+  if (!email) return;
+  state.resetRequests.push({ email, reason, time: new Date().toLocaleString('vi-VN'), done: false });
+  saveState();
+  alert('Đã gửi yêu cầu cấp lại mật khẩu tới Ban Giám hiệu.');
+  closeModal('resetReqModal');
+}
+
+function openAdminResetModal() {
+  const list = document.getElementById('adminResetList');
+  const pending = state.resetRequests.filter(r => !r.done);
+  if (!pending.length) {
+    list.innerHTML = '<p style="color:#64748b;">Không có yêu cầu cấp lại mật khẩu nào đang chờ duyệt.</p>';
+  } else {
+    list.innerHTML = pending.map((r, idx) => `
+      <div class="file-item" style="margin-bottom:8px;">
+        <div><strong>${r.email}</strong><br><small>${r.reason || 'Quên MK'} (${r.time})</small></div>
+        <button class="btn btn-primary btn-sm" onclick="approveReset('${r.email}')">Đặt lại về mặc định</button>
+      </div>
+    `).join('');
+  }
+  document.getElementById('adminResetModal').classList.remove('hidden');
+}
+function approveReset(email) {
+  delete state.passwords[email.toLowerCase()];
+  state.resetRequests.forEach(r => { if (r.email === email) r.done = true; });
+  saveState();
+  updateResetBadge();
+  openAdminResetModal();
+  alert(`Đã đặt lại mật khẩu cho ${email} về mặc định (Nguyendu1976@).`);
+}
+function updateResetBadge() {
+  const cnt = state.resetRequests.filter(r => !r.done).length;
+  const b = document.getElementById('resetCountBadge');
+  b.textContent = cnt;
+  b.classList.toggle('hidden', cnt === 0);
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function logout() {
+  saveState();
+  currentUser = null;
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+}
+
+function enterApp() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  document.getElementById('userBanner').textContent = `${currentUser.name} • ${currentUser.title} (${currentUser.dept}) • Quyền: ${currentUser.role}`;
+  document.getElementById('hubGreeting').textContent = `Xin chào, ${currentUser.name} (${currentUser.title})`;
+  document.getElementById('btnAdminReset').classList.toggle('hidden', currentUser.role !== 'ADMIN');
+  document.getElementById('adminAddYearWrap').classList.toggle('hidden', currentUser.role !== 'ADMIN');
+  document.getElementById('tabSummaryBtn').classList.toggle('hidden', currentUser.role === 'SELF');
+  updateResetBadge();
+  showHub();
+}
+
+function showHub() {
+  document.getElementById('hubView').classList.remove('hidden');
+  document.getElementById('workspaceView').classList.add('hidden');
+  renderHub();
+}
+
+function renderHub() {
+  const ys = document.getElementById('hubYearSelect');
+  ys.innerHTML = Object.keys(state.yearData).map(y => `<option value="${y}" ${y===activeYear?'selected':''}>Năm học ${y}</option>`).join('');
+  document.getElementById('hubYearNote').innerHTML = state.yearData[activeYear].isTransition
+    ? '<strong>Năm học chuyển tiếp:</strong> Không chấm điểm Quý I; đánh giá KPI từ Quý II (01/12/2026) và Quý III.'
+    : 'Năm học tiêu chuẩn: Đánh giá đủ 4 quý.';
+
+  const quarters = [
+    { id:'Q1', name:'Quý I', sub: activeYear==='2026-2027' ? 'Không chấm (Chuyển tiếp)' : '01/09 - 30/11' },
+    { id:'Q2', name:'Quý II', sub:'01/12 - 28/02' },
+    { id:'Q3', name:'Quý III', sub:'01/03 - 31/05' },
+    { id:'Q4', name:'Quý IV', sub:'01/06 - 31/08' }
+  ];
+  document.getElementById('hubQuarterGrid').innerHTML = quarters.map(q => `
+    <button class="q-btn ${q.id===activeQuarter?'active':''}" onclick="selectQuarter('${q.id}')">
+      <strong>${q.name}</strong>
+      <small>${q.sub}</small>
+    </button>
+  `).join('');
+
+  renderBM02List();
+}
+
+function onYearChange(y) { activeYear = y; renderHub(); }
+function selectQuarter(q) { activeQuarter = q; renderHub(); }
+function addNewYear() {
+  const y = document.getElementById('newYearInput').value.trim();
+  if (!y || state.yearData[y]) return;
+  state.yearData[y] = { isTransition: false, staff: JSON.parse(JSON.stringify(state.yearData[activeYear].staff)), records: {} };
+  activeYear = y;
+  saveState();
+  renderHub();
+}
+
+function handleBM02Upload(files) {
+  const rec = getRecord(activeStaffEmail);
+  Array.from(files).forEach(f => {
+    rec.bm02Files.push({ name: f.name, size: (f.size/1024).toFixed(1) + ' KB', time: new Date().toLocaleDateString('vi-VN') });
+  });
+  saveState();
+  renderBM02List();
+}
+function renderBM02List() {
+  const rec = getRecord(activeStaffEmail);
+  const el = document.getElementById('bm02FileList');
+  if (!rec.bm02Files.length) {
+    el.innerHTML = '<div style="font-size:12px;color:#64748b;">Chưa có tệp Phiếu giao nhiệm vụ nào được tải lên.</div>';
+    return;
+  }
+  el.innerHTML = rec.bm02Files.map((f, i) => `
+    <div class="file-item">
+      <span>${i+1}. ${f.name} (${f.size})</span>
+      <button class="btn btn-outline btn-sm" onclick="removeBM02(${i})">Gỡ</button>
+    </div>
+  `).join('');
+}
+function removeBM02(i) {
+  getRecord(activeStaffEmail).bm02Files.splice(i, 1);
+  saveState();
+  renderBM02List();
+}
+
+function downloadBM02Template() {
+  const html = `<html><head><meta charset="utf-8"></head><body>
+    <h3 style="text-align:center;">PHIẾU GIAO NHIỆM VỤ QUÝ CHO VIÊN CHỨC (BM02)</h3>
+    <p>Họ và tên: ${currentUser.name} | Đơn vị: ${currentUser.dept} | Năm học: ${activeYear} - ${activeQuarter}</p>
+    <table border="1" cellspacing="0" cellpadding="6" width="100%">
+      <tr><th>Trục</th><th>Mã SP-CV</th><th>Tên sản phẩm, công việc</th><th>Điểm giao</th></tr>
+      <tr><td>T1</td><td>PT1.301</td><td>Giảng dạy theo TKB</td><td>25</td></tr>
+      <tr><td>T2</td><td>PT2.301</td><td>Kế hoạch, hồ sơ, đánh giá</td><td>10</td></tr>
+      <tr><td>T3</td><td>PT3.301</td><td>Chủ nhiệm / Hỗ trợ chất lượng</td><td>10</td></tr>
+      <tr><td>T4</td><td>PT4.301</td><td>Phát triển chuyên môn, BDTX</td><td>10</td></tr>
+      <tr><td>T5</td><td>PT5.301</td><td>Đổi mới, sáng kiến, CĐS</td><td>8</td></tr>
+      <tr><td>T6</td><td>PT6.301</td><td>Kiểm tra, báo cáo, công tác chung</td><td>7</td></tr>
+    </table></body></html>`;
+  downloadBlob(html, `BM02_Phieu_giao_nhiem_vu_${activeYear}_${activeQuarter}.doc`, 'application/msword');
+}
+
+function loadSampleTasks() {
+  const rec = getRecord(activeStaffEmail);
+  rec.tasks = getDefaultTasks();
+  saveState();
+  alert('Đã nạp danh mục nhiệm vụ mẫu 06 trục (70 điểm).');
+}
+
+function enterWorkspace() {
+  document.getElementById('hubView').classList.add('hidden');
+  document.getElementById('workspaceView').classList.remove('hidden');
+  document.getElementById('wsPeriod').textContent = `${activeYear} • ${activeQuarter}`;
+  populateStaffSelect();
+  switchTab('tabB');
+}
+
+function populateStaffSelect() {
+  const sel = document.getElementById('activeStaffSelect');
+  if (currentUser.role === 'SELF') {
+    sel.classList.add('hidden');
+    activeStaffEmail = currentUser.email;
+    return;
+  }
+  const staff = state.yearData[activeYear].staff.filter(s => currentUser.role === 'ADMIN' || s.dept === currentUser.dept);
+  sel.classList.remove('hidden');
+  sel.innerHTML = staff.map(s => `<option value="${s.email}" ${s.email===activeStaffEmail?'selected':''}>${s.name} (${s.dept})</option>`).join('');
+}
+function onStaffSelectChange(email) {
+  activeStaffEmail = email;
+  renderPartB();
+  renderPartA();
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.getElementById(id).classList.remove('hidden');
+  if (id === 'tabB') renderPartB();
+  if (id === 'tabA') renderPartA();
+  if (id === 'tabSummary') renderSummary();
+}
+
+function calcTaskKPI(t) {
+  const kpi = (Number(t.sl)||0)*0.20 + (Number(t.cl)||0)*0.65 + (Number(t.td)||0)*0.15;
+  const score = (Number(t.assigned)||0) * kpi / 100;
+  return { kpi: Number(kpi.toFixed(2)), score: Number(score.toFixed(2)) };
+}
+
+function renderPartB() {
+  const rec = getRecord(activeStaffEmail);
+  const body = document.getElementById('partBBody');
+  let totalAssigned = 0, totalScore = 0;
+  body.innerHTML = rec.tasks.map((t, i) => {
+    const r = calcTaskKPI(t);
+    totalAssigned += Number(t.assigned)||0;
+    totalScore += r.score;
+    return `
+      <tr>
+        <td class="center"><strong>${t.axis}</strong><br><small>${t.code}</small></td>
+        <td><input class="form-control" style="padding:4px 6px;" value="${t.name}" onchange="updateTask(${i},'name',this.value)" /></td>
+        <td><input type="number" step="0.5" class="form-control num" style="padding:4px 6px;" value="${t.assigned}" onchange="updateTask(${i},'assigned',this.value)" /></td>
+        <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.sl}" onchange="updateTask(${i},'sl',this.value)" /></td>
+        <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.cl}" onchange="updateTask(${i},'cl',this.value)" /></td>
+        <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.td}" onchange="updateTask(${i},'td',this.value)" /></td>
+        <td class="num"><strong>${r.kpi.toFixed(2)}%</strong></td>
+        <td class="num" style="color:var(--primary-dark);"><strong>${r.score.toFixed(2)}</strong></td>
+        <td>
+          <input type="file" multiple style="font-size:11px;width:100%;" onchange="addTaskFiles(${i},this.files)" />
+          <div style="font-size:11px;color:#475569;margin-top:2px;">Tệp (${(t.files||[]).length})</div>
+        </td>
+        <td class="center no-print"><button class="btn btn-outline btn-sm" onclick="removeTask(${i})">×</button></td>
+      </tr>
+    `;
+  }).join('');
+  document.getElementById('bAssignedTotal').textContent = totalAssigned.toFixed(2);
+  document.getElementById('bScoreTotal').textContent = totalScore.toFixed(2);
+  updateABPreview();
+}
+
+function updateTask(i, field, val) {
+  const rec = getRecord(activeStaffEmail);
+  rec.tasks[i][field] = field==='name' ? val : Number(val)||0;
+  saveState();
+  renderPartB();
+}
+function addTaskFiles(i, files) {
+  const rec = getRecord(activeStaffEmail);
+  if (!rec.tasks[i].files) rec.tasks[i].files = [];
+  Array.from(files).forEach(f => rec.tasks[i].files.push(f.name));
+  saveState();
+  renderPartB();
+}
+function addTaskRow() {
+  getRecord(activeStaffEmail).tasks.push({ axis:'T1', code:'MOI', name:'Nhiệm vụ bổ sung', assigned:0, sl:100, cl:100, td:100, files:[] });
+  saveState();
+  renderPartB();
+}
+function removeTask(i) {
+  getRecord(activeStaffEmail).tasks.splice(i, 1);
+  saveState();
+  renderPartB();
+}
+function toggleHomeroom(hasHR) {
+  const rec = getRecord(activeStaffEmail);
+  rec.tasks = rec.tasks.filter(t => t.axis !== 'T3');
+  if (hasHR) {
+    rec.tasks.push({ axis:'T3', code:'PT3.301', name:'Công tác giáo viên chủ nhiệm lớp', assigned:10, sl:100, cl:90, td:100, files:[] });
+  } else {
+    rec.tasks.push({ axis:'T3', code:'PT3.302', name:'Phụ đạo HS chưa đạt / Ôn thi TN THPT', assigned:6.5, sl:100, cl:90, td:100, files:[] });
+    rec.tasks.push({ axis:'T3', code:'PT3.303', name:'Hoạt động trải nghiệm, hỗ trợ HS', assigned:3.5, sl:100, cl:90, td:100, files:[] });
+  }
+  saveState();
+  renderPartB();
+}
+
+function calcPartA(rec) {
+  let sum = 0;
+  PART_A_ITEMS.forEach(it => {
+    const lv = (rec.partA[it.code] && rec.partA[it.code].level) || 0;
+    sum += it.max * lv;
+  });
+  return Number(sum.toFixed(2));
+}
+
+function renderPartA() {
+  const rec = getRecord(activeStaffEmail);
+  const body = document.getElementById('partABody');
+  body.innerHTML = PART_A_ITEMS.map(it => {
+    const entry = rec.partA[it.code] || { level: 0, note: '' };
+    const pt = (it.max * entry.level).toFixed(2);
+    return `
+      <tr>
+        <td class="center"><strong>${it.code}</strong></td>
+        <td>${it.text}</td>
+        <td class="num">${it.max.toFixed(2)}</td>
+        <td>
+          <select class="form-control" style="padding:4px 6px;" onchange="updatePartA('${it.code}','level',this.value)">
+            <option value="1" ${entry.level==1?'selected':''}>Tốt (100%)</option>
+            <option value="0.75" ${entry.level==0.75?'selected':''}>Đạt (75%)</option>
+            <option value="0.5" ${entry.level==0.5?'selected':''}>Hạn chế (50%)</option>
+            <option value="0" ${entry.level==0?'selected':''}>Không đạt (0%)</option>
+          </select>
+        </td>
+        <td class="num"><strong>${pt}</strong></td>
+        <td><input class="form-control" style="padding:4px 6px;" placeholder="Ghi chú/minh chứng..." value="${entry.note||''}" onchange="updatePartA('${it.code}','note',this.value)" /></td>
+      </tr>
+    `;
+  }).join('');
+  document.getElementById('aScoreTotal').textContent = calcPartA(rec).toFixed(2);
+  updateABPreview();
+}
+
+function updatePartA(code, field, val) {
+  const rec = getRecord(activeStaffEmail);
+  if (!rec.partA[code]) rec.partA[code] = { level: 0, note: '' };
+  rec.partA[code][field] = field === 'level' ? Number(val) : val;
+  saveState();
+  renderPartA();
+}
+function setAllPartAGood() {
+  const rec = getRecord(activeStaffEmail);
+  PART_A_ITEMS.forEach(it => {
+    if (!rec.partA[it.code]) rec.partA[it.code] = { level: 1, note: '' };
+    rec.partA[it.code].level = 1;
+  });
+  saveState();
+  renderPartA();
+}
+function updateABPreview() {
+  const rec = getRecord(activeStaffEmail);
+  const a = calcPartA(rec);
+  const b = rec.tasks.reduce((s,t) => s + calcTaskKPI(t).score, 0);
+  document.getElementById('abScorePreview').textContent = (a + b).toFixed(2);
+}
+
+function getRank(total) {
+  if (total >= 90) return 'Hoàn thành xuất sắc';
+  if (total >= 70) return 'Hoàn thành tốt';
+  if (total >= 50) return 'Hoàn thành';
+  return 'Không hoàn thành';
+}
+
+function toggleHTXS25(val) { state.htxs25 = val; saveState(); renderSummary(); }
+
+function renderSummary() {
+  document.getElementById('htxs25Toggle').checked = !!state.htxs25;
+  const staff = state.yearData[activeYear].staff.filter(s => currentUser.role === 'ADMIN' || s.dept === currentUser.dept);
+  const capPct = state.htxs25 ? 0.25 : 0.20;
+  let htxsCount = 0;
+  const rows = staff.map((s, idx) => {
+    const rec = getRecord(s.email);
+    const a = calcPartA(rec);
+    const b = Number(rec.tasks.reduce((acc,t) => acc + calcTaskKPI(t).score, 0).toFixed(2));
+    const total = Number((a + b).toFixed(2));
+    const rank = getRank(total);
+    if (rank === 'Hoàn thành xuất sắc') htxsCount++;
+    return `<tr>
+      <td class="center">${idx+1}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.email}</td>
+      <td>${s.dept}</td>
+      <td class="center">Nhóm ${s.group}</td>
+      <td class="num">${a.toFixed(2)}</td>
+      <td class="num">${b.toFixed(2)}</td>
+      <td class="num"><strong>${total.toFixed(2)}</strong></td>
+      <td class="center">${rank}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('summaryBody').innerHTML = rows;
+  const maxHTXS = Math.floor(staff.length * capPct);
+  document.getElementById('htxsStats').innerHTML = `Tổng số đang xem: <strong>${staff.length}</strong> viên chức | Trần HTXS (${capPct*100}%): tối đa <strong>${maxHTXS}</strong> người | Hiện đạt ≥ 90đ: <strong>${htxsCount}</strong> người.`;
+}
+
+function openAddStaffModal() { document.getElementById('addStaffModal').classList.remove('hidden'); }
+function saveNewStaff() {
+  const name = document.getElementById('nsName').value.trim();
+  const email = document.getElementById('nsEmail').value.trim().toLowerCase();
+  const dept = document.getElementById('nsDept').value;
+  const group = Number(document.getElementById('nsGroup').value);
+  if (!name || !email) return;
+  state.yearData[activeYear].staff.push({ name, email, role:'SELF', title:'Giáo viên', dept, group });
+  saveState();
+  closeModal('addStaffModal');
+  renderSummary();
+  populateStaffSelect();
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportWordDoc() {
+  const rec = getRecord(activeStaffEmail);
+  const a = calcPartA(rec);
+  const b = rec.tasks.reduce((s,t) => s + calcTaskKPI(t).score, 0).toFixed(2);
+  const html = `<html><head><meta charset="utf-8"></head><body>
+    <h3 style="text-align:center;">PHIẾU XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC (${activeYear} - ${activeQuarter})</h3>
+    <p>Họ và tên: ${currentUser.name} | Đơn vị: ${currentUser.dept}</p>
+    <p>Điểm Phần A (Tiêu chí chung): <strong>${a.toFixed(2)} / 30.00</strong></p>
+    <p>Điểm Phần B (Kết quả nhiệm vụ): <strong>${b} / 70.00</strong></p>
+    <p>Tổng điểm: <strong>${(a + Number(b)).toFixed(2)} / 100.00</strong></p>
+    </body></html>`;
+  downloadBlob(html, `Phieu_KPI_${activeYear}_${activeQuarter}.doc`, 'application/msword');
+}
+
+function exportCSV() {
+  const staff = state.yearData[activeYear].staff.filter(s => currentUser.role === 'ADMIN' || s.dept === currentUser.dept);
+  let csv = '\uFEFFSTT,Ho va ten,Email,To,Diem A,Diem B,Tong diem,Xep loai\n';
+  staff.forEach((s, i) => {
+    const rec = getRecord(s.email);
+    const a = calcPartA(rec);
+    const b = rec.tasks.reduce((acc,t) => acc + calcTaskKPI(t).score, 0);
+    const tot = a + b;
+    csv += `${i+1},"${s.name}",${s.email},"${s.dept}",${a.toFixed(2)},${b.toFixed(2)},${tot.toFixed(2)},"${getRank(tot)}"\n`;
+  });
+  downloadBlob(csv, `Tong_hop_KPI_${activeYear}_${activeQuarter}.csv`, 'text/csv;charset=utf-8');
+}
+
+function exportJSON() {
+  downloadBlob(JSON.stringify(state, null, 2), `Backup_KPI_THPT_Nguyen_Du_${activeYear}.json`, 'application/json');
+}
+
+function importJSON(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.yearData && data.yearData[activeYear]) {
+        Object.assign(state.yearData[activeYear].records, data.yearData[activeYear].records || {});
+        saveState();
+        alert('Đã nhập và gộp dữ liệu JSON thành công.');
+        renderPartB(); renderPartA();
+      }
+    } catch (err) { alert('Tệp JSON không hợp lệ.'); }
+  };
+  reader.readAsText(file);
+}
+
+// Drag & Drop BM02
+const dz = document.getElementById('bm02Dropzone');
+if (dz) {
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => handleBM02Upload(e.dataTransfer.files));
+}
+
+window.addEventListener('beforeunload', () => saveState());
+</script>
+</body>
+</html>
