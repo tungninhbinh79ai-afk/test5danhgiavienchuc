@@ -15,8 +15,6 @@
     --warning-bg: #fef3c7;
     --danger: #b91c1c;
     --danger-bg: #fee2e2;
-    --purple: #6d28d9;
-    --purple-bg: #ede9fe;
     --bg: #f1f5f9;
     --card: #ffffff;
     --text: #0f172a;
@@ -47,9 +45,7 @@
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
   .btn-success { background: var(--success); color: #fff; }
-  .btn-success:hover:not(:disabled) { background: #166534; }
   .btn-warning { background: #d97706; color: #fff; }
-  .btn-purple { background: var(--purple); color: #fff; }
   .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
   .btn-outline:hover:not(:disabled) { background: #f8fafc; }
   .btn-danger { background: var(--danger); color: #fff; }
@@ -72,7 +68,7 @@
   .save-badge { font-size: 12px; background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 999px; }
   .badge-red { background: #ef4444; color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 11px; margin-left: 4px; }
 
-  /* Workflow Status Badges */
+  /* Workflow Status */
   .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
   .st-draft { background: #e2e8f0; color: #334155; }
   .st-submitted_to_dept { background: #dbeafe; color: #1d4ed8; }
@@ -88,13 +84,17 @@
   .wf-step.done { background: var(--success-bg); color: var(--success); border-color: #86efac; }
   .wf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-  /* 3-Tier Evaluation Cards */
   .eval-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-top: 12px; }
   .eval-panel { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .eval-panel.self { border-top: 4px solid #2563eb; }
   .eval-panel.dept { border-top: 4px solid #d97706; }
   .eval-panel.admin { border-top: 4px solid #15803d; }
   .eval-panel h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+
+  .export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+  .export-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+  .export-box h4 { margin: 0; color: var(--primary-dark); font-size: 14px; }
+  .export-box p { margin: 0; font-size: 12px; color: var(--muted); flex: 1; }
 
   .container { max-width: 1320px; margin: 0 auto; padding: 16px; }
   .card { background: var(--card); border-radius: 12px; border: 1px solid #e2e8f0; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
@@ -134,8 +134,6 @@
   .stat-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; }
   .stat-box .lbl { font-size: 12px; color: var(--muted); }
   .stat-box .val { font-size: 20px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
-
-  /* Audit log */
   .log-list { font-size: 12px; color: #475569; margin: 0; padding-left: 18px; }
   .log-list li { margin-bottom: 4px; }
 
@@ -164,7 +162,7 @@
     <div class="login-brand">
       <div class="login-badge">SỞ GD&amp;ĐT NINH BÌNH</div>
       <h1>TRƯỜNG THPT NGUYỄN DU</h1>
-      <p>Hệ thống Đánh giá, Xếp loại chất lượng Viên chức (KPI)<br>Quy trình 3 cấp: Viên chức → Tổ trưởng → Ban Giám hiệu</p>
+      <p>Hệ thống Đánh giá, Xếp loại chất lượng Viên chức (KPI)<br>Chuẩn Biểu mẫu 01 (NĐ 233/2026/NĐ-CP)</p>
     </div>
     <div id="loginAlert"></div>
     <div class="form-group">
@@ -195,51 +193,55 @@
   </div>
 </div>
 
-<!-- ==================== CHANGE PASSWORD MODAL ==================== -->
+<!-- ==================== MODALS ==================== -->
 <div id="changePwModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-header"><h3>Bắt buộc đổi mật khẩu lần đầu</h3></div>
     <div class="alert alert-warning">Mật khẩu mới tối thiểu 8 ký tự và khác mật khẩu mặc định <code>Nguyendu1976@</code>.</div>
     <div id="changePwAlert"></div>
-    <div class="form-group">
-      <label>Mật khẩu mới</label>
-      <div class="input-row">
-        <input id="newPw1" type="password" class="form-control" />
-        <button type="button" class="toggle-pw" onclick="togglePw('newPw1', this)">Hiện</button>
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Nhập lại mật khẩu mới</label>
-      <div class="input-row">
-        <input id="newPw2" type="password" class="form-control" />
-        <button type="button" class="toggle-pw" onclick="togglePw('newPw2', this)">Hiện</button>
-      </div>
-    </div>
+    <div class="form-group"><label>Mật khẩu mới</label><div class="input-row"><input id="newPw1" type="password" class="form-control" /><button type="button" class="toggle-pw" onclick="togglePw('newPw1', this)">Hiện</button></div></div>
+    <div class="form-group"><label>Nhập lại mật khẩu mới</label><div class="input-row"><input id="newPw2" type="password" class="form-control" /><button type="button" class="toggle-pw" onclick="togglePw('newPw2', this)">Hiện</button></div></div>
     <button class="btn btn-primary btn-block" onclick="submitNewPassword()">Lưu mật khẩu mới &amp; Tiếp tục</button>
   </div>
 </div>
 
-<!-- ==================== RESET REQUEST MODAL ==================== -->
 <div id="resetReqModal" class="modal-backdrop hidden">
   <div class="modal">
-    <div class="modal-header">
-      <h3>Đề nghị Ban Giám hiệu cấp lại mật khẩu</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeModal('resetReqModal')">Đóng</button>
-    </div>
+    <div class="modal-header"><h3>Đề nghị BGH cấp lại mật khẩu</h3><button class="btn btn-outline btn-sm" onclick="closeModal('resetReqModal')">Đóng</button></div>
     <div class="form-group"><label>Email công vụ</label><input id="reqEmail" type="email" class="form-control" /></div>
     <div class="form-group"><label>Lý do</label><textarea id="reqReason" class="form-control" rows="2"></textarea></div>
     <button class="btn btn-primary btn-block" onclick="submitResetRequest()">Gửi yêu cầu</button>
   </div>
 </div>
 
-<!-- ==================== ADMIN RESET MODAL ==================== -->
 <div id="adminResetModal" class="modal-backdrop hidden">
   <div class="modal">
-    <div class="modal-header">
-      <h3>Quản lý cấp lại mật khẩu (BGH)</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeModal('adminResetModal')">Đóng</button>
-    </div>
+    <div class="modal-header"><h3>Quản lý cấp lại mật khẩu (BGH)</h3><button class="btn btn-outline btn-sm" onclick="closeModal('adminResetModal')">Đóng</button></div>
     <div id="adminResetList"></div>
+  </div>
+</div>
+
+<div id="addStaffModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-header"><h3>Thêm viên chức mới</h3><button class="btn btn-outline btn-sm" onclick="closeModal('addStaffModal')">Đóng</button></div>
+    <div class="form-group"><label>Họ và tên</label><input id="nsName" class="form-control" /></div>
+    <div class="form-group"><label>Email (@c3nguyendu.edu.vn)</label><input id="nsEmail" class="form-control" /></div>
+    <div class="form-group"><label>Tổ</label>
+      <select id="nsDept" class="form-control">
+        <option>Ban Giám hiệu</option><option>Tổ Toán - Tin</option><option>Tổ Ngữ văn</option>
+        <option>Tổ Sử - Địa - KT&amp;PL</option><option>Tổ Tiếng Anh</option><option>Tổ Lý - Hóa - Sinh</option>
+        <option>Tổ Công nghệ - GDTC - QP&amp;AN</option><option>Tổ Văn phòng</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Nhóm vị trí (Phụ lục II)</label>
+      <select id="nsGroup" class="form-control">
+        <option value="I.1">Nhóm I.1 – Quản lý đơn vị (VCQL 01-02)</option>
+        <option value="I.2">Nhóm I.2 – Quản lý bộ phận (VCQL 03-04)</option>
+        <option value="II" selected>Nhóm II – Giáo viên THPT (CMNV 01)</option>
+        <option value="III">Nhóm III – Viên chức hỗ trợ (VCHT 01-14)</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveNewStaff()">Lưu viên chức</button>
   </div>
 </div>
 
@@ -265,7 +267,6 @@
         <h2 style="color:#fff;margin-bottom:4px;" id="hubGreeting">Xin chào</h2>
         <p style="margin:0;opacity:.92;font-size:13px;">Chọn <strong>Năm học</strong>, <strong>Quý đánh giá</strong> và <strong>tải lên Phiếu giao nhiệm vụ (Biểu mẫu 02)</strong> trước khi vào chấm điểm KPI.</p>
       </div>
-
       <div class="hub-grid">
         <div class="hub-card">
           <div><span class="hub-step">1</span><strong>Chọn Năm học</strong></div>
@@ -276,17 +277,15 @@
             <button class="btn btn-outline btn-sm" onclick="addNewYear()">+ Năm</button>
           </div>
         </div>
-
         <div class="hub-card">
           <div><span class="hub-step">2</span><strong>Chọn Quý đánh giá</strong></div>
           <div class="quarter-grid" id="hubQuarterGrid"></div>
         </div>
-
         <div class="hub-card">
           <div><span class="hub-step">3</span><strong>Tải Phiếu giao nhiệm vụ (BM02)</strong></div>
           <div class="dropzone" id="bm02Dropzone" onclick="document.getElementById('bm02Input').click()">
             <div style="font-weight:600;color:#1e3a8a;">Bấm chọn hoặc kéo thả tệp vào đây</div>
-            <div style="font-size:12px;color:#64748b;">Hỗ trợ .docx, .pdf, .jpg, .png (chọn nhiều tệp)</div>
+            <div style="font-size:12px;color:#64748b;">Hỗ trợ .docx, .pdf, .jpg, .png</div>
             <input id="bm02Input" type="file" multiple accept=".doc,.docx,.pdf,.png,.jpg,.jpeg" class="hidden" onchange="handleBM02Upload(this.files)" />
           </div>
           <div id="bm02FileList" class="file-list"></div>
@@ -296,7 +295,6 @@
           </div>
         </div>
       </div>
-
       <div style="text-align:center;margin-top:20px;">
         <button class="btn btn-primary" style="padding:12px 32px;font-size:16px;" onclick="enterWorkspace()">Vào không gian chấm điểm KPI →</button>
       </div>
@@ -304,7 +302,6 @@
 
     <!-- ========== WORKSPACE VIEW ========== -->
     <section id="workspaceView" class="hidden">
-      <!-- Workflow status & Action buttons -->
       <div class="workflow-bar no-print">
         <div>
           <div style="margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -312,11 +309,9 @@
             <span id="wfStatusBadge" class="status-pill st-draft">Nháp</span>
             <span id="wfActivePerson" style="font-size:12px;color:#475569;"></span>
           </div>
-          <div class="workflow-steps" id="wfStepsBar">
-            <span class="wf-step" id="step1">1. Viên chức tự đánh giá</span>
-            <span>→</span>
-            <span class="wf-step" id="step2">2. Tổ trưởng đánh giá</span>
-            <span>→</span>
+          <div class="workflow-steps">
+            <span class="wf-step" id="step1">1. Viên chức tự đánh giá</span><span>→</span>
+            <span class="wf-step" id="step2">2. Tổ trưởng đánh giá</span><span>→</span>
             <span class="wf-step" id="step3">3. BGH phê duyệt</span>
           </div>
         </div>
@@ -324,30 +319,26 @@
       </div>
 
       <div class="tabs no-print">
-        <button class="tab-btn active" data-tab="tabB" onclick="switchTab('tabB')">1. Phần B – Theo dõi &amp; KPI (70đ)</button>
-        <button class="tab-btn" data-tab="tabA" onclick="switchTab('tabA')">2. Phần A – Tiêu chí chung (30đ)</button>
+        <button class="tab-btn active" data-tab="tabA" onclick="switchTab('tabA')">1. Phần A – Tiêu chí chung (30đ)</button>
+        <button class="tab-btn" data-tab="tabB" onclick="switchTab('tabB')">2. Phần B – Theo dõi &amp; KPI (70đ)</button>
         <button class="tab-btn" data-tab="tabReview" onclick="switchTab('tabReview')">3. Phiếu ĐG 3 cấp &amp; Phê duyệt</button>
         <button class="tab-btn hidden" id="tabSummaryBtn" data-tab="tabSummary" onclick="switchTab('tabSummary')">4. Tổng hợp Tổ / Trường</button>
-        <button class="tab-btn" data-tab="tabExport" onclick="switchTab('tabExport')">5. Xuất biểu mẫu &amp; Sao lưu</button>
+        <button class="tab-btn" data-tab="tabExport" onclick="switchTab('tabExport')">5. Xuất biểu mẫu chi tiết (BM01)</button>
       </div>
 
       <!-- TAB 1: PART B -->
-      <div id="tabB" class="tab-panel">
+      <div id="tabB" class="tab-panel hidden">
         <div class="kpi-summary">
           <div class="stat-box"><div class="lbl">Năm học / Quý</div><div class="val" style="font-size:16px;" id="wsPeriod">-</div></div>
           <div class="stat-box"><div class="lbl">Tổng điểm giao (6 trục)</div><div class="val" id="bAssignedTotal">70.00</div></div>
           <div class="stat-box"><div class="lbl">Điểm đạt Phần B (Tự chấm)</div><div class="val" id="bScoreTotal">0.00</div></div>
           <div class="stat-box"><div class="lbl">Tạm tính Tổng (A + B)</div><div class="val" id="abScorePreview">0.00</div></div>
         </div>
-
         <div class="card">
           <div class="group-banner">
-            <div>
-              <span class="group-tag" id="activeGroupBadge">Nhóm II</span>
-              <strong id="activeGroupLabel" style="margin-left:8px;color:#1e3a8a;">Vị trí việc làm viên chức chuyên môn, nghiệp vụ</strong>
-            </div>
+            <div><span class="group-tag" id="activeGroupBadge">Nhóm II</span><strong id="activeGroupLabel" style="margin-left:8px;color:#1e3a8a;"></strong></div>
             <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-              <label style="font-size:12px;font-weight:600;">Nhóm vị trí (Phụ lục II):</label>
+              <label style="font-size:12px;font-weight:600;">Nhóm vị trí:</label>
               <select id="positionGroupSelect" class="form-control" style="width:auto;padding:5px 8px;font-size:12px;" onchange="onPositionGroupChange(this.value)">
                 <option value="I.1">Nhóm I.1 – Quản lý đơn vị (HT, PHT)</option>
                 <option value="I.2">Nhóm I.2 – Quản lý bộ phận (Tổ trưởng, Phó TT)</option>
@@ -357,7 +348,6 @@
               <button class="btn btn-outline btn-sm" onclick="loadSampleTasksByPosition()">Nạp mẫu theo nhóm</button>
             </div>
           </div>
-
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
             <h2 style="margin:0;">Bảng theo dõi &amp; tính điểm KPI theo quý (Biểu mẫu 03)</h2>
             <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -367,13 +357,8 @@
               <button class="btn btn-primary btn-sm" onclick="addTaskRow()">+ Thêm đầu việc</button>
             </div>
           </div>
-
-          <div class="alert alert-info" style="font-size:12px;">
-            <strong>Công thức KPI:</strong> <code>KPI (%) = SL × 20% + CL × 65% + TĐ × 15%</code> | <code>Điểm đạt = Điểm giao × KPI ÷ 100</code>. Tổng điểm giao chuẩn mỗi trục: <strong>T1: 25 | T2: 10 | T3: 10 | T4: 10 | T5: 8 | T6: 7</strong> (Tổng = <strong>70.00</strong>).
-          </div>
-
           <div class="table-wrap">
-            <table id="partBTable">
+            <table>
               <thead>
                 <tr>
                   <th style="width:85px;">Trục / Mã</th>
@@ -395,12 +380,12 @@
       </div>
 
       <!-- TAB 2: PART A -->
-      <div id="tabA" class="tab-panel hidden">
+      <div id="tabA" class="tab-panel">
         <div class="card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
             <div>
               <h2 style="margin:0;">Tiêu chí chung (Biểu mẫu 07 – Tối đa 30.00 điểm)</h2>
-              <div style="font-size:12px;color:#475569;">A1: 10.00đ | A2: 15.00đ | A3: 5.00đ</div>
+              <div style="font-size:12px;color:#475569;">A1: 10.00đ | A2: 15.00đ (a=5, b=3, c=3, d=4) | A3: 5.00đ</div>
             </div>
             <div class="no-print" style="display:flex;gap:8px;align-items:center;">
               <strong style="color:var(--primary-dark);font-size:16px;">Tổng A: <span id="aScoreTotal">0.00</span>/30.00</strong>
@@ -425,19 +410,17 @@
         </div>
       </div>
 
-      <!-- TAB 3: 3-TIER EVALUATION FORMS (SELF / DEPT / ADMIN) -->
+      <!-- TAB 3: 3-TIER REVIEW -->
       <div id="tabReview" class="tab-panel hidden">
         <div class="card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
             <div>
-              <h2 style="margin:0;">Phiếu đánh giá 3 cấp theo quý (Đúng nhóm vị trí)</h2>
+              <h2 style="margin:0;">Phiếu đánh giá 3 cấp theo quý</h2>
               <div style="font-size:12px;color:#475569;" id="reviewStaffMeta">-</div>
             </div>
-            <button class="btn btn-outline btn-sm no-print" onclick="exportReviewWordDoc()">Xuất Phiếu 3 cấp (.doc)</button>
+            <button class="btn btn-primary btn-sm no-print" onclick="exportDetailedQuarterDoc('full')">Xuất Phiếu chi tiết 3 cấp (.doc)</button>
           </div>
-
           <div class="eval-grid">
-            <!-- 1. VIÊN CHỨC TỰ ĐÁNH GIÁ -->
             <div class="eval-panel self">
               <h3><span>1. Viên chức tự đánh giá</span><span class="group-tag" id="rvGroupSelf">Nhóm II</span></h3>
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
@@ -445,75 +428,50 @@
                 <div class="stat-box" style="padding:8px;"><div class="lbl">Điểm B</div><div class="val" style="font-size:16px;" id="rvSelfB">0.00</div></div>
                 <div class="stat-box" style="padding:8px;"><div class="lbl">Tổng</div><div class="val" style="font-size:16px;" id="rvSelfTot">0.00</div></div>
               </div>
-              <div class="form-group" style="margin:0;">
-                <label>Tự đề xuất xếp loại quý</label>
+              <div class="form-group" style="margin:0;"><label>Tự đề xuất xếp loại</label>
                 <select id="selfRank" class="form-control" onchange="saveReviewField('self','rank',this.value)">
-                  <option value="Hoàn thành xuất sắc">Hoàn thành xuất sắc</option>
-                  <option value="Hoàn thành tốt">Hoàn thành tốt</option>
-                  <option value="Hoàn thành">Hoàn thành</option>
-                  <option value="Không hoàn thành">Không hoàn thành</option>
+                  <option>Hoàn thành xuất sắc</option><option>Hoàn thành tốt</option><option>Hoàn thành</option><option>Không hoàn thành</option>
                 </select>
               </div>
-              <div class="form-group" style="margin:0;">
-                <label>Ưu điểm nổi bật</label>
-                <textarea id="selfPros" class="form-control" rows="2" placeholder="Nhập ưu điểm trong quý..." onchange="saveReviewField('self','pros',this.value)"></textarea>
-              </div>
-              <div class="form-group" style="margin:0;">
-                <label>Hạn chế &amp; hướng khắc phục</label>
-                <textarea id="selfCons" class="form-control" rows="2" placeholder="Nhập hạn chế (nếu có)..." onchange="saveReviewField('self','cons',this.value)"></textarea>
-              </div>
+              <div class="form-group" style="margin:0;"><label>Ưu điểm nổi bật</label><textarea id="selfPros" class="form-control" rows="2" onchange="saveReviewField('self','pros',this.value)"></textarea></div>
+              <div class="form-group" style="margin:0;"><label>Hạn chế &amp; hướng khắc phục</label><textarea id="selfCons" class="form-control" rows="2" onchange="saveReviewField('self','cons',this.value)"></textarea></div>
               <div id="selfPanelActions" class="no-print"></div>
             </div>
 
-            <!-- 2. TỔ TRƯỞNG ĐÁNH GIÁ -->
             <div class="eval-panel dept">
-              <h3><span>2. Tổ trưởng đánh giá</span><span class="status-pill st-submitted_to_admin" style="font-size:11px;">Cấp bộ phận</span></h3>
+              <h3><span>2. Tổ trưởng đánh giá</span><span class="status-pill st-submitted_to_admin" style="font-size:11px;">Đơn vị cấu thành</span></h3>
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
                 <div class="form-group" style="margin:0;"><label style="font-size:11px;">Điểm A (/30)</label><input id="deptA" type="number" step="0.01" min="0" max="30" class="form-control num" style="padding:5px;" onchange="saveReviewField('dept','scoreA',this.value)" /></div>
                 <div class="form-group" style="margin:0;"><label style="font-size:11px;">Điểm B (/70)</label><input id="deptB" type="number" step="0.01" min="0" max="70" class="form-control num" style="padding:5px;" onchange="saveReviewField('dept','scoreB',this.value)" /></div>
                 <div class="stat-box" style="padding:6px 8px;"><div class="lbl" style="font-size:11px;">Tổng TT</div><div class="val" style="font-size:15px;" id="rvDeptTot">0.00</div></div>
               </div>
-              <div class="form-group" style="margin:0;">
-                <label>Xếp loại của Tổ trưởng</label>
+              <div class="form-group" style="margin:0;"><label>Xếp loại của Tổ trưởng</label>
                 <select id="deptRank" class="form-control" onchange="saveReviewField('dept','rank',this.value)">
-                  <option value="Hoàn thành xuất sắc">Hoàn thành xuất sắc</option>
-                  <option value="Hoàn thành tốt">Hoàn thành tốt</option>
-                  <option value="Hoàn thành">Hoàn thành</option>
-                  <option value="Không hoàn thành">Không hoàn thành</option>
+                  <option>Hoàn thành xuất sắc</option><option>Hoàn thành tốt</option><option>Hoàn thành</option><option>Không hoàn thành</option>
                 </select>
               </div>
-              <div class="form-group" style="margin:0;">
-                <label>Nhận xét / Căn cứ điều chỉnh (nếu có)</label>
-                <textarea id="deptComment" class="form-control" rows="4" placeholder="Nhận xét của Tổ trưởng về kết quả thực hiện nhiệm vụ, minh chứng..." onchange="saveReviewField('dept','comment',this.value)"></textarea>
-              </div>
+              <div class="form-group" style="margin:0;"><label>Ưu điểm (Đơn vị cấu thành)</label><textarea id="deptPros" class="form-control" rows="2" onchange="saveReviewField('dept','pros',this.value)"></textarea></div>
+              <div class="form-group" style="margin:0;"><label>Hạn chế, khuyết điểm (Đơn vị cấu thành)</label><textarea id="deptComment" class="form-control" rows="2" onchange="saveReviewField('dept','comment',this.value)"></textarea></div>
               <div id="deptPanelActions" class="no-print"></div>
             </div>
 
-            <!-- 3. LÃNH ĐẠO NHÀ TRƯỜNG PHÊ DUYỆT -->
             <div class="eval-panel admin">
-              <h3><span>3. Lãnh đạo trường phê duyệt</span><span class="status-pill st-approved" style="font-size:11px;">Cấp thẩm quyền</span></h3>
+              <h3><span>3. Lãnh đạo trường phê duyệt</span><span class="status-pill st-approved" style="font-size:11px;">Cấp có thẩm quyền</span></h3>
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
                 <div class="form-group" style="margin:0;"><label style="font-size:11px;">Điểm A (/30)</label><input id="adminA" type="number" step="0.01" min="0" max="30" class="form-control num" style="padding:5px;" onchange="saveReviewField('admin','scoreA',this.value)" /></div>
                 <div class="form-group" style="margin:0;"><label style="font-size:11px;">Điểm B (/70)</label><input id="adminB" type="number" step="0.01" min="0" max="70" class="form-control num" style="padding:5px;" onchange="saveReviewField('admin','scoreB',this.value)" /></div>
                 <div class="stat-box" style="padding:6px 8px;"><div class="lbl" style="font-size:11px;">Tổng duyệt</div><div class="val" style="font-size:15px;" id="rvAdminTot">0.00</div></div>
               </div>
-              <div class="form-group" style="margin:0;">
-                <label>Xếp loại chính thức</label>
+              <div class="form-group" style="margin:0;"><label>Xếp loại chính thức</label>
                 <select id="adminRank" class="form-control" onchange="saveReviewField('admin','rank',this.value)">
-                  <option value="Hoàn thành xuất sắc">Hoàn thành xuất sắc</option>
-                  <option value="Hoàn thành tốt">Hoàn thành tốt</option>
-                  <option value="Hoàn thành">Hoàn thành</option>
-                  <option value="Không hoàn thành">Không hoàn thành</option>
+                  <option>Hoàn thành xuất sắc</option><option>Hoàn thành tốt</option><option>Hoàn thành</option><option>Không hoàn thành</option>
                 </select>
               </div>
-              <div class="form-group" style="margin:0;">
-                <label>Ý kiến chỉ đạo / Phê duyệt của Hiệu trưởng</label>
-                <textarea id="adminComment" class="form-control" rows="4" placeholder="Kết luận phê duyệt của lãnh đạo nhà trường..." onchange="saveReviewField('admin','comment',this.value)"></textarea>
-              </div>
+              <div class="form-group" style="margin:0;"><label>Ưu điểm (Cấp có thẩm quyền)</label><textarea id="adminPros" class="form-control" rows="2" onchange="saveReviewField('admin','pros',this.value)"></textarea></div>
+              <div class="form-group" style="margin:0;"><label>Hạn chế &amp; Đề xuất xử lý (nếu có)</label><textarea id="adminComment" class="form-control" rows="2" onchange="saveReviewField('admin','comment',this.value)"></textarea></div>
               <div id="adminPanelActions" class="no-print"></div>
             </div>
           </div>
-
           <div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;">
             <strong style="font-size:13px;color:#1e3a8a;">Lịch sử luân chuyển &amp; phê duyệt phiếu:</strong>
             <ul id="wfHistoryList" class="log-list" style="margin-top:6px;"></ul>
@@ -527,7 +485,7 @@
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
             <h2 style="margin:0;">Tổng hợp &amp; Đối chiếu xếp loại theo Nhóm (BM04 / BM06)</h2>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-              <label style="font-size:13px;"><input type="checkbox" id="htxs25Toggle" onchange="toggleHTXS25(this.checked)" /> Trần HTXS 25% (trường đạt HTXS)</label>
+              <label style="font-size:13px;"><input type="checkbox" id="htxs25Toggle" onchange="toggleHTXS25(this.checked)" /> Trần HTXS 25%</label>
               <button class="btn btn-primary btn-sm" onclick="openAddStaffModal()">+ Thêm viên chức</button>
             </div>
           </div>
@@ -536,16 +494,9 @@
             <table>
               <thead>
                 <tr>
-                  <th>STT</th>
-                  <th>Họ và tên</th>
-                  <th>Nhóm</th>
-                  <th>Tổ</th>
-                  <th>Tự chấm</th>
-                  <th>Tổ trưởng</th>
-                  <th>BGH duyệt</th>
-                  <th>Trạng thái</th>
-                  <th>Xếp loại cuối</th>
-                  <th class="no-print">Mở phiếu</th>
+                  <th>STT</th><th>Họ và tên</th><th>Nhóm</th><th>Tổ</th>
+                  <th>Tự chấm</th><th>Tổ trưởng</th><th>BGH duyệt</th>
+                  <th>Trạng thái</th><th>Xếp loại cuối</th><th class="no-print">Mở phiếu</th>
                 </tr>
               </thead>
               <tbody id="summaryBody"></tbody>
@@ -554,14 +505,55 @@
         </div>
       </div>
 
-      <!-- TAB 5: EXPORT -->
+      <!-- TAB 5: EXPORT DETAILED BM01 FORMS -->
       <div id="tabExport" class="tab-panel hidden">
         <div class="card">
-          <h2>Xuất biểu mẫu &amp; Sao lưu dữ liệu</h2>
-          <p style="color:#475569;font-size:13px;">Dữ liệu được lưu cục bộ trên trình duyệt thiết bị này. Dùng nút <strong>Sao lưu (.json)</strong> khi đổi máy hoặc nộp về Tổ trưởng/BGH.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
-            <button class="btn btn-primary" onclick="window.print()">In / Lưu PDF</button>
-            <button class="btn btn-success" onclick="exportReviewWordDoc()">Tải Phiếu 3 cấp Word (.doc)</button>
+          <h2>Xuất biểu mẫu chi tiết theo mẫu Biểu mẫu 01 (NĐ 233/2026/NĐ-CP)</h2>
+          <p style="color:#475569;font-size:13px;">Tất cả phiếu xuất ra đều trình bày chuẩn thể thức Nghị định 30/2020/NĐ-CP (Quốc hiệu, Tiêu ngữ, Sở GD&amp;ĐT Ninh Bình – Trường THPT Nguyễn Du), đầy đủ <strong>Mục I.1 (22 tiêu chí chung 30đ)</strong>, <strong>Mục I.2 (06 trục công việc 70đ kèm KPI% &amp; Điểm đạt)</strong>, <strong>Mục I.3 (Tổng điểm &amp; Mức xếp loại)</strong>, <strong>Mục II (Nhận xét Ưu điểm / Hạn chế)</strong>, <strong>Mục III (Đề xuất xử lý)</strong> và <strong>Khung chữ ký</strong> tương ứng từng cấp.</p>
+          <div class="export-grid">
+            <div class="export-box">
+              <h4>1. Phiếu tự đánh giá theo quý (Viên chức)</h4>
+              <p>In riêng cột <strong>Tự đánh giá</strong> cho Phần A (22 tiêu chí) và Phần B (06 trục công việc, KPI%, Điểm đạt), kết luận tự xếp loại và khung ký Viên chức.</p>
+              <button class="btn btn-primary btn-sm" onclick="exportDetailedQuarterDoc('self')">Tải Word (.doc) – Tự đánh giá</button>
+            </div>
+            <div class="export-box">
+              <h4>2. Phiếu đánh giá theo quý (Tổ trưởng)</h4>
+              <p>In đầy đủ cột <strong>Tự đánh giá</strong> &amp; <strong>Đơn vị cấu thành (Tổ trưởng)</strong>, nhận xét ưu/hạn chế của Tổ trưởng và khung ký Tổ trưởng + Viên chức.</p>
+              <button class="btn btn-warning btn-sm" onclick="exportDetailedQuarterDoc('dept')">Tải Word (.doc) – Tổ trưởng</button>
+            </div>
+            <div class="export-box">
+              <h4>3. Phiếu đánh giá theo quý (Lãnh đạo trường)</h4>
+              <p>In đầy đủ cả <strong>03 cột (Tự đánh giá, Đơn vị cấu thành, Cấp có thẩm quyền)</strong>, nhận xét 2 cấp, đề xuất xử lý và khung ký 3 bên (Hiệu trưởng Nguyễn Thanh Tùng).</p>
+              <button class="btn btn-success btn-sm" onclick="exportDetailedQuarterDoc('full')">Tải Word (.doc) – Lãnh đạo (Đầy đủ)</button>
+            </div>
+          </div>
+
+          
+          <hr style="margin:18px 0;border:none;border-top:1px solid #e2e8f0;" />
+          <h3 style="margin:0 0 6px;font-size:15px;color:#1e3a8a;">Phiếu đánh giá, xếp loại chất lượng VIÊN CHỨC THEO NĂM (Biểu mẫu 01 – Cả năm)</h3>
+          <p style="color:#475569;font-size:13px;margin-top:0;">Hệ thống tự động tổng hợp điểm cả năm học từ các quý đã chấm. Với <strong>năm học chuyển tiếp 2026-2027</strong> (không chấm Quý I), điểm Phần B năm được tính theo công thức: <strong>(B Quý II + B Quý III) ÷ 2</strong>. Các năm học tiêu chuẩn tính bình quân các quý có dữ liệu.</p>
+          <div class="export-grid">
+            <div class="export-box" style="border-top:3px solid #2563eb;">
+              <h4>1. Phiếu tự đánh giá theo năm (Viên chức)</h4>
+              <p>Tổng hợp cả năm gồm Mục I.1 (22 tiêu chí chung 30đ), Mục I.2 (06 trục 70đ theo điểm TB năm), bảng đối chiếu điểm từng quý và khung ký <strong>Viên chức tự xếp loại</strong>.</p>
+              <button class="btn btn-primary btn-sm" onclick="exportDetailedAnnualDoc('self')">Tải Word (.doc) – Năm (Tự đánh giá)</button>
+            </div>
+            <div class="export-box" style="border-top:3px solid #d97706;">
+              <h4>2. Phiếu đánh giá theo năm (Tổ trưởng)</h4>
+              <p>Đầy đủ 02 cột <strong>Tự đánh giá</strong> &amp; <strong>Đơn vị cấu thành (Tổ trưởng)</strong> cả năm, nhận xét ưu/hạn chế của Tổ trưởng và khung ký <strong>Đơn vị cấu thành + Viên chức</strong>.</p>
+              <button class="btn btn-warning btn-sm" onclick="exportDetailedAnnualDoc('dept')">Tải Word (.doc) – Năm (Tổ trưởng)</button>
+            </div>
+            <div class="export-box" style="border-top:3px solid #15803d;">
+              <h4>3. Phiếu đánh giá theo năm (Lãnh đạo trường)</h4>
+              <p>Đầy đủ cả <strong>03 cột (Tự đánh giá, Đơn vị cấu thành, Cấp có thẩm quyền)</strong>, đối chiếu 4 điều kiện HTXS, đề xuất xử lý và khung ký 3 bên (Hiệu trưởng <strong>Nguyễn Thanh Tùng</strong>).</p>
+              <button class="btn btn-success btn-sm" onclick="exportDetailedAnnualDoc('full')">Tải Word (.doc) – Năm (Lãnh đạo – Đầy đủ)</button>
+            </div>
+          </div>
+
+          <hr style="margin:18px 0;border:none;border-top:1px solid #e2e8f0;" />
+          <h3 style="margin:0 0 10px;font-size:15px;color:#1e3a8a;">Công cụ in ấn &amp; Sao lưu dữ liệu</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn btn-outline" onclick="window.print()">In / Lưu PDF</button>
             <button class="btn btn-outline" onclick="exportCSV()">Xuất Excel (.csv UTF-8)</button>
             <button class="btn btn-outline" onclick="exportJSON()">Sao lưu (.json)</button>
             <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">Nhập / Gộp (.json)</button>
@@ -573,42 +565,9 @@
   </main>
 </div>
 
-<!-- ADD STAFF MODAL -->
-<div id="addStaffModal" class="modal-backdrop hidden">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>Thêm viên chức mới</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeModal('addStaffModal')">Đóng</button>
-    </div>
-    <div class="form-group"><label>Họ và tên</label><input id="nsName" class="form-control" /></div>
-    <div class="form-group"><label>Email (@c3nguyendu.edu.vn)</label><input id="nsEmail" class="form-control" /></div>
-    <div class="form-group"><label>Tổ</label>
-      <select id="nsDept" class="form-control">
-        <option>Ban Giám hiệu</option>
-        <option>Tổ Toán - Tin</option>
-        <option>Tổ Ngữ văn</option>
-        <option>Tổ Sử - Địa - KT&amp;PL</option>
-        <option>Tổ Tiếng Anh</option>
-        <option>Tổ Lý - Hóa - Sinh</option>
-        <option>Tổ Công nghệ - GDTC - QP&amp;AN</option>
-        <option>Tổ Văn phòng</option>
-      </select>
-    </div>
-    <div class="form-group"><label>Nhóm vị trí (Phụ lục II)</label>
-      <select id="nsGroup" class="form-control">
-        <option value="I.1">Nhóm I.1 – Quản lý đơn vị (VCQL 01-02)</option>
-        <option value="I.2">Nhóm I.2 – Quản lý bộ phận (VCQL 03-04)</option>
-        <option value="II" selected>Nhóm II – Giáo viên THPT (CMNV 01)</option>
-        <option value="III">Nhóm III – Viên chức hỗ trợ (VCHT 01-14)</option>
-      </select>
-    </div>
-    <button class="btn btn-primary btn-block" onclick="saveNewStaff()">Lưu viên chức</button>
-  </div>
-</div>
-
 <script>
 const DEFAULT_PW = 'Nguyendu1976@';
-const STORAGE_KEY = 'kpi_thpt_nguyendu_v4';
+const STORAGE_KEY = 'kpi_thpt_nguyendu_v5';
 
 const STATUS_META = {
   draft:              { label:'Nháp (Đang tự chấm)', cls:'st-draft' },
@@ -619,11 +578,9 @@ const STATUS_META = {
   approved:           { label:'Đã phê duyệt chính thức', cls:'st-approved' }
 };
 
-/* ====== PHỤ LỤC II: 6 TRỤC THỐNG NHẤT THEO NHÓM VỊ TRÍ ====== */
 const POSITION_GROUPS = {
   'I.1': {
-    badge: 'Nhóm I.1',
-    label: 'Viên chức quản lý đơn vị (Hiệu trưởng, Phó Hiệu trưởng – VCQL 01, 02/GD-THPT)',
+    badge: 'Nhóm I.1', label: 'Viên chức quản lý đơn vị (HT, PHT – VCQL 01, 02/GD-THPT)',
     axes: [
       { id:'T1', max:25, name:'Thực hiện nhiệm vụ chính theo vị trí việc làm', scope:'Kế hoạch phát triển, quy chế và phương án bố trí đội ngũ.' },
       { id:'T2', max:10, name:'Lập kế hoạch, quản lý hồ sơ và đánh giá kết quả', scope:'Kế hoạch giáo dục; kết quả dạy học, thi, tuyển sinh và tự đánh giá chất lượng.' },
@@ -643,8 +600,7 @@ const POSITION_GROUPS = {
     ]
   },
   'I.2': {
-    badge: 'Nhóm I.2',
-    label: 'Viên chức quản lý bộ phận cấu thành (Tổ trưởng, Phó Tổ trưởng – VCQL 03, 04/GD-THPT)',
+    badge: 'Nhóm I.2', label: 'Viên chức quản lý bộ phận cấu thành (Tổ trưởng, Phó TT – VCQL 03, 04/GD-THPT)',
     axes: [
       { id:'T1', max:25, name:'Thực hiện nhiệm vụ chính theo vị trí việc làm', scope:'Kết quả dạy học hoặc nghiệp vụ của cá nhân theo phân công.' },
       { id:'T2', max:10, name:'Lập kế hoạch, quản lý hồ sơ và đánh giá kết quả', scope:'Kế hoạch bộ phận, đề xuất phân công và kết quả theo dõi tiến độ.' },
@@ -664,13 +620,12 @@ const POSITION_GROUPS = {
     ]
   },
   'II': {
-    badge: 'Nhóm II',
-    label: 'Viên chức chuyên môn, nghiệp vụ (Giáo viên THPT – CMNV 01/GD-THPT)',
+    badge: 'Nhóm II', label: 'Viên chức chuyên môn, nghiệp vụ (Giáo viên THPT – CMNV 01/GD-THPT)',
     axes: [
-      { id:'T1', max:25, name:'Thực hiện nhiệm vụ chính theo vị trí việc làm', scope:'Kế hoạch dạy học, bài dạy, học liệu; số tiết hoặc giờ dạy đã thực hiện và kết quả hoạt động giáo dục.' },
+      { id:'T1', max:25, name:'Thực hiện nhiệm vụ chính theo vị trí việc làm', scope:'Kế hoạch dạy học, bài dạy, học liệu; số tiết hoặc giờ dạy đã thực hiện.' },
       { id:'T2', max:10, name:'Lập kế hoạch, quản lý hồ sơ và đánh giá kết quả', scope:'Công cụ kiểm tra, kết quả đánh giá người học và điều chỉnh dạy học.' },
       { id:'T3', max:10, name:'Tổ chức hoạt động, hỗ trợ và bảo đảm chất lượng', scope:'Kết quả chủ nhiệm, hướng nghiệp, bồi dưỡng, phụ đạo và hỗ trợ người học.' },
-      { id:'T4', max:10, name:'Phát triển chuyên môn và bảo đảm nguồn lực', scope:'Chuyên đề, kết quả bồi dưỡng và vận dụng; chương trình, tài liệu và học liệu dùng chung.' },
+      { id:'T4', max:10, name:'Phát triển chuyên môn và bảo đảm nguồn lực', scope:'Chuyên đề, kết quả bồi dưỡng và vận dụng; học liệu dùng chung.' },
       { id:'T5', max:8,  name:'Nghiên cứu, đổi mới và chuyển đổi số', scope:'Kết quả nghiên cứu, sáng kiến và ứng dụng số trong dạy học.' },
       { id:'T6', max:7,  name:'Kiểm tra, báo cáo và công tác chung', scope:'Kết quả tham gia kỳ thi, tuyển sinh, hội đồng và công tác chung.' }
     ],
@@ -685,51 +640,53 @@ const POSITION_GROUPS = {
     ]
   },
   'III': {
-    badge: 'Nhóm III',
-    label: 'Viên chức hỗ trợ (VCHT01–VCHT14/GD-THPT: Giáo vụ, Thiết bị, Y tế, Thư viện, Kế toán, Văn thư...)',
+    badge: 'Nhóm III', label: 'Viên chức hỗ trợ (VCHT01–VCHT14/GD-THPT)',
     axes: [
-      { id:'T1', max:25, name:'Thực hiện nhiệm vụ chính theo vị trí việc làm', scope:'Văn bản, chứng từ, hồ sơ và kết quả phục vụ theo vị trí (sổ mượn trả, phiếu giao nhận thiết bị, sổ tư vấn...).' },
-      { id:'T2', max:10, name:'Lập kế hoạch, quản lý hồ sơ và đánh giá kết quả', scope:'Hồ sơ, sổ theo dõi; kết quả đối chiếu số liệu, kiểm kê theo nhiệm vụ.' },
-      { id:'T3', max:10, name:'Tổ chức hoạt động, hỗ trợ và bảo đảm chất lượng', scope:'Kết quả phục vụ dạy học, hỗ trợ người học hoặc xử lý yêu cầu nghiệp vụ.' },
-      { id:'T4', max:10, name:'Phát triển chuyên môn và bảo đảm nguồn lực', scope:'Kết quả phối hợp nghiệp vụ, cung cấp tài liệu/thiết bị; phòng dịch, kiểm tra an toàn.' },
+      { id:'T1', max:25, name:'Thực hiện nhiệm vụ chính theo vị trí việc làm', scope:'Văn bản, chứng từ, hồ sơ và kết quả phục vụ theo vị trí.' },
+      { id:'T2', max:10, name:'Lập kế hoạch, quản lý hồ sơ và đánh giá kết quả', scope:'Hồ sơ, sổ theo dõi; kết quả đối chiếu số liệu, kiểm kê.' },
+      { id:'T3', max:10, name:'Tổ chức hoạt động, hỗ trợ và bảo đảm chất lượng', scope:'Kết quả phục vụ dạy học, hỗ trợ người học hoặc xử lý nghiệp vụ.' },
+      { id:'T4', max:10, name:'Phát triển chuyên môn và bảo đảm nguồn lực', scope:'Kết quả phối hợp nghiệp vụ, cung cấp tài liệu/thiết bị; phòng dịch, an toàn.' },
       { id:'T5', max:8,  name:'Nghiên cứu, đổi mới và chuyển đổi số', scope:'Quy trình, biểu mẫu đã cải tiến; hồ sơ, dữ liệu đã số hóa.' },
-      { id:'T6', max:7,  name:'Kiểm tra, báo cáo và công tác chung', scope:'Báo cáo chung hoặc kết quả xử lý công việc phát sinh theo phân công.' }
+      { id:'T6', max:7,  name:'Kiểm tra, báo cáo và công tác chung', scope:'Báo cáo chung hoặc kết quả xử lý công việc phát sinh.' }
     ],
     sampleTasks: [
       { axis:'T1', code:'HT1.01', name:'Xử lý văn bản, chứng từ, hồ sơ nghiệp vụ chính theo vị trí việc làm', assigned:15, sl:100, cl:100, td:100, files:[] },
-      { axis:'T1', code:'HT1.02', name:'Quản lý sổ theo dõi, giao nhận thiết bị / mượn trả / tư vấn / trực hành chính', assigned:10, sl:100, cl:90, td:100, files:[] },
+      { axis:'T1', code:'HT1.02', name:'Quản lý sổ theo dõi, giao nhận thiết bị / mượn trả / tư vấn', assigned:10, sl:100, cl:90, td:100, files:[] },
       { axis:'T2', code:'HT2.01', name:'Lập kế hoạch, đối chiếu số liệu, kiểm kê định kỳ cuối năm/học kỳ', assigned:10, sl:100, cl:100, td:100, files:[] },
-      { axis:'T3', code:'HT3.01', name:'Phục vụ dạy học, hỗ trợ học sinh & giải quyết TTHC/nghiệp vụ đúng hạn', assigned:10, sl:100, cl:90, td:100, files:[] },
-      { axis:'T4', code:'HT4.01', name:'Phối hợp nghiệp vụ, cung cấp tài liệu/TB; phòng dịch, kiểm tra an toàn PCCC', assigned:10, sl:100, cl:100, td:100, files:[] },
+      { axis:'T3', code:'HT3.01', name:'Phục vụ dạy học, hỗ trợ học sinh & giải quyết TTHC đúng hạn', assigned:10, sl:100, cl:90, td:100, files:[] },
+      { axis:'T4', code:'HT4.01', name:'Phối hợp nghiệp vụ, cung cấp tài liệu/TB; phòng dịch, an toàn PCCC', assigned:10, sl:100, cl:100, td:100, files:[] },
       { axis:'T5', code:'HT5.01', name:'Cải tiến quy trình, biểu mẫu; số hóa hồ sơ, dữ liệu trên CSDL/SMAS', assigned:8, sl:100, cl:90, td:100, files:[] },
       { axis:'T6', code:'HT6.01', name:'Báo cáo chung định kỳ và xử lý công việc phát sinh theo phân công', assigned:7, sl:100, cl:100, td:100, files:[] }
     ]
   }
 };
 
+/* Đúng 100% nội dung Biểu mẫu 01 (NĐ 233/2026/NĐ-CP) */
 const PART_A_ITEMS = [
-  { code:'A1.a', text:'Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước và quy định của cơ quan, đơn vị', max:1.0 },
-  { code:'A1.b', text:'Lập trường chính trị vững vàng; giữ gìn phẩm chất đạo đức, lối sống lành mạnh; không suy thoái', max:1.0 },
-  { code:'A1.c', text:'Thực hiện chuẩn mực đạo đức nghề nghiệp; trung thực, khách quan, công bằng trong chuyên môn', max:1.0 },
-  { code:'A1.d', text:'Không tham nhũng, tiêu cực, lãng phí; không vụ lợi; không để người thân lợi dụng vị trí công tác', max:1.0 },
-  { code:'A1.đ', text:'Tinh thần đoàn kết, hợp tác trong công tác; tích cực tham gia hoạt động tập thể', max:1.0 },
-  { code:'A1.e', text:'Tinh thần tự phê bình và phê bình; chủ động nhận diện hạn chế và khắc phục', max:1.0 },
-  { code:'A1.g', text:'Chấp hành sự phân công của tổ chức; thực hiện đầy đủ chức trách, nhiệm vụ được giao', max:1.0 },
-  { code:'A1.h', text:'Thực hiện quy định, quy chế, nội quy của Trường; trách nhiệm xây dựng tập thể', max:1.0 },
-  { code:'A1.i', text:'Thực hiện kê khai và công khai tài sản, thu nhập; cung cấp thông tin hồ sơ viên chức đúng quy định', max:1.0 },
-  { code:'A1.k', text:'Báo cáo đầy đủ, trung thực, cung cấp thông tin chính xác, khách quan với cấp trên khi yêu cầu', max:1.0 },
-  { code:'A2.a1', text:'Có kiến thức chuyên sâu, toàn diện về lĩnh vực được phân công; hiểu biết quy trình vị trí việc làm', max:2.0 },
-  { code:'A2.a2', text:'Thường xuyên cập nhật kiến thức mới, nghiên cứu, phân tích, vận dụng sáng tạo vào công việc', max:2.0 },
-  { code:'A2.a3', text:'Kỹ năng xử lý công việc độc lập, làm việc nhóm hiệu quả; sử dụng thành thạo CNTT và công cụ số', max:1.0 },
-  { code:'A2.b1', text:'Nhiệm vụ thường xuyên: vận dụng thành thạo chuyên môn xử lý công việc định kỳ; duy trì ổn định chất lượng', max:1.5 },
-  { code:'A2.b2', text:'Nhiệm vụ đột xuất: chủ động đề xuất giải pháp, phản ứng nhanh, chính xác với công việc phát sinh', max:1.5 },
-  { code:'A2.c1', text:'Trách nhiệm nghiên cứu, đề xuất, tham mưu chuyên môn; kịp thời điều chỉnh cách làm theo yêu cầu mới', max:1.5 },
-  { code:'A2.c2', text:'Tích cực ứng dụng kiến thức, công nghệ mới; cầu thị, phối hợp tốt trong hoạt động chuyên môn', max:1.5 },
-  { code:'A2.d1', text:'Thái độ chuẩn mực, chuyên nghiệp, công bằng, minh bạch với HS, cha mẹ HS và người liên hệ công tác', max:2.0 },
-  { code:'A2.d2', text:'Tinh thần hợp tác, phối hợp tốt với đồng nghiệp và các tổ, bộ phận trong thực hiện nhiệm vụ', max:2.0 },
-  { code:'A3.a', text:'Có sản phẩm, giải pháp đột phá, sáng tạo đem lại giá trị, hiệu quả thiết thực cho tổ, Trường', max:2.0 },
-  { code:'A3.b', text:'Tinh thần chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm và khắc phục sai sót', max:2.0 },
-  { code:'A3.c', text:'Chủ động quyết định trong phạm vi thẩm quyền, không né tránh; tiên phong nhận nhiệm vụ mới', max:1.0 }
+  { grp:'1', code:'A1.a', label:'a)', text:'Chấp hành đường lối, chủ trương của Đảng, chính sách, pháp luật của Nhà nước và quy định của cơ quan, tổ chức, đơn vị', max:1.0 },
+  { grp:'1', code:'A1.b', label:'b)', text:'Có lập trường chính trị vững vàng; giữ gìn phẩm chất đạo đức, lối sống lành mạnh; không có biểu hiện suy thoái về tư tưởng chính trị, đạo đức, lối sống', max:1.0 },
+  { grp:'1', code:'A1.c', label:'c)', text:'Thực hiện đúng chuẩn mực đạo đức nghề nghiệp; trung thực, khách quan, công bằng trong thực hiện nhiệm vụ chuyên môn', max:1.0 },
+  { grp:'1', code:'A1.d', label:'d)', text:'Không tham nhũng, tiêu cực, lãng phí; không lợi dụng vị trí công tác để vụ lợi; không để người thân, người quen lợi dụng vị trí công tác của mình để trục lợi', max:1.0 },
+  { grp:'1', code:'A1.đ', label:'đ)', text:'Có tinh thần đoàn kết, hợp tác trong công tác; tích cực tham gia các hoạt động tập thể, xây dựng môi trường làm việc chuyên nghiệp', max:1.0 },
+  { grp:'1', code:'A1.e', label:'e)', text:'Có tinh thần tự phê bình và phê bình; chủ động nhận diện hạn chế, khuyết điểm của bản thân và có biện pháp khắc phục', max:1.0 },
+  { grp:'1', code:'A1.g', label:'g)', text:'Chấp hành sự phân công của tổ chức; thực hiện đầy đủ chức trách, nhiệm vụ được giao', max:1.0 },
+  { grp:'1', code:'A1.h', label:'h)', text:'Thực hiện các quy định, quy chế, nội quy của cơ quan, tổ chức, đơn vị nơi công tác, phát huy trách nhiệm của cá nhân trong xây dựng tập thể cơ quan, tổ chức, đơn vị', max:1.0 },
+  { grp:'1', code:'A1.i', label:'i)', text:'Thực hiện việc kê khai và công khai tài sản, thu nhập; cung cấp thông tin về tài sản, thu nhập trong các thành phần hồ sơ viên chức theo quy định', max:1.0 },
+  { grp:'1', code:'A1.k', label:'k)', text:'Báo cáo đầy đủ, trung thực, cung cấp thông tin chính xác, khách quan về những nội dung liên quan đến việc thực hiện chức trách, nhiệm vụ được giao và hoạt động của cơ quan, tổ chức, đơn vị với cấp trên khi được yêu cầu.', max:1.0 },
+
+  { grp:'2a', code:'A2.a1', label:'-', text:'Có kiến thức chuyên sâu, toàn diện về lĩnh vực công tác được phân công; hiểu biết đầy đủ về quy định pháp luật, quy trình nghiệp vụ có liên quan đến vị trí việc làm.', max:2.0 },
+  { grp:'2a', code:'A2.a2', label:'-', text:'Thường xuyên cập nhật kiến thức mới, có khả năng nghiên cứu, phân tích, tổng hợp và vận dụng sáng tạo vào công việc; đáp ứng yêu cầu đổi mới, cải cách hành chính.', max:2.0 },
+  { grp:'2a', code:'A2.a3', label:'-', text:'Có kỹ năng xử lý công việc độc lập, làm việc nhóm hiệu quả; sử dụng thành thạo công nghệ thông tin và các công cụ hỗ trợ phục vụ chuyên môn, nghiệp vụ.', max:1.0 },
+  { grp:'2b', code:'A2.b1', label:'-', text:'Nhiệm vụ thường xuyên: Có khả năng vận dụng thành thạo kiến thức chuyên môn, nghiệp vụ để xử lý công việc chuyên môn theo kế hoạch định kỳ; duy trì ổn định chất lượng chuyên môn.', max:1.5 },
+  { grp:'2b', code:'A2.b2', label:'-', text:'Nhiệm vụ đột xuất: Chủ động đề xuất giải pháp, thực hiện hiệu quả các công việc phát sinh có tính chất chuyên môn cao; có khả năng phản ứng nhanh, chính xác với yêu cầu mới.', max:1.5 },
+  { grp:'2c', code:'A2.c1', label:'-', text:'Có tinh thần trách nhiệm trong việc nghiên cứu, đề xuất, tham mưu nội dung chuyên môn; chủ động tiếp cận thông tin, kịp thời điều chỉnh cách làm để phù hợp với yêu cầu mới.', max:1.5 },
+  { grp:'2c', code:'A2.c2', label:'-', text:'Tích cực cập nhật, ứng dụng kiến thức, công nghệ mới trong công việc chuyên môn; có tinh thần cầu thị, phối hợp tốt trong các hoạt động liên quan đến chuyên môn.', max:1.5 },
+  { grp:'2d', code:'A2.d1', label:'-', text:'Có thái độ chuẩn mực, chuyên nghiệp trong cung cấp dịch vụ sự nghiệp công; bảo đảm công bằng, minh bạch, đúng quy định trong quá trình thực hiện nhiệm vụ.', max:2.0 },
+  { grp:'2d', code:'A2.d2', label:'-', text:'Có tinh thần hợp tác, phối hợp với đồng nghiệp và các đơn vị có liên quan trong thực hiện nhiệm vụ.', max:2.0 },
+
+  { grp:'3', code:'A3.a', label:'a)', text:'Có sản phẩm, giải pháp đột phá, sáng tạo đem lại giá trị, hiệu quả thiết thực, tác động tích cực đến kết quả thực hiện nhiệm vụ của tổ chức, đơn vị;', max:2.0 },
+  { grp:'3', code:'A3.b', label:'b)', text:'Có tinh thần chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục rõ ràng, cụ thể;', max:2.0 },
+  { grp:'3', code:'A3.c', label:'c)', text:'Chủ động đưa ra quyết định trong phạm vi thẩm quyền, không né tránh; có tinh thần tiên phong trong thực hiện những nhiệm vụ mới./.', max:1.0 }
 ];
 
 const INITIAL_STAFF = [
@@ -763,124 +720,76 @@ function loadState() {
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return {
-    passwords: {},
-    resetRequests: [],
-    htxs25: false,
-    yearData: {
-      '2026-2027': { isTransition: true, staff: JSON.parse(JSON.stringify(INITIAL_STAFF)), records: {} }
-    }
+    passwords: {}, resetRequests: [], htxs25: false,
+    yearData: { '2026-2027': { isTransition: true, staff: JSON.parse(JSON.stringify(INITIAL_STAFF)), records: {} } }
   };
 }
-
 function saveState() {
   const now = new Date();
-  const hh = String(now.getHours()).padStart(2,'0');
-  const mm = String(now.getMinutes()).padStart(2,'0');
+  const hh = String(now.getHours()).padStart(2,'0'), mm = String(now.getMinutes()).padStart(2,'0');
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch (e) { try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {} }
-  const b = document.getElementById('saveBadge');
-  if (b) b.textContent = `Đã lưu (${hh}:${mm})`;
+  const b = document.getElementById('saveBadge'); if (b) b.textContent = `Đã lưu (${hh}:${mm})`;
 }
-
-function getStaff(email) {
-  return state.yearData[activeYear].staff.find(s => s.email === email) || currentUser;
-}
-
+function getStaff(email) { return state.yearData[activeYear].staff.find(s => s.email === email) || currentUser; }
 function getRecord(email, year = activeYear, quarter = activeQuarter) {
   if (!state.yearData[year]) state.yearData[year] = { isTransition: false, staff: JSON.parse(JSON.stringify(INITIAL_STAFF)), records: {} };
   const key = `${email}__${quarter}`;
   if (!state.yearData[year].records[key]) {
     const st = getStaff(email);
     const pg = (st && st.posGroup) || 'II';
-    const partA = {};
-    PART_A_ITEMS.forEach(it => { partA[it.code] = { level: 0, note: '' }; });
+    const partA = {}; PART_A_ITEMS.forEach(it => { partA[it.code] = { level: 0, note: '' }; });
     state.yearData[year].records[key] = {
-      posGroup: pg,
-      tasks: JSON.parse(JSON.stringify(POSITION_GROUPS[pg].sampleTasks)),
-      partA,
-      bm02Files: [],
+      posGroup: pg, tasks: JSON.parse(JSON.stringify(POSITION_GROUPS[pg].sampleTasks)), partA, bm02Files: [],
       status: 'draft',
       history: [{ time: new Date().toLocaleString('vi-VN'), actor: st ? st.name : email, action: 'Khởi tạo phiếu đánh giá quý' }],
-      reviews: {
-        self:  { pros:'', cons:'', rank:'Hoàn thành tốt' },
-        dept:  { scoreA:'', scoreB:'', rank:'', comment:'' },
-        admin: { scoreA:'', scoreB:'', rank:'', comment:'' }
-      }
+      reviews: { self:{pros:'',cons:'',rank:'Hoàn thành tốt'}, dept:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''}, admin:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''} }
     };
   }
   const r = state.yearData[year].records[key];
-  if (!r.status) r.status = 'draft';
-  if (!r.history) r.history = [];
-  if (!r.reviews) r.reviews = { self:{pros:'',cons:'',rank:'Hoàn thành tốt'}, dept:{scoreA:'',scoreB:'',rank:'',comment:''}, admin:{scoreA:'',scoreB:'',rank:'',comment:''} };
+  if (!r.reviews) r.reviews = { self:{pros:'',cons:'',rank:'Hoàn thành tốt'}, dept:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''}, admin:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''} };
   return r;
 }
 
-function togglePw(id, btn) {
-  const el = document.getElementById(id);
-  el.type = el.type === 'password' ? 'text' : 'password';
-  btn.textContent = el.type === 'password' ? 'Hiện' : 'Ẩn';
-}
-function fillDemo(email) {
-  document.getElementById('loginEmail').value = email;
-  document.getElementById('loginPw').value = DEFAULT_PW;
-}
+function togglePw(id, btn) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; btn.textContent = el.type === 'password' ? 'Hiện' : 'Ẩn'; }
+function fillDemo(email) { document.getElementById('loginEmail').value = email; document.getElementById('loginPw').value = DEFAULT_PW; }
 function handleLogin() {
   const email = document.getElementById('loginEmail').value.trim().toLowerCase();
   const pw = document.getElementById('loginPw').value;
-  const alertEl = document.getElementById('loginAlert');
-  alertEl.innerHTML = '';
+  const alertEl = document.getElementById('loginAlert'); alertEl.innerHTML = '';
   const user = state.yearData[activeYear].staff.find(s => s.email.toLowerCase() === email);
   if (!user) { alertEl.innerHTML = '<div class="alert alert-danger">Email không tồn tại.</div>'; return; }
   const savedPw = state.passwords[email];
   if (!savedPw) {
     if (pw !== DEFAULT_PW) { alertEl.innerHTML = '<div class="alert alert-danger">MK mặc định lần đầu là <code>Nguyendu1976@</code>.</div>'; return; }
-    currentUser = user;
-    document.getElementById('changePwModal').classList.remove('hidden');
-    return;
+    currentUser = user; document.getElementById('changePwModal').classList.remove('hidden'); return;
   }
   if (pw !== savedPw) { alertEl.innerHTML = '<div class="alert alert-danger">Mật khẩu không đúng.</div>'; return; }
-  currentUser = user;
-  activeStaffEmail = user.email;
-  enterApp();
+  currentUser = user; activeStaffEmail = user.email; enterApp();
 }
 function submitNewPassword() {
-  const p1 = document.getElementById('newPw1').value;
-  const p2 = document.getElementById('newPw2').value;
+  const p1 = document.getElementById('newPw1').value, p2 = document.getElementById('newPw2').value;
   const al = document.getElementById('changePwAlert');
   if (p1.length < 8) { al.innerHTML = '<div class="alert alert-danger">Tối thiểu 8 ký tự.</div>'; return; }
   if (p1 === DEFAULT_PW) { al.innerHTML = '<div class="alert alert-danger">Phải khác MK mặc định.</div>'; return; }
   if (p1 !== p2) { al.innerHTML = '<div class="alert alert-danger">Mật khẩu không khớp.</div>'; return; }
-  state.passwords[currentUser.email.toLowerCase()] = p1;
-  saveState(); closeModal('changePwModal'); activeStaffEmail = currentUser.email; enterApp();
+  state.passwords[currentUser.email.toLowerCase()] = p1; saveState(); closeModal('changePwModal'); activeStaffEmail = currentUser.email; enterApp();
 }
 function openResetRequestModal() { document.getElementById('resetReqModal').classList.remove('hidden'); }
 function submitResetRequest() {
-  const email = document.getElementById('reqEmail').value.trim().toLowerCase();
-  const reason = document.getElementById('reqReason').value.trim();
+  const email = document.getElementById('reqEmail').value.trim().toLowerCase(), reason = document.getElementById('reqReason').value.trim();
   if (!email) return;
   state.resetRequests.push({ email, reason, time: new Date().toLocaleString('vi-VN'), done: false });
-  saveState(); alert('Đã gửi yêu cầu tới Ban Giám hiệu.'); closeModal('resetReqModal');
+  saveState(); alert('Đã gửi yêu cầu tới BGH.'); closeModal('resetReqModal');
 }
 function openAdminResetModal() {
   const list = document.getElementById('adminResetList');
   const pending = state.resetRequests.filter(r => !r.done);
-  list.innerHTML = pending.length ? pending.map(r => `
-    <div class="file-item" style="margin-bottom:8px;">
-      <div><strong>${r.email}</strong><br><small>${r.reason||'Quên MK'} (${r.time})</small></div>
-      <button class="btn btn-primary btn-sm" onclick="approveReset('${r.email}')">Đặt lại</button>
-    </div>`).join('') : '<p style="color:#64748b;">Không có yêu cầu chờ duyệt.</p>';
+  list.innerHTML = pending.length ? pending.map(r => `<div class="file-item" style="margin-bottom:8px;"><div><strong>${r.email}</strong><br><small>${r.reason||'Quên MK'} (${r.time})</small></div><button class="btn btn-primary btn-sm" onclick="approveReset('${r.email}')">Đặt lại</button></div>`).join('') : '<p style="color:#64748b;">Không có yêu cầu chờ duyệt.</p>';
   document.getElementById('adminResetModal').classList.remove('hidden');
 }
-function approveReset(email) {
-  delete state.passwords[email.toLowerCase()];
-  state.resetRequests.forEach(r => { if (r.email === email) r.done = true; });
-  saveState(); updateResetBadge(); openAdminResetModal();
-}
-function updateResetBadge() {
-  const cnt = state.resetRequests.filter(r => !r.done).length;
-  const b = document.getElementById('resetCountBadge');
-  b.textContent = cnt; b.classList.toggle('hidden', cnt === 0);
-}
+function approveReset(email) { delete state.passwords[email.toLowerCase()]; state.resetRequests.forEach(r => { if (r.email === email) r.done = true; }); saveState(); updateResetBadge(); openAdminResetModal(); }
+function updateResetBadge() { const cnt = state.resetRequests.filter(r => !r.done).length; const b = document.getElementById('resetCountBadge'); b.textContent = cnt; b.classList.toggle('hidden', cnt === 0); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function logout() { saveState(); currentUser = null; document.getElementById('appShell').classList.add('hidden'); document.getElementById('loginView').classList.remove('hidden'); }
 
@@ -894,85 +803,51 @@ function enterApp() {
   document.getElementById('tabSummaryBtn').classList.toggle('hidden', currentUser.role === 'SELF');
   updateResetBadge(); showHub();
 }
-
-function showHub() {
-  document.getElementById('hubView').classList.remove('hidden');
-  document.getElementById('workspaceView').classList.add('hidden');
-  renderHub();
-}
+function showHub() { document.getElementById('hubView').classList.remove('hidden'); document.getElementById('workspaceView').classList.add('hidden'); renderHub(); }
 function renderHub() {
   const ys = document.getElementById('hubYearSelect');
   ys.innerHTML = Object.keys(state.yearData).map(y => `<option value="${y}" ${y===activeYear?'selected':''}>Năm học ${y}</option>`).join('');
   document.getElementById('hubYearNote').innerHTML = state.yearData[activeYear].isTransition
-    ? '<strong>Năm học chuyển tiếp:</strong> Không chấm Quý I; đánh giá từ Quý II &amp; Quý III.'
-    : 'Năm học tiêu chuẩn: Đánh giá đủ 4 quý.';
+    ? '<strong>Năm học chuyển tiếp:</strong> Không chấm Quý I; đánh giá từ Quý II &amp; Quý III.' : 'Năm học tiêu chuẩn: Đánh giá đủ 4 quý.';
   const qs = [
     { id:'Q1', name:'Quý I', sub: activeYear==='2026-2027' ? 'Không chấm (Chuyển tiếp)' : '01/09 - 30/11' },
-    { id:'Q2', name:'Quý II', sub:'01/12 - 28/02' },
-    { id:'Q3', name:'Quý III', sub:'01/03 - 31/05' },
-    { id:'Q4', name:'Quý IV', sub:'01/06 - 31/08' }
+    { id:'Q2', name:'Quý II', sub:'01/12 - 28/02' }, { id:'Q3', name:'Quý III', sub:'01/03 - 31/05' }, { id:'Q4', name:'Quý IV', sub:'01/06 - 31/08' }
   ];
-  document.getElementById('hubQuarterGrid').innerHTML = qs.map(q => `
-    <button class="q-btn ${q.id===activeQuarter?'active':''}" onclick="selectQuarter('${q.id}')">
-      <strong>${q.name}</strong><small>${q.sub}</small>
-    </button>`).join('');
+  document.getElementById('hubQuarterGrid').innerHTML = qs.map(q => `<button class="q-btn ${q.id===activeQuarter?'active':''}" onclick="selectQuarter('${q.id}')"><strong>${q.name}</strong><small>${q.sub}</small></button>`).join('');
   renderBM02List();
 }
 function onYearChange(y) { activeYear = y; renderHub(); }
 function selectQuarter(q) { activeQuarter = q; renderHub(); }
 function addNewYear() {
-  const y = document.getElementById('newYearInput').value.trim();
-  if (!y || state.yearData[y]) return;
+  const y = document.getElementById('newYearInput').value.trim(); if (!y || state.yearData[y]) return;
   state.yearData[y] = { isTransition: false, staff: JSON.parse(JSON.stringify(state.yearData[activeYear].staff)), records: {} };
   activeYear = y; saveState(); renderHub();
 }
-function handleBM02Upload(files) {
-  const rec = getRecord(activeStaffEmail);
-  Array.from(files).forEach(f => rec.bm02Files.push({ name: f.name, size: (f.size/1024).toFixed(1)+' KB' }));
-  saveState(); renderBM02List();
-}
+function handleBM02Upload(files) { const rec = getRecord(activeStaffEmail); Array.from(files).forEach(f => rec.bm02Files.push({ name: f.name, size: (f.size/1024).toFixed(1)+' KB' })); saveState(); renderBM02List(); }
 function renderBM02List() {
-  const rec = getRecord(activeStaffEmail);
-  const el = document.getElementById('bm02FileList');
-  el.innerHTML = rec.bm02Files.length ? rec.bm02Files.map((f,i) => `
-    <div class="file-item"><span>${i+1}. ${f.name} (${f.size})</span><button class="btn btn-outline btn-sm" onclick="removeBM02(${i})">Gỡ</button></div>`).join('')
-    : '<div style="font-size:12px;color:#64748b;">Chưa có tệp Phiếu giao nhiệm vụ nào được tải lên.</div>';
+  const rec = getRecord(activeStaffEmail); const el = document.getElementById('bm02FileList');
+  el.innerHTML = rec.bm02Files.length ? rec.bm02Files.map((f,i) => `<div class="file-item"><span>${i+1}. ${f.name} (${f.size})</span><button class="btn btn-outline btn-sm" onclick="removeBM02(${i})">Gỡ</button></div>`).join('') : '<div style="font-size:12px;color:#64748b;">Chưa có tệp BM02 nào được tải lên.</div>';
 }
 function removeBM02(i) { getRecord(activeStaffEmail).bm02Files.splice(i,1); saveState(); renderBM02List(); }
-
 function downloadBM02Template() {
-  const rec = getRecord(activeStaffEmail);
-  const pg = POSITION_GROUPS[rec.posGroup || 'II'];
+  const rec = getRecord(activeStaffEmail); const pg = POSITION_GROUPS[rec.posGroup || 'II'];
   const rows = pg.axes.map(ax => `<tr><td>${ax.id}</td><td>${ax.name}</td><td>${ax.scope}</td><td align="center">${ax.max}</td></tr>`).join('');
-  const html = `<html><head><meta charset="utf-8"></head><body>
-    <h3 style="text-align:center;">PHIẾU GIAO NHIỆM VỤ QUÝ CHO VIÊN CHỨC (BM02)</h3>
-    <p>Họ và tên: ${getStaff(activeStaffEmail).name} | Nhóm: ${pg.badge} | Năm học: ${activeYear} - ${activeQuarter}</p>
-    <table border="1" cellspacing="0" cellpadding="6" width="100%">
-      <tr><th>Trục</th><th>Nội dung trục thống nhất</th><th>Phạm vi kết quả</th><th>Điểm tối đa</th></tr>${rows}
-    </table></body></html>`;
-  downloadBlob(html, `BM02_${pg.badge}_${activeYear}_${activeQuarter}.doc`, 'application/msword');
+  downloadBlob(`<html><head><meta charset="utf-8"></head><body><h3 style="text-align:center;">PHIẾU GIAO NHIỆM VỤ QUÝ (BM02)</h3><p>${getStaff(activeStaffEmail).name} | ${pg.badge} | ${activeYear} - ${activeQuarter}</p><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>Trục</th><th>Nội dung</th><th>Phạm vi</th><th>Điểm</th></tr>${rows}</table></body></html>`, `BM02_${pg.badge}_${activeYear}_${activeQuarter}.doc`, 'application/msword');
 }
-
 function loadSampleTasksByPosition() {
   const rec = getRecord(activeStaffEmail);
   const pgKey = document.getElementById('positionGroupSelect') ? document.getElementById('positionGroupSelect').value : (rec.posGroup || 'II');
-  rec.posGroup = pgKey;
-  rec.tasks = JSON.parse(JSON.stringify(POSITION_GROUPS[pgKey].sampleTasks));
-  saveState();
+  rec.posGroup = pgKey; rec.tasks = JSON.parse(JSON.stringify(POSITION_GROUPS[pgKey].sampleTasks)); saveState();
   if (!document.getElementById('workspaceView').classList.contains('hidden')) { renderPartB(); renderWorkflowBar(); }
-  else alert(`Đã nạp danh mục nhiệm vụ mẫu theo ${POSITION_GROUPS[pgKey].badge} (70 điểm).`);
+  else alert(`Đã nạp mẫu theo ${POSITION_GROUPS[pgKey].badge}.`);
 }
-function onPositionGroupChange(pgKey) {
-  const rec = getRecord(activeStaffEmail);
-  rec.posGroup = pgKey; saveState(); renderPartB(); renderReviewTab();
-}
+function onPositionGroupChange(pgKey) { const rec = getRecord(activeStaffEmail); rec.posGroup = pgKey; saveState(); renderPartB(); renderReviewTab(); }
 
 function enterWorkspace() {
   document.getElementById('hubView').classList.add('hidden');
   document.getElementById('workspaceView').classList.remove('hidden');
   document.getElementById('wsPeriod').textContent = `${activeYear} • ${activeQuarter}`;
-  populateStaffSelect();
-  switchTab('tabB');
+  populateStaffSelect(); switchTab('tabA');
 }
 function populateStaffSelect() {
   const sel = document.getElementById('activeStaffSelect');
@@ -981,11 +856,7 @@ function populateStaffSelect() {
   sel.classList.remove('hidden');
   sel.innerHTML = staff.map(s => `<option value="${s.email}" ${s.email===activeStaffEmail?'selected':''}>${s.name} (${s.posGroup})</option>`).join('');
 }
-function onStaffSelectChange(email) {
-  activeStaffEmail = email;
-  renderWorkflowBar(); renderPartB(); renderPartA(); renderReviewTab();
-}
-
+function onStaffSelectChange(email) { activeStaffEmail = email; renderWorkflowBar(); renderPartB(); renderPartA(); renderReviewTab(); }
 function switchTab(id) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
@@ -997,118 +868,67 @@ function switchTab(id) {
   if (id === 'tabSummary') renderSummary();
 }
 
-/* ====== WORKFLOW ACTIONS ====== */
-function getRank(total) {
-  if (total >= 90) return 'Hoàn thành xuất sắc';
-  if (total >= 70) return 'Hoàn thành tốt';
-  if (total >= 50) return 'Hoàn thành';
-  return 'Không hoàn thành';
-}
-
+function getRank(t) { if (t >= 90) return 'Hoàn thành xuất sắc'; if (t >= 70) return 'Hoàn thành tốt'; if (t >= 50) return 'Hoàn thành'; return 'Không hoàn thành'; }
 function transitionStatus(newStatus, label) {
-  const rec = getRecord(activeStaffEmail);
-  const st = getStaff(activeStaffEmail);
-  const selfA = calcPartA(rec);
-  const selfB = Number(rec.tasks.reduce((s,t) => s + calcTaskKPI(t).score, 0).toFixed(2));
-
-  // Auto prefill scores if moving forward
-  if (newStatus === 'submitted_to_dept') {
-    rec.reviews.self.rank = rec.reviews.self.rank || getRank(selfA + selfB);
-  }
+  const rec = getRecord(activeStaffEmail), st = getStaff(activeStaffEmail);
+  const selfA = calcPartA(rec), selfB = Number(rec.tasks.reduce((s,t) => s + calcTaskKPI(t).score, 0).toFixed(2));
+  if (newStatus === 'submitted_to_dept') rec.reviews.self.rank = rec.reviews.self.rank || getRank(selfA + selfB);
   if (newStatus === 'submitted_to_admin') {
     if (rec.reviews.dept.scoreA === '') rec.reviews.dept.scoreA = selfA;
     if (rec.reviews.dept.scoreB === '') rec.reviews.dept.scoreB = selfB;
-    if (!rec.reviews.dept.rank) rec.reviews.dept.rank = getRank(Number(rec.reviews.dept.scoreA) + Number(rec.reviews.dept.scoreB));
+    if (!rec.reviews.dept.rank) rec.reviews.dept.rank = getRank(Number(rec.reviews.dept.scoreA)+Number(rec.reviews.dept.scoreB));
   }
   if (newStatus === 'approved') {
-    const baseA = rec.reviews.dept.scoreA !== '' ? Number(rec.reviews.dept.scoreA) : selfA;
-    const baseB = rec.reviews.dept.scoreB !== '' ? Number(rec.reviews.dept.scoreB) : selfB;
-    if (rec.reviews.admin.scoreA === '') rec.reviews.admin.scoreA = baseA;
-    if (rec.reviews.admin.scoreB === '') rec.reviews.admin.scoreB = baseB;
-    if (!rec.reviews.admin.rank) rec.reviews.admin.rank = getRank(Number(rec.reviews.admin.scoreA) + Number(rec.reviews.admin.scoreB));
+    const bA = rec.reviews.dept.scoreA !== '' ? Number(rec.reviews.dept.scoreA) : selfA;
+    const bB = rec.reviews.dept.scoreB !== '' ? Number(rec.reviews.dept.scoreB) : selfB;
+    if (rec.reviews.admin.scoreA === '') rec.reviews.admin.scoreA = bA;
+    if (rec.reviews.admin.scoreB === '') rec.reviews.admin.scoreB = bB;
+    if (!rec.reviews.admin.rank) rec.reviews.admin.rank = getRank(Number(rec.reviews.admin.scoreA)+Number(rec.reviews.admin.scoreB));
   }
-
   rec.status = newStatus;
-  rec.history.unshift({
-    time: new Date().toLocaleString('vi-VN'),
-    actor: `${currentUser.name} (${currentUser.title})`,
-    action: `${label} — Phiếu của ${st.name}`
-  });
-  saveState();
-  renderWorkflowBar();
-  renderReviewTab();
-  alert(`Đã thực hiện: ${label}`);
+  rec.history.unshift({ time: new Date().toLocaleString('vi-VN'), actor: `${currentUser.name} (${currentUser.title})`, action: `${label} — ${st.name}` });
+  saveState(); renderWorkflowBar(); renderReviewTab();
 }
-
 function renderWorkflowBar() {
-  const rec = getRecord(activeStaffEmail);
-  const st = getStaff(activeStaffEmail);
-  const meta = STATUS_META[rec.status] || STATUS_META.draft;
-  const badge = document.getElementById('wfStatusBadge');
-  badge.textContent = meta.label;
-  badge.className = `status-pill ${meta.cls}`;
+  const rec = getRecord(activeStaffEmail), st = getStaff(activeStaffEmail), meta = STATUS_META[rec.status] || STATUS_META.draft;
+  const badge = document.getElementById('wfStatusBadge'); badge.textContent = meta.label; badge.className = `status-pill ${meta.cls}`;
   document.getElementById('wfActivePerson').textContent = `• Đang xem: ${st.name} (${st.title})`;
-
-  const s1 = document.getElementById('step1');
-  const s2 = document.getElementById('step2');
-  const s3 = document.getElementById('step3');
-  s1.className = 'wf-step ' + (rec.status === 'draft' || rec.status === 'returned_by_dept' ? 'active' : 'done');
-  s2.className = 'wf-step ' + (rec.status === 'submitted_to_dept' || rec.status === 'returned_by_admin' ? 'active' : (['submitted_to_admin','approved'].includes(rec.status) ? 'done' : ''));
-  s3.className = 'wf-step ' + (rec.status === 'submitted_to_admin' ? 'active' : (rec.status === 'approved' ? 'done' : ''));
-
-  const isOwner = currentUser.email === activeStaffEmail;
-  const canDept = currentUser.role === 'DEPT' || currentUser.role === 'ADMIN';
-  const canAdmin = currentUser.role === 'ADMIN';
-
+  document.getElementById('step1').className = 'wf-step ' + (['draft','returned_by_dept'].includes(rec.status)?'active':'done');
+  document.getElementById('step2').className = 'wf-step ' + (['submitted_to_dept','returned_by_admin'].includes(rec.status)?'active':(['submitted_to_admin','approved'].includes(rec.status)?'done':''));
+  document.getElementById('step3').className = 'wf-step ' + (rec.status==='submitted_to_admin'?'active':(rec.status==='approved'?'done':''));
+  const isOwner = currentUser.email === activeStaffEmail, canDept = ['DEPT','ADMIN'].includes(currentUser.role), canAdmin = currentUser.role === 'ADMIN';
   let btns = '';
-  if (isOwner && (rec.status === 'draft' || rec.status === 'returned_by_dept')) {
-    btns += `<button class="btn btn-primary btn-sm" onclick="transitionStatus('submitted_to_dept','Gửi phiếu tự đánh giá cho Tổ trưởng')">📤 Gửi Tổ trưởng đánh giá</button>`;
-  }
-  if (canDept && (rec.status === 'submitted_to_dept' || rec.status === 'returned_by_admin')) {
-    btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('returned_by_dept','Tổ trưởng trả lại phiếu')">↩ Trả lại viên chức</button>`;
-    btns += `<button class="btn btn-warning btn-sm" onclick="transitionStatus('submitted_to_admin','Tổ trưởng đánh giá & gửi Lãnh đạo trường')">📤 Đánh giá &amp; Gửi Lãnh đạo trường</button>`;
+  if (isOwner && ['draft','returned_by_dept'].includes(rec.status)) btns += `<button class="btn btn-primary btn-sm" onclick="transitionStatus('submitted_to_dept','Gửi Tổ trưởng đánh giá')">📤 Gửi Tổ trưởng đánh giá</button>`;
+  if (canDept && ['submitted_to_dept','returned_by_admin'].includes(rec.status)) {
+    btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('returned_by_dept','Trả lại viên chức')">↩ Trả lại VC</button>`;
+    btns += `<button class="btn btn-warning btn-sm" onclick="transitionStatus('submitted_to_admin','Gửi Lãnh đạo trường')">📤 Gửi Lãnh đạo trường</button>`;
   }
   if (canAdmin && rec.status === 'submitted_to_admin') {
-    btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('returned_by_admin','BGH trả lại Tổ trưởng')">↩ Trả lại Tổ trưởng</button>`;
-    btns += `<button class="btn btn-success btn-sm" onclick="transitionStatus('approved','Ban Giám hiệu phê duyệt chính thức')">✅ Phê duyệt chính thức</button>`;
+    btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('returned_by_admin','Trả lại Tổ trưởng')">↩ Trả lại Tổ trưởng</button>`;
+    btns += `<button class="btn btn-success btn-sm" onclick="transitionStatus('approved','Phê duyệt chính thức')">✅ Phê duyệt chính thức</button>`;
   }
-  if (canAdmin && rec.status === 'approved') {
-    btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('submitted_to_admin','Mở khóa điều chỉnh')">Mở lại để điều chỉnh</button>`;
-  }
+  if (canAdmin && rec.status === 'approved') btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('submitted_to_admin','Mở khóa điều chỉnh')">Mở lại</button>`;
   document.getElementById('wfActionsBar').innerHTML = btns;
 }
 
-/* ====== PART B ====== */
 function calcTaskKPI(t) {
   const kpi = (Number(t.sl)||0)*0.20 + (Number(t.cl)||0)*0.65 + (Number(t.td)||0)*0.15;
-  const score = (Number(t.assigned)||0) * kpi / 100;
-  return { kpi: Number(kpi.toFixed(2)), score: Number(score.toFixed(2)) };
+  return { kpi: Number(kpi.toFixed(2)), score: Number(((Number(t.assigned)||0)*kpi/100).toFixed(2)) };
 }
 function renderPartB() {
-  const rec = getRecord(activeStaffEmail);
-  const pgKey = rec.posGroup || (getStaff(activeStaffEmail)?.posGroup) || 'II';
-  rec.posGroup = pgKey;
-  const pg = POSITION_GROUPS[pgKey];
-
+  const rec = getRecord(activeStaffEmail), pgKey = rec.posGroup || getStaff(activeStaffEmail)?.posGroup || 'II';
+  rec.posGroup = pgKey; const pg = POSITION_GROUPS[pgKey];
   document.getElementById('positionGroupSelect').value = pgKey;
   document.getElementById('activeGroupBadge').textContent = pg.badge;
   document.getElementById('activeGroupLabel').textContent = pg.label;
   document.getElementById('btnHRYes').classList.toggle('hidden', pgKey !== 'II');
   document.getElementById('btnHRNo').classList.toggle('hidden', pgKey !== 'II');
-
-  const body = document.getElementById('partBBody');
-  let totalAssigned = 0, totalScore = 0, html = '';
-
+  let totA = 0, totS = 0, html = '';
   pg.axes.forEach(ax => {
-    const axTasks = rec.tasks.map((t, idx) => ({ t, idx })).filter(x => x.t.axis === ax.id);
-    html += `<tr class="axis-header">
-      <td class="center">${ax.id} (${ax.max}đ)</td>
-      <td colspan="9"><strong>${ax.name}</strong> — <span style="font-weight:400;color:#475569;">${ax.scope}</span></td>
-    </tr>`;
-    axTasks.forEach(({ t, idx }) => {
-      const r = calcTaskKPI(t);
-      totalAssigned += Number(t.assigned)||0;
-      totalScore += r.score;
+    const axTasks = rec.tasks.map((t,idx)=>({t,idx})).filter(x=>x.t.axis===ax.id);
+    html += `<tr class="axis-header"><td class="center">${ax.id} (${ax.max}đ)</td><td colspan="9"><strong>${ax.name}</strong> — <span style="font-weight:400;color:#475569;">${ax.scope}</span></td></tr>`;
+    axTasks.forEach(({t,idx})=>{
+      const r = calcTaskKPI(t); totA += Number(t.assigned)||0; totS += r.score;
       html += `<tr>
         <td class="center"><input class="form-control" style="padding:3px 5px;font-size:12px;text-align:center;" value="${t.code}" onchange="updateTask(${idx},'code',this.value)" /></td>
         <td><input class="form-control" style="padding:4px 6px;" value="${t.name}" onchange="updateTask(${idx},'name',this.value)" /></td>
@@ -1116,245 +936,540 @@ function renderPartB() {
         <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.sl}" onchange="updateTask(${idx},'sl',this.value)" /></td>
         <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.cl}" onchange="updateTask(${idx},'cl',this.value)" /></td>
         <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.td}" onchange="updateTask(${idx},'td',this.value)" /></td>
-        <td class="num"><strong>${r.kpi.toFixed(2)}%</strong></td>
-        <td class="num" style="color:var(--primary-dark);"><strong>${r.score.toFixed(2)}</strong></td>
+        <td class="num"><strong>${r.kpi.toFixed(2)}%</strong></td><td class="num" style="color:var(--primary-dark);"><strong>${r.score.toFixed(2)}</strong></td>
         <td><input type="file" multiple style="font-size:11px;width:100%;" onchange="addTaskFiles(${idx},this.files)" /><div style="font-size:11px;color:#475569;">Tệp (${(t.files||[]).length})</div></td>
         <td class="center no-print"><button class="btn btn-outline btn-sm" onclick="removeTask(${idx})">×</button></td>
       </tr>`;
     });
   });
-
-  body.innerHTML = html;
-  document.getElementById('bAssignedTotal').textContent = totalAssigned.toFixed(2);
-  document.getElementById('bScoreTotal').textContent = totalScore.toFixed(2);
+  document.getElementById('partBBody').innerHTML = html;
+  document.getElementById('bAssignedTotal').textContent = totA.toFixed(2);
+  document.getElementById('bScoreTotal').textContent = totS.toFixed(2);
   updateABPreview();
 }
-function updateTask(i, field, val) {
-  const rec = getRecord(activeStaffEmail);
-  rec.tasks[i][field] = (field==='name' || field==='code') ? val : Number(val)||0;
-  saveState(); renderPartB();
-}
-function addTaskFiles(i, files) {
-  const rec = getRecord(activeStaffEmail);
-  if (!rec.tasks[i].files) rec.tasks[i].files = [];
-  Array.from(files).forEach(f => rec.tasks[i].files.push(f.name));
-  saveState(); renderPartB();
-}
-function addTaskRow() {
-  const ax = prompt('Nhập mã trục cần thêm đầu việc (T1, T2, T3, T4, T5, T6):', 'T1');
-  if (!ax || !['T1','T2','T3','T4','T5','T6'].includes(ax.toUpperCase())) return;
-  getRecord(activeStaffEmail).tasks.push({ axis: ax.toUpperCase(), code:'MOI', name:'Nhiệm vụ bổ sung', assigned:0, sl:100, cl:100, td:100, files:[] });
-  saveState(); renderPartB();
-}
+function updateTask(i,f,v) { const rec=getRecord(activeStaffEmail); rec.tasks[i][f]=(f==='name'||f==='code')?v:Number(v)||0; saveState(); renderPartB(); }
+function addTaskFiles(i,files) { const rec=getRecord(activeStaffEmail); if(!rec.tasks[i].files) rec.tasks[i].files=[]; Array.from(files).forEach(f=>rec.tasks[i].files.push(f.name)); saveState(); renderPartB(); }
+function addTaskRow() { const ax=prompt('Nhập mã trục (T1–T6):','T1'); if(!ax||!['T1','T2','T3','T4','T5','T6'].includes(ax.toUpperCase())) return; getRecord(activeStaffEmail).tasks.push({axis:ax.toUpperCase(),code:'MOI',name:'Nhiệm vụ bổ sung',assigned:0,sl:100,cl:100,td:100,files:[]}); saveState(); renderPartB(); }
 function removeTask(i) { getRecord(activeStaffEmail).tasks.splice(i,1); saveState(); renderPartB(); }
 function toggleHomeroom(hasHR) {
-  const rec = getRecord(activeStaffEmail);
-  rec.tasks = rec.tasks.filter(t => t.axis !== 'T3');
-  if (hasHR) rec.tasks.push({ axis:'T3', code:'PT3.301', name:'Công tác giáo viên chủ nhiệm lớp', assigned:10, sl:100, cl:90, td:100, files:[] });
-  else {
-    rec.tasks.push({ axis:'T3', code:'PT3.302', name:'Phụ đạo HS chưa đạt / Ôn thi TN THPT', assigned:6.5, sl:100, cl:90, td:100, files:[] });
-    rec.tasks.push({ axis:'T3', code:'PT3.303', name:'Hoạt động trải nghiệm, hỗ trợ HS', assigned:3.5, sl:100, cl:90, td:100, files:[] });
-  }
+  const rec=getRecord(activeStaffEmail); rec.tasks=rec.tasks.filter(t=>t.axis!=='T3');
+  if(hasHR) rec.tasks.push({axis:'T3',code:'PT3.301',name:'Công tác giáo viên chủ nhiệm lớp',assigned:10,sl:100,cl:90,td:100,files:[]});
+  else { rec.tasks.push({axis:'T3',code:'PT3.302',name:'Phụ đạo HS chưa đạt / Ôn thi TN THPT',assigned:6.5,sl:100,cl:90,td:100,files:[]}); rec.tasks.push({axis:'T3',code:'PT3.303',name:'Hoạt động trải nghiệm, hỗ trợ HS',assigned:3.5,sl:100,cl:90,td:100,files:[]}); }
   saveState(); renderPartB();
 }
 
-/* ====== PART A ====== */
-function calcPartA(rec) {
-  return Number(PART_A_ITEMS.reduce((sum, it) => sum + it.max * ((rec.partA[it.code] && rec.partA[it.code].level) || 0), 0).toFixed(2));
-}
+function calcPartA(rec) { return Number(PART_A_ITEMS.reduce((s,it)=>s+it.max*((rec.partA[it.code]&&rec.partA[it.code].level)||0),0).toFixed(2)); }
 function renderPartA() {
   const rec = getRecord(activeStaffEmail);
   document.getElementById('partABody').innerHTML = PART_A_ITEMS.map(it => {
-    const entry = rec.partA[it.code] || { level: 0, note: '' };
-    return `<tr>
-      <td class="center"><strong>${it.code}</strong></td>
-      <td>${it.text}</td>
-      <td class="num">${it.max.toFixed(2)}</td>
+    const e = rec.partA[it.code] || { level:0, note:'' };
+    return `<tr><td class="center"><strong>${it.code}</strong></td><td>${it.text}</td><td class="num">${it.max.toFixed(2)}</td>
       <td><select class="form-control" style="padding:4px 6px;" onchange="updatePartA('${it.code}','level',this.value)">
-        <option value="1" ${entry.level==1?'selected':''}>Tốt (100%)</option>
-        <option value="0.75" ${entry.level==0.75?'selected':''}>Đạt (75%)</option>
-        <option value="0.5" ${entry.level==0.5?'selected':''}>Hạn chế (50%)</option>
-        <option value="0" ${entry.level==0?'selected':''}>Không đạt (0%)</option>
+        <option value="1" ${e.level==1?'selected':''}>Tốt (100%)</option><option value="0.75" ${e.level==0.75?'selected':''}>Đạt (75%)</option>
+        <option value="0.5" ${e.level==0.5?'selected':''}>Hạn chế (50%)</option><option value="0" ${e.level==0?'selected':''}>Không đạt (0%)</option>
       </select></td>
-      <td class="num"><strong>${(it.max * entry.level).toFixed(2)}</strong></td>
-      <td><input class="form-control" style="padding:4px 6px;" value="${entry.note||''}" onchange="updatePartA('${it.code}','note',this.value)" /></td>
-    </tr>`;
+      <td class="num"><strong>${(it.max*e.level).toFixed(2)}</strong></td>
+      <td><input class="form-control" style="padding:4px 6px;" value="${e.note||''}" onchange="updatePartA('${it.code}','note',this.value)" /></td></tr>`;
   }).join('');
-  document.getElementById('aScoreTotal').textContent = calcPartA(rec).toFixed(2);
-  updateABPreview();
+  document.getElementById('aScoreTotal').textContent = calcPartA(rec).toFixed(2); updateABPreview();
 }
-function updatePartA(code, field, val) {
-  const rec = getRecord(activeStaffEmail);
-  if (!rec.partA[code]) rec.partA[code] = { level: 0, note: '' };
-  rec.partA[code][field] = field==='level' ? Number(val) : val;
-  saveState(); renderPartA();
-}
-function setAllPartAGood() {
-  const rec = getRecord(activeStaffEmail);
-  PART_A_ITEMS.forEach(it => { if (!rec.partA[it.code]) rec.partA[it.code] = { level:1, note:'' }; rec.partA[it.code].level = 1; });
-  saveState(); renderPartA();
-}
-function updateABPreview() {
-  const rec = getRecord(activeStaffEmail);
-  const a = calcPartA(rec);
-  const b = rec.tasks.reduce((s,t) => s + calcTaskKPI(t).score, 0);
-  document.getElementById('abScorePreview').textContent = (a + b).toFixed(2);
-}
+function updatePartA(c,f,v) { const rec=getRecord(activeStaffEmail); if(!rec.partA[c]) rec.partA[c]={level:0,note:''}; rec.partA[c][f]=f==='level'?Number(v):v; saveState(); renderPartA(); }
+function setAllPartAGood() { const rec=getRecord(activeStaffEmail); PART_A_ITEMS.forEach(it=>{ if(!rec.partA[it.code]) rec.partA[it.code]={level:1,note:''}; rec.partA[it.code].level=1; }); saveState(); renderPartA(); }
+function updateABPreview() { const rec=getRecord(activeStaffEmail); document.getElementById('abScorePreview').textContent=(calcPartA(rec)+rec.tasks.reduce((s,t)=>s+calcTaskKPI(t).score,0)).toFixed(2); }
 
-/* ====== TAB 3: 3-TIER REVIEW ====== */
 function renderReviewTab() {
-  const rec = getRecord(activeStaffEmail);
-  const st = getStaff(activeStaffEmail);
-  const pg = POSITION_GROUPS[rec.posGroup || st.posGroup || 'II'];
+  const rec=getRecord(activeStaffEmail), st=getStaff(activeStaffEmail), pg=POSITION_GROUPS[rec.posGroup||st.posGroup||'II'];
+  const sA=calcPartA(rec), sB=Number(rec.tasks.reduce((s,t)=>s+calcTaskKPI(t).score,0).toFixed(2)), sTot=Number((sA+sB).toFixed(2));
+  document.getElementById('reviewStaffMeta').innerHTML=`Họ tên: <strong>${st.name}</strong> • ${st.title} • ${st.dept} • ${activeYear} (${activeQuarter})`;
+  document.getElementById('rvGroupSelf').textContent=pg.badge;
+  document.getElementById('rvSelfA').textContent=sA.toFixed(2); document.getElementById('rvSelfB').textContent=sB.toFixed(2); document.getElementById('rvSelfTot').textContent=sTot.toFixed(2);
+  document.getElementById('selfRank').value=rec.reviews.self.rank||getRank(sTot);
+  document.getElementById('selfPros').value=rec.reviews.self.pros||''; document.getElementById('selfCons').value=rec.reviews.self.cons||'';
 
-  const selfA = calcPartA(rec);
-  const selfB = Number(rec.tasks.reduce((s,t) => s + calcTaskKPI(t).score, 0).toFixed(2));
-  const selfTot = Number((selfA + selfB).toFixed(2));
+  const dA=rec.reviews.dept.scoreA!==''?rec.reviews.dept.scoreA:sA, dB=rec.reviews.dept.scoreB!==''?rec.reviews.dept.scoreB:sB;
+  document.getElementById('deptA').value=dA; document.getElementById('deptB').value=dB; document.getElementById('rvDeptTot').textContent=(Number(dA)+Number(dB)).toFixed(2);
+  document.getElementById('deptRank').value=rec.reviews.dept.rank||getRank(Number(dA)+Number(dB));
+  document.getElementById('deptPros').value=rec.reviews.dept.pros||''; document.getElementById('deptComment').value=rec.reviews.dept.comment||'';
 
-  document.getElementById('reviewStaffMeta').innerHTML = `Họ tên: <strong>${st.name}</strong> • ${st.title} • ${st.dept} • Năm học <strong>${activeYear}</strong> (${activeQuarter})`;
-  document.getElementById('rvGroupSelf').textContent = pg.badge;
+  const aA=rec.reviews.admin.scoreA!==''?rec.reviews.admin.scoreA:dA, aB=rec.reviews.admin.scoreB!==''?rec.reviews.admin.scoreB:dB;
+  document.getElementById('adminA').value=aA; document.getElementById('adminB').value=aB; document.getElementById('rvAdminTot').textContent=(Number(aA)+Number(aB)).toFixed(2);
+  document.getElementById('adminRank').value=rec.reviews.admin.rank||getRank(Number(aA)+Number(aB));
+  document.getElementById('adminPros').value=rec.reviews.admin.pros||''; document.getElementById('adminComment').value=rec.reviews.admin.comment||'';
 
-  document.getElementById('rvSelfA').textContent = selfA.toFixed(2);
-  document.getElementById('rvSelfB').textContent = selfB.toFixed(2);
-  document.getElementById('rvSelfTot').textContent = selfTot.toFixed(2);
-  document.getElementById('selfRank').value = rec.reviews.self.rank || getRank(selfTot);
-  document.getElementById('selfPros').value = rec.reviews.self.pros || '';
-  document.getElementById('selfCons').value = rec.reviews.self.cons || '';
-
-  const dA = rec.reviews.dept.scoreA !== '' ? rec.reviews.dept.scoreA : selfA;
-  const dB = rec.reviews.dept.scoreB !== '' ? rec.reviews.dept.scoreB : selfB;
-  document.getElementById('deptA').value = dA;
-  document.getElementById('deptB').value = dB;
-  document.getElementById('rvDeptTot').textContent = (Number(dA) + Number(dB)).toFixed(2);
-  document.getElementById('deptRank').value = rec.reviews.dept.rank || getRank(Number(dA) + Number(dB));
-  document.getElementById('deptComment').value = rec.reviews.dept.comment || '';
-
-  const aA = rec.reviews.admin.scoreA !== '' ? rec.reviews.admin.scoreA : dA;
-  const aB = rec.reviews.admin.scoreB !== '' ? rec.reviews.admin.scoreB : dB;
-  document.getElementById('adminA').value = aA;
-  document.getElementById('adminB').value = aB;
-  document.getElementById('rvAdminTot').textContent = (Number(aA) + Number(aB)).toFixed(2);
-  document.getElementById('adminRank').value = rec.reviews.admin.rank || getRank(Number(aA) + Number(aB));
-  document.getElementById('adminComment').value = rec.reviews.admin.comment || '';
-
-  // Role locks
-  const isOwner = currentUser.email === activeStaffEmail;
-  const canEditSelf = isOwner && (rec.status === 'draft' || rec.status === 'returned_by_dept');
-  const canEditDept = (currentUser.role === 'DEPT' || currentUser.role === 'ADMIN') && rec.status !== 'approved';
-  const canEditAdmin = currentUser.role === 'ADMIN';
-
-  ['selfRank','selfPros','selfCons'].forEach(id => document.getElementById(id).disabled = !canEditSelf);
-  ['deptA','deptB','deptRank','deptComment'].forEach(id => document.getElementById(id).disabled = !canEditDept);
-  ['adminA','adminB','adminRank','adminComment'].forEach(id => document.getElementById(id).disabled = !canEditAdmin);
-
-  document.getElementById('selfPanelActions').innerHTML = canEditSelf
-    ? `<button class="btn btn-primary btn-block btn-sm" onclick="transitionStatus('submitted_to_dept','Gửi phiếu tự đánh giá cho Tổ trưởng')">📤 Gửi Tổ trưởng đánh giá</button>` : '';
-  document.getElementById('deptPanelActions').innerHTML = canEditDept
-    ? `<button class="btn btn-warning btn-block btn-sm" onclick="transitionStatus('submitted_to_admin','Tổ trưởng đánh giá & gửi Lãnh đạo trường')">📤 Đánh giá &amp; Gửi Lãnh đạo trường</button>` : '';
-  document.getElementById('adminPanelActions').innerHTML = canEditAdmin
-    ? `<button class="btn btn-success btn-block btn-sm" onclick="transitionStatus('approved','Ban Giám hiệu phê duyệt chính thức')">✅ Phê duyệt chính thức</button>` : '';
-
-  document.getElementById('wfHistoryList').innerHTML = (rec.history || []).map(h =>
-    `<li><strong>${h.time}</strong> — ${h.actor}: ${h.action}</li>`
-  ).join('');
+  const isOwner=currentUser.email===activeStaffEmail, canEditSelf=isOwner&&['draft','returned_by_dept'].includes(rec.status);
+  const canEditDept=['DEPT','ADMIN'].includes(currentUser.role)&&rec.status!=='approved', canEditAdmin=currentUser.role==='ADMIN';
+  ['selfRank','selfPros','selfCons'].forEach(id=>document.getElementById(id).disabled=!canEditSelf);
+  ['deptA','deptB','deptRank','deptPros','deptComment'].forEach(id=>document.getElementById(id).disabled=!canEditDept);
+  ['adminA','adminB','adminRank','adminPros','adminComment'].forEach(id=>document.getElementById(id).disabled=!canEditAdmin);
+  document.getElementById('selfPanelActions').innerHTML=canEditSelf?`<button class="btn btn-primary btn-block btn-sm" onclick="transitionStatus('submitted_to_dept','Gửi Tổ trưởng đánh giá')">📤 Gửi Tổ trưởng đánh giá</button>`:'';
+  document.getElementById('deptPanelActions').innerHTML=canEditDept?`<button class="btn btn-warning btn-block btn-sm" onclick="transitionStatus('submitted_to_admin','Gửi Lãnh đạo trường')">📤 Đánh giá &amp; Gửi Lãnh đạo trường</button>`:'';
+  document.getElementById('adminPanelActions').innerHTML=canEditAdmin?`<button class="btn btn-success btn-block btn-sm" onclick="transitionStatus('approved','Phê duyệt chính thức')">✅ Phê duyệt chính thức</button>`:'';
+  document.getElementById('wfHistoryList').innerHTML=(rec.history||[]).map(h=>`<li><strong>${h.time}</strong> — ${h.actor}: ${h.action}</li>`).join('');
+}
+function saveReviewField(tier,f,v) {
+  const rec=getRecord(activeStaffEmail); rec.reviews[tier][f]=(f==='scoreA'||f==='scoreB')?Number(v):v; saveState();
+  if(tier==='dept') document.getElementById('rvDeptTot').textContent=(Number(rec.reviews.dept.scoreA||0)+Number(rec.reviews.dept.scoreB||0)).toFixed(2);
+  if(tier==='admin') document.getElementById('rvAdminTot').textContent=(Number(rec.reviews.admin.scoreA||0)+Number(rec.reviews.admin.scoreB||0)).toFixed(2);
 }
 
-function saveReviewField(tier, field, val) {
-  const rec = getRecord(activeStaffEmail);
-  rec.reviews[tier][field] = (field === 'scoreA' || field === 'scoreB') ? Number(val) : val;
-  saveState();
-  if (tier === 'dept') {
-    const t = Number(rec.reviews.dept.scoreA || 0) + Number(rec.reviews.dept.scoreB || 0);
-    document.getElementById('rvDeptTot').textContent = t.toFixed(2);
-  }
-  if (tier === 'admin') {
-    const t = Number(rec.reviews.admin.scoreA || 0) + Number(rec.reviews.admin.scoreB || 0);
-    document.getElementById('rvAdminTot').textContent = t.toFixed(2);
-  }
-}
-
-/* ====== SUMMARY ====== */
-function toggleHTXS25(val) { state.htxs25 = val; saveState(); renderSummary(); }
+function toggleHTXS25(val) { state.htxs25=val; saveState(); renderSummary(); }
 function renderSummary() {
-  document.getElementById('htxs25Toggle').checked = !!state.htxs25;
-  const staff = state.yearData[activeYear].staff.filter(s => currentUser.role === 'ADMIN' || s.dept === currentUser.dept);
-  const capPct = state.htxs25 ? 0.25 : 0.20;
-  let htxsCount = 0;
-  document.getElementById('summaryBody').innerHTML = staff.map((s, idx) => {
-    const rec = getRecord(s.email);
-    const selfTot = calcPartA(rec) + rec.tasks.reduce((acc,t) => acc + calcTaskKPI(t).score, 0);
-    const deptTot = rec.reviews.dept.scoreA !== '' ? (Number(rec.reviews.dept.scoreA) + Number(rec.reviews.dept.scoreB)) : null;
-    const admTot = rec.reviews.admin.scoreA !== '' ? (Number(rec.reviews.admin.scoreA) + Number(rec.reviews.admin.scoreB)) : null;
-    const finalRank = rec.reviews.admin.rank || rec.reviews.dept.rank || getRank(selfTot);
-    if (finalRank === 'Hoàn thành xuất sắc') htxsCount++;
-    const meta = STATUS_META[rec.status] || STATUS_META.draft;
-    return `<tr>
-      <td class="center">${idx+1}</td>
-      <td><strong>${s.name}</strong></td>
-      <td class="center">${rec.posGroup || s.posGroup}</td>
-      <td>${s.dept}</td>
-      <td class="num">${selfTot.toFixed(2)}</td>
-      <td class="num">${deptTot !== null ? deptTot.toFixed(2) : '-'}</td>
-      <td class="num"><strong>${admTot !== null ? admTot.toFixed(2) : '-'}</strong></td>
-      <td class="center"><span class="status-pill ${meta.cls}" style="font-size:11px;">${meta.label}</span></td>
-      <td class="center">${finalRank}</td>
-      <td class="center no-print"><button class="btn btn-outline btn-sm" onclick="openStaffReview('${s.email}')">Xem / Duyệt</button></td>
-    </tr>`;
+  document.getElementById('htxs25Toggle').checked=!!state.htxs25;
+  const staff=state.yearData[activeYear].staff.filter(s=>currentUser.role==='ADMIN'||s.dept===currentUser.dept);
+  const capPct=state.htxs25?0.25:0.20; let htxsCount=0;
+  document.getElementById('summaryBody').innerHTML=staff.map((s,idx)=>{
+    const rec=getRecord(s.email), selfTot=calcPartA(rec)+rec.tasks.reduce((acc,t)=>acc+calcTaskKPI(t).score,0);
+    const dTot=rec.reviews.dept.scoreA!==''?(Number(rec.reviews.dept.scoreA)+Number(rec.reviews.dept.scoreB)):null;
+    const aTot=rec.reviews.admin.scoreA!==''?(Number(rec.reviews.admin.scoreA)+Number(rec.reviews.admin.scoreB)):null;
+    const finalRank=rec.reviews.admin.rank||rec.reviews.dept.rank||getRank(selfTot);
+    if(finalRank==='Hoàn thành xuất sắc') htxsCount++;
+    const meta=STATUS_META[rec.status]||STATUS_META.draft;
+    return `<tr><td class="center">${idx+1}</td><td><strong>${s.name}</strong></td><td class="center">${rec.posGroup||s.posGroup}</td><td>${s.dept}</td>
+      <td class="num">${selfTot.toFixed(2)}</td><td class="num">${dTot!==null?dTot.toFixed(2):'-'}</td><td class="num"><strong>${aTot!==null?aTot.toFixed(2):'-'}</strong></td>
+      <td class="center"><span class="status-pill ${meta.cls}" style="font-size:11px;">${meta.label}</span></td><td class="center">${finalRank}</td>
+      <td class="center no-print"><button class="btn btn-outline btn-sm" onclick="openStaffReview('${s.email}')">Xem / Duyệt</button></td></tr>`;
   }).join('');
-  document.getElementById('htxsStats').innerHTML = `Tổng số đang xem: <strong>${staff.length}</strong> viên chức | Trần HTXS (${capPct*100}%): tối đa <strong>${Math.floor(staff.length * capPct)}</strong> người | Hiện xếp HTXS: <strong>${htxsCount}</strong> người.`;
+  document.getElementById('htxsStats').innerHTML=`Tổng số: <strong>${staff.length}</strong> viên chức | Trần HTXS (${capPct*100}%): tối đa <strong>${Math.floor(staff.length*capPct)}</strong> | Hiện đạt HTXS: <strong>${htxsCount}</strong>`;
 }
-function openStaffReview(email) {
-  activeStaffEmail = email;
-  populateStaffSelect();
-  switchTab('tabReview');
-}
-
+function openStaffReview(email) { activeStaffEmail=email; populateStaffSelect(); switchTab('tabReview'); }
 function openAddStaffModal() { document.getElementById('addStaffModal').classList.remove('hidden'); }
 function saveNewStaff() {
-  const name = document.getElementById('nsName').value.trim();
-  const email = document.getElementById('nsEmail').value.trim().toLowerCase();
-  const dept = document.getElementById('nsDept').value;
-  const posGroup = document.getElementById('nsGroup').value;
-  if (!name || !email) return;
-  state.yearData[activeYear].staff.push({ name, email, role:'SELF', title:`Nhóm ${posGroup}`, dept, posGroup });
+  const name=document.getElementById('nsName').value.trim(), email=document.getElementById('nsEmail').value.trim().toLowerCase(), dept=document.getElementById('nsDept').value, posGroup=document.getElementById('nsGroup').value;
+  if(!name||!email) return;
+  state.yearData[activeYear].staff.push({name,email,role:'SELF',title:`Nhóm ${posGroup}`,dept,posGroup});
   saveState(); closeModal('addStaffModal'); renderSummary(); populateStaffSelect();
 }
 
 function downloadBlob(content, filename, mime) {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
-  URL.revokeObjectURL(url);
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
 }
-function exportReviewWordDoc() {
+
+/* ====== XUẤT BIỂU MẪU 01 CHI TIẾT THEO QUÝ (MODE: 'self' | 'dept' | 'full') ====== */
+function exportDetailedQuarterDoc(mode) {
   const rec = getRecord(activeStaffEmail);
   const st = getStaff(activeStaffEmail);
-  const pg = POSITION_GROUPS[rec.posGroup || 'II'];
-  const sA = calcPartA(rec).toFixed(2);
-  const sB = rec.tasks.reduce((s,t) => s + calcTaskKPI(t).score, 0).toFixed(2);
-  const dA = rec.reviews.dept.scoreA !== '' ? rec.reviews.dept.scoreA : sA;
-  const dB = rec.reviews.dept.scoreB !== '' ? rec.reviews.dept.scoreB : sB;
-  const aA = rec.reviews.admin.scoreA !== '' ? rec.reviews.admin.scoreA : dA;
-  const aB = rec.reviews.admin.scoreB !== '' ? rec.reviews.admin.scoreB : dB;
-  const html = `<html><head><meta charset="utf-8"></head><body>
-    <h3 style="text-align:center;">PHIẾU ĐÁNH GIÁ, XẾP LOẠI VIÊN CHỨC THEO QUÝ (${activeYear} - ${activeQuarter})</h3>
-    <p>Họ và tên: <strong>${st.name}</strong> | Chức vụ: ${st.title} | Đơn vị: ${st.dept} | Nhóm: ${pg.badge}</p>
-    <table border="1" cellspacing="0" cellpadding="6" width="100%">
-      <tr><th>Nội dung</th><th>Viên chức tự chấm</th><th>Tổ trưởng đánh giá</th><th>Lãnh đạo trường phê duyệt</th></tr>
-      <tr><td>Điểm Phần A (/30)</td><td align="center">${sA}</td><td align="center">${dA}</td><td align="center">${aA}</td></tr>
-      <tr><td>Điểm Phần B (/70)</td><td align="center">${sB}</td><td align="center">${dB}</td><td align="center">${aB}</td></tr>
-      <tr><td><strong>Tổng điểm (/100)</strong></td><td align="center"><strong>${(Number(sA)+Number(sB)).toFixed(2)}</strong></td><td align="center"><strong>${(Number(dA)+Number(dB)).toFixed(2)}</strong></td><td align="center"><strong>${(Number(aA)+Number(aB)).toFixed(2)}</strong></td></tr>
-      <tr><td>Xếp loại</td><td align="center">${rec.reviews.self.rank}</td><td align="center">${rec.reviews.dept.rank||'-'}</td><td align="center">${rec.reviews.admin.rank||'-'}</td></tr>
-      <tr><td>Nhận xét</td><td>Ưu: ${rec.reviews.self.pros||''}<br>Hạn chế: ${rec.reviews.self.cons||''}</td><td>${rec.reviews.dept.comment||''}</td><td>${rec.reviews.admin.comment||''}</td></tr>
-    </table></body></html>`;
-  downloadBlob(html, `Phieu_DG_3cap_${st.name}_${activeYear}_${activeQuarter}.doc`, 'application/msword');
+  const pgKey = rec.posGroup || st.posGroup || 'II';
+  const pg = POSITION_GROUPS[pgKey];
+
+  const qNames = { Q1:'QUÝ I', Q2:'QUÝ II', Q3:'QUÝ III', Q4:'QUÝ IV' };
+  const titleMap = {
+    self:  `PHIẾU TỰ ĐÁNH GIÁ CHẤT LƯỢNG VIÊN CHỨC ${qNames[activeQuarter]} NĂM HỌC ${activeYear}`,
+    dept:  `PHIẾU ĐÁNH GIÁ CHẤT LƯỢNG VIÊN CHỨC CỦA TỔ TRƯỞNG ${qNames[activeQuarter]} NĂM HỌC ${activeYear}`,
+    full:  `PHIẾU ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC ${qNames[activeQuarter]} NĂM HỌC ${activeYear}`
+  };
+
+  const sA = calcPartA(rec), sB = Number(rec.tasks.reduce((s,t)=>s+calcTaskKPI(t).score,0).toFixed(2)), sTot = sA + sB;
+  const dA = rec.reviews.dept.scoreA !== '' ? Number(rec.reviews.dept.scoreA) : sA;
+  const dB = rec.reviews.dept.scoreB !== '' ? Number(rec.reviews.dept.scoreB) : sB;
+  const dTot = dA + dB;
+  const aA = rec.reviews.admin.scoreA !== '' ? Number(rec.reviews.admin.scoreA) : dA;
+  const aB = rec.reviews.admin.scoreB !== '' ? Number(rec.reviews.admin.scoreB) : dB;
+  const aTot = aA + aB;
+
+  const showDept = (mode === 'dept' || mode === 'full');
+  const showAdmin = (mode === 'full');
+
+  const partAVal = (code) => {
+    const lv = (rec.partA[code] && rec.partA[code].level) || 0;
+    const it = PART_A_ITEMS.find(x => x.code === code);
+    return (it.max * lv).toFixed(2).replace('.', ',');
+  };
+  const partANote = (code) => (rec.partA[code] && rec.partA[code].note) || '';
+
+  const buildARows = () => {
+    const grpRow = (tt, title, max) => `<tr style="font-weight:bold;background:#f2f2f2;"><td align="center">${tt}</td><td>${title}</td><td align="center">${max}</td><td></td>${showDept?'<td></td>':''}${showAdmin?'<td></td>':''}<td></td></tr>`;
+    const itemRow = (code) => {
+      const it = PART_A_ITEMS.find(x => x.code === code);
+      return `<tr><td align="center">${it.label}</td><td>${it.text}</td><td align="center">${it.max.toFixed(1).replace('.',',')}</td><td align="center">${partAVal(code)}</td>${showDept?'<td align="center"></td>':''}${showAdmin?'<td align="center"></td>':''}<td>${partANote(code)}</td></tr>`;
+    };
+    let h = grpRow('1','Phẩm chất chính trị, phẩm chất đạo đức và ý thức kỷ luật, kỷ cương trong thực thi nhiệm vụ','10,0');
+    PART_A_ITEMS.filter(x=>x.grp==='1').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('2','Năng lực chuyên môn, nghiệp vụ theo yêu cầu của vị trí việc làm; tinh thần trách nhiệm trong thực thi nhiệm vụ; thái độ phục vụ Nhân dân, doanh nghiệp; khả năng phối hợp trong công tác','15,0');
+    h += grpRow('a)','Năng lực chuyên môn, nghiệp vụ theo yêu cầu của vị trí việc làm','5,0');
+    PART_A_ITEMS.filter(x=>x.grp==='2a').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('b)','Khả năng đáp ứng yêu cầu thực thi nhiệm vụ được giao thường xuyên, đột xuất','3,0');
+    PART_A_ITEMS.filter(x=>x.grp==='2b').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('c)','Tinh thần trách nhiệm trong thực hiện nhiệm vụ','3,0');
+    PART_A_ITEMS.filter(x=>x.grp==='2c').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('d)','Thái độ phục vụ người sử dụng dịch vụ sự nghiệp công và các tổ chức, cá nhân có liên quan; khả năng phối hợp với đồng nghiệp','4,0');
+    PART_A_ITEMS.filter(x=>x.grp==='2d').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('3','Về tự phê bình và phê bình, tự soi, tự sửa, khắc phục hạn chế, khuyết điểm','5,0');
+    PART_A_ITEMS.filter(x=>x.grp==='3').forEach(x=>h+=itemRow(x.code));
+    h += `<tr style="font-weight:bold;background:#e6f0ff;"><td></td><td align="right">Tổng (A) =</td><td align="center">30,0</td><td align="center">${sA.toFixed(2).replace('.',',')}</td>${showDept?`<td align="center">${dA.toFixed(2).replace('.',',')}</td>`:''}${showAdmin?`<td align="center">${aA.toFixed(2).replace('.',',')}</td>`:''}<td></td></tr>`;
+    return h;
+  };
+
+  const buildBRows = () => {
+    let h = '';
+    pg.axes.forEach((ax, i) => {
+      const axTasks = rec.tasks.filter(t => t.axis === ax.id);
+      const taskNames = axTasks.map(t => `- [${t.code}] ${t.name} (${t.assigned}đ)`).join('<br>') || '-';
+      const taskEvid = axTasks.map(t => (t.files && t.files.length) ? `- ${t.files.join(', ')}` : '').filter(Boolean).join('<br>') || ax.scope;
+      const axAssigned = axTasks.reduce((s,t)=>s+(Number(t.assigned)||0),0);
+      const axScore = axTasks.reduce((s,t)=>s+calcTaskKPI(t).score,0);
+      const axKpi = axAssigned > 0 ? ((axScore / axAssigned) * 100).toFixed(2) : '0.00';
+      h += `<tr>
+        <td align="center">${i+1}</td>
+        <td><strong>Trục (${i+1}) – ${ax.name}</strong></td>
+        <td>${taskNames}</td>
+        <td>${taskEvid}</td>
+        <td align="center">${ax.max}</td>
+        <td align="center">${axKpi.replace('.',',')}%</td>
+        <td align="center">${axScore.toFixed(2).replace('.',',')}</td>
+        ${showDept ? `<td align="center">${axKpi.replace('.',',')}%</td><td align="center">${axScore.toFixed(2).replace('.',',')}</td>` : ''}
+        ${showAdmin ? `<td align="center">${axKpi.replace('.',',')}%</td><td align="center">${axScore.toFixed(2).replace('.',',')}</td>` : ''}
+        <td></td>
+      </tr>`;
+    });
+    h += `<tr style="font-weight:bold;background:#e6f0ff;">
+      <td></td><td></td><td></td><td align="right">TỔNG</td><td align="center">70</td>
+      <td></td><td align="center">${sB.toFixed(2).replace('.',',')}</td>
+      ${showDept ? `<td></td><td align="center">${dB.toFixed(2).replace('.',',')}</td>` : ''}
+      ${showAdmin ? `<td></td><td align="center">${aB.toFixed(2).replace('.',',')}</td>` : ''}
+      <td></td>
+    </tr>`;
+    return h;
+  };
+
+  const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+  <head><meta charset="utf-8"><style>
+    @page { size: A4 portrait; margin: 20mm 15mm 20mm 30mm; }
+    body { font-family: "Times New Roman", serif; font-size: 12pt; line-height: 1.3; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 10px; }
+    .nb td, .nb th { border: none !important; }
+    th, td { border: 1px solid #000; padding: 4px 5px; font-size: 11pt; vertical-align: top; }
+    th { background: #f2f2f2; text-align: center; font-weight: bold; }
+    h3 { text-align: center; margin: 10px 0 6px; font-size: 13pt; }
+    h4 { margin: 8px 0 4px; font-size: 12pt; }
+  </style></head><body>
+  <table class="nb" width="100%"><tr>
+    <td width="45%" align="center" style="border:none;">SỞ GIÁO DỤC VÀ ĐÀO TẠO TỈNH NINH BÌNH<br><strong><u>TRƯỜNG THPT NGUYỄN DU</u></strong></td>
+    <td width="55%" align="center" style="border:none;"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br><strong><u>Độc lập – Tự do – Hạnh phúc</u></strong></td>
+  </tr></table>
+
+  <h3>${titleMap[mode]}</h3>
+  <p style="margin:3px 0;">Họ và tên: <strong>${st.name}</strong></p>
+  <p style="margin:3px 0;">Đơn vị công tác: ${st.dept} – Trường THPT Nguyễn Du</p>
+  <p style="margin:3px 0;">Chức vụ, chức danh, vị trí việc làm: ${st.title} (${pg.badge})</p>
+  <p style="margin:3px 0;">Nhiệm vụ được phân công: Theo Quyết định phân công nhiệm vụ năm học ${activeYear} và Phiếu giao nhiệm vụ ${qNames[activeQuarter]}</p>
+
+  <h4>I. TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ</h4>
+  <p style="margin:4px 0;"><strong>1. Kết quả theo dõi, đánh giá theo tiêu chí chung (tối đa 30 điểm):</strong></p>
+  <table>
+    <tr>
+      <th width="5%">TT</th><th>Tiêu chí/Nội dung</th><th width="9%">Điểm tối đa</th>
+      <th width="10%">Tự đánh giá</th>
+      ${showDept?'<th width="11%">Điểm của đơn vị cấu thành</th>':''}
+      ${showAdmin?'<th width="11%">Điểm đánh giá của cấp có thẩm quyền</th>':''}
+      <th width="14%">Ghi chú</th>
+    </tr>
+    ${buildARows()}
+  </table>
+
+  <p style="margin:6px 0 4px;"><strong>2. Kết quả theo dõi, đánh giá theo tiêu chí kết quả thực hiện nhiệm vụ (tối đa 70 điểm):</strong></p>
+  <table>
+    <tr>
+      <th rowspan="2" width="4%">TT</th>
+      <th rowspan="2" width="18%">Tiêu chí / Nội dung / Trục công việc</th>
+      <th rowspan="2" width="20%">Mục tiêu, nhiệm vụ đề ra</th>
+      <th rowspan="2" width="18%">Kết quả sản phẩm thực tế</th>
+      <th rowspan="2" width="7%">Điểm tối đa</th>
+      <th colspan="2">Điểm tự chấm</th>
+      ${showDept?'<th colspan="2">Điểm của đơn vị cấu thành</th>':''}
+      ${showAdmin?'<th colspan="2">Điểm cấp có thẩm quyền chấm</th>':''}
+      <th rowspan="2" width="8%">Ghi chú</th>
+    </tr>
+    <tr>
+      <th>KPI (%)</th><th>Điểm đạt</th>
+      ${showDept?'<th>KPI (%)</th><th>Điểm đạt</th>':''}
+      ${showAdmin?'<th>KPI (%)</th><th>Điểm đạt</th>':''}
+    </tr>
+    ${buildBRows()}
+  </table>
+
+  <p style="margin:6px 0 4px;"><strong>3. Tổng điểm theo dõi, đánh giá trong quý và mức xếp loại chất lượng viên chức:</strong></p>
+  <table>
+    <tr><th width="8%">STT</th><th>Nội dung</th><th width="15%">Điểm</th><th width="28%">Mức xếp loại chất lượng</th><th width="18%">Ghi chú</th></tr>
+    <tr><td align="center">1</td><td>Viên chức tự đánh giá</td><td align="center"><strong>${sTot.toFixed(2).replace('.',',')}</strong></td><td align="center">${rec.reviews.self.rank || getRank(sTot)}</td><td></td></tr>
+    ${showDept?`<tr><td align="center">2</td><td>Điểm Đơn vị cấu thành chấm</td><td align="center"><strong>${dTot.toFixed(2).replace('.',',')}</strong></td><td align="center">${rec.reviews.dept.rank || getRank(dTot)}</td><td></td></tr>`:''}
+    ${showAdmin?`<tr><td align="center">3</td><td>Điểm cấp có thẩm quyền chấm</td><td align="center"><strong>${aTot.toFixed(2).replace('.',',')}</strong></td><td align="center">${rec.reviews.admin.rank || getRank(aTot)}</td><td></td></tr>`:''}
+  </table>
+
+  <h4>II. Nhận xét, đánh giá</h4>
+  ${mode === 'self' ? `
+    <p><strong>1. Tự nhận xét của viên chức:</strong></p>
+    <p>- Ưu điểm: ${rec.reviews.self.pros || '................................................................................................................'}</p>
+    <p>- Hạn chế, khuyết điểm: ${rec.reviews.self.cons || '...................................................................................................'}</p>
+  ` : ''}
+  ${showDept ? `
+    <p><strong>1. Nhận xét, đánh giá của đơn vị cấu thành</strong></p>
+    <p><em>1.1. Ưu điểm:</em> ${rec.reviews.dept.pros || '................................................................................................................'}</p>
+    <p><em>1.2. Hạn chế, khuyết điểm:</em> ${rec.reviews.dept.comment || '...................................................................................'}</p>
+  ` : ''}
+  ${showAdmin ? `
+    <p><strong>2. Nhận xét, đánh giá của cấp có thẩm quyền</strong></p>
+    <p><em>2.1. Ưu điểm:</em> ${rec.reviews.admin.pros || '................................................................................................................'}</p>
+    <p><em>2.2. Hạn chế, khuyết điểm:</em> ${rec.reviews.admin.comment || '...................................................................................'}</p>
+    <h4>III. Đề xuất phương án xử lý (nếu có)</h4>
+    <p>................................................................................................................................................</p>
+  ` : ''}
+
+  <table class="nb" width="100%" style="margin-top:20px;"><tr>
+    ${showDept ? `<td align="center" width="33%" style="border:none;"><em>Nam Minh, ngày .... tháng .... năm 2026</em><br><strong>ĐƠN VỊ CẤU THÀNH</strong><br><em>(Ký tên, ghi rõ họ tên)</em><br><br><br><br></td>` : ''}
+    <td align="center" width="33%" style="border:none;"><em>Nam Minh, ngày .... tháng .... năm 2026</em><br><strong>VIÊN CHỨC TỰ XẾP LOẠI</strong><br><em>(Ký tên, ghi rõ họ tên)</em><br><br><br><br>${st.name}</td>
+    ${showAdmin ? `<td align="center" width="34%" style="border:none;"><em>Nam Minh, ngày .... tháng .... năm 2026</em><br><strong>CẤP CÓ THẨM QUYỀN XẾP LOẠI</strong><br><em>(Ký tên, ghi rõ họ tên)</em><br><br><br><br><strong>Nguyễn Thanh Tùng</strong></td>` : ''}
+  </tr></table>
+  </body></html>`;
+
+  const fileTag = mode === 'self' ? 'Tu_danh_gia' : (mode === 'dept' ? 'To_truong_DG' : 'Lanh_dao_duyet_BM01');
+  downloadBlob(docHtml, `Phieu_${fileTag}_${st.name}_${activeYear}_${activeQuarter}.doc`, 'application/msword');
 }
+
+
+/* ====== XUẤT 03 PHIẾU CHI TIẾT THEO NĂM (MODE: 'self' | 'dept' | 'full') ====== */
+function getAnnualSummary(email, year = activeYear) {
+  const yd = state.yearData[year];
+  const isTrans = !!(yd && yd.isTransition) || year === '2026-2027';
+  const targetQuarters = isTrans ? ['Q2', 'Q3'] : ['Q1', 'Q2', 'Q3', 'Q4'];
+  const qStats = [];
+
+  targetQuarters.forEach(q => {
+    const key = `${email}__${q}`;
+    const r = yd && yd.records ? yd.records[key] : null;
+    if (!r) return;
+    const sA = calcPartA(r);
+    const sB = Number(r.tasks.reduce((s, t) => s + calcTaskKPI(t).score, 0).toFixed(2));
+    const dA = (r.reviews && r.reviews.dept && r.reviews.dept.scoreA !== '') ? Number(r.reviews.dept.scoreA) : sA;
+    const dB = (r.reviews && r.reviews.dept && r.reviews.dept.scoreB !== '') ? Number(r.reviews.dept.scoreB) : sB;
+    const aA = (r.reviews && r.reviews.admin && r.reviews.admin.scoreA !== '') ? Number(r.reviews.admin.scoreA) : dA;
+    const aB = (r.reviews && r.reviews.admin && r.reviews.admin.scoreB !== '') ? Number(r.reviews.admin.scoreB) : dB;
+    qStats.push({ q, rec: r, sA, sB, dA, dB, aA, aB });
+  });
+
+  if (!qStats.length) {
+    // Fallback to currently active record if no quarter saved yet
+    const r = getRecord(email, year, activeQuarter);
+    const sA = calcPartA(r);
+    const sB = Number(r.tasks.reduce((s, t) => s + calcTaskKPI(t).score, 0).toFixed(2));
+    const dA = r.reviews.dept.scoreA !== '' ? Number(r.reviews.dept.scoreA) : sA;
+    const dB = r.reviews.dept.scoreB !== '' ? Number(r.reviews.dept.scoreB) : sB;
+    const aA = r.reviews.admin.scoreA !== '' ? Number(r.reviews.admin.scoreA) : dA;
+    const aB = r.reviews.admin.scoreB !== '' ? Number(r.reviews.admin.scoreB) : dB;
+    qStats.push({ q: activeQuarter, rec: r, sA, sB, dA, dB, aA, aB });
+  }
+
+  const avg = (arr, fn) => Number((arr.reduce((s, x) => s + fn(x), 0) / arr.length).toFixed(2));
+  const baseRec = getRecord(email, year, activeQuarter);
+  return {
+    isTrans,
+    targetQuarters,
+    qStats,
+    baseRec,
+    sA: avg(qStats, x => x.sA),
+    sB: avg(qStats, x => x.sB),
+    dA: avg(qStats, x => x.dA),
+    dB: avg(qStats, x => x.dB),
+    aA: avg(qStats, x => x.aA),
+    aB: avg(qStats, x => x.aB)
+  };
+}
+
+function exportDetailedAnnualDoc(mode) {
+  const st = getStaff(activeStaffEmail);
+  const ann = getAnnualSummary(activeStaffEmail, activeYear);
+  const rec = ann.baseRec;
+  const pgKey = rec.posGroup || st.posGroup || 'II';
+  const pg = POSITION_GROUPS[pgKey];
+
+  const titleMap = {
+    self: `PHIẾU TỰ ĐÁNH GIÁ CHẤT LƯỢNG VIÊN CHỨC NĂM HỌC ${activeYear}`,
+    dept: `PHIẾU ĐÁNH GIÁ CHẤT LƯỢNG VIÊN CHỨC CỦA TỔ TRƯỞNG NĂM HỌC ${activeYear}`,
+    full: `PHIẾU ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC NĂM HỌC ${activeYear}`
+  };
+
+  const sTot = Number((ann.sA + ann.sB).toFixed(2));
+  const dTot = Number((ann.dA + ann.dB).toFixed(2));
+  const aTot = Number((ann.aA + ann.aB).toFixed(2));
+  const showDept = (mode === 'dept' || mode === 'full');
+  const showAdmin = (mode === 'full');
+
+  const partAVal = (code) => {
+    const it = PART_A_ITEMS.find(x => x.code === code);
+    const val = ann.qStats.reduce((s, qs) => {
+      const lv = (qs.rec.partA[code] && qs.rec.partA[code].level) || 0;
+      return s + it.max * lv;
+    }, 0) / ann.qStats.length;
+    return val.toFixed(2).replace('.', ',');
+  };
+  const partANote = (code) => (rec.partA[code] && rec.partA[code].note) || '';
+
+  const buildARows = () => {
+    const grpRow = (tt, title, max) => `<tr style="font-weight:bold;background:#f2f2f2;"><td align="center">${tt}</td><td>${title}</td><td align="center">${max}</td><td></td>${showDept?'<td></td>':''}${showAdmin?'<td></td>':''}<td></td></tr>`;
+    const itemRow = (code) => {
+      const it = PART_A_ITEMS.find(x => x.code === code);
+      return `<tr><td align="center">${it.label}</td><td>${it.text}</td><td align="center">${it.max.toFixed(1).replace('.',',')}</td><td align="center">${partAVal(code)}</td>${showDept?'<td align="center"></td>':''}${showAdmin?'<td align="center"></td>':''}<td>${partANote(code)}</td></tr>`;
+    };
+    let h = grpRow('1','Phẩm chất chính trị, phẩm chất đạo đức và ý thức kỷ luật, kỷ cương trong thực thi nhiệm vụ','10,0');
+    PART_A_ITEMS.filter(x=>x.grp==='1').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('2','Năng lực chuyên môn, nghiệp vụ theo yêu cầu của vị trí việc làm; tinh thần trách nhiệm trong thực thi nhiệm vụ; thái độ phục vụ Nhân dân, doanh nghiệp; khả năng phối hợp trong công tác','15,0');
+    h += grpRow('a)','Năng lực chuyên môn, nghiệp vụ theo yêu cầu của vị trí việc làm','5,0');
+    PART_A_ITEMS.filter(x=>x.grp==='2a').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('b)','Khả năng đáp ứng yêu cầu thực thi nhiệm vụ được giao thường xuyên, đột xuất','3,0');
+    PART_A_ITEMS.filter(x=>x.grp==='2b').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('c)','Tinh thần trách nhiệm trong thực hiện nhiệm vụ','3,0');
+    PART_A_ITEMS.filter(x=>x.grp==='2c').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('d)','Thái độ phục vụ người sử dụng dịch vụ sự nghiệp công và các tổ chức, cá nhân có liên quan; khả năng phối hợp với đồng nghiệp','4,0');
+    PART_A_ITEMS.filter(x=>x.grp==='2d').forEach(x=>h+=itemRow(x.code));
+    h += grpRow('3','Về tự phê bình và phê bình, tự soi, tự sửa, khắc phục hạn chế, khuyết điểm','5,0');
+    PART_A_ITEMS.filter(x=>x.grp==='3').forEach(x=>h+=itemRow(x.code));
+    h += `<tr style="font-weight:bold;background:#e6f0ff;"><td></td><td align="right">Tổng (A) =</td><td align="center">30,0</td><td align="center">${ann.sA.toFixed(2).replace('.',',')}</td>${showDept?`<td align="center">${ann.dA.toFixed(2).replace('.',',')}</td>`:''}${showAdmin?`<td align="center">${ann.aA.toFixed(2).replace('.',',')}</td>`:''}<td></td></tr>`;
+    return h;
+  };
+
+  const buildBRows = () => {
+    let h = '';
+    pg.axes.forEach((ax, i) => {
+      const avgScore = ann.qStats.reduce((sum, qs) => {
+        const axTasks = qs.rec.tasks.filter(t => t.axis === ax.id);
+        return sum + axTasks.reduce((s, t) => s + calcTaskKPI(t).score, 0);
+      }, 0) / ann.qStats.length;
+      const avgKpi = ax.max > 0 ? ((avgScore / ax.max) * 100) : 0;
+      const sampleTasks = rec.tasks.filter(t => t.axis === ax.id).map(t => `- [${t.code}] ${t.name}`).join('<br>') || ax.scope;
+      const qBreakdown = ann.qStats.map(qs => {
+        const sc = qs.rec.tasks.filter(t => t.axis === ax.id).reduce((s, t) => s + calcTaskKPI(t).score, 0);
+        return `${qs.q}: ${sc.toFixed(2).replace('.',',')}đ`;
+      }).join(' | ');
+      h += `<tr>
+        <td align="center">${i+1}</td>
+        <td><strong>Trục (${i+1}) – ${ax.name}</strong></td>
+        <td>${sampleTasks}</td>
+        <td>${qBreakdown}</td>
+        <td align="center">${ax.max}</td>
+        <td align="center">${avgKpi.toFixed(2).replace('.',',')}%</td>
+        <td align="center">${avgScore.toFixed(2).replace('.',',')}</td>
+        ${showDept ? `<td align="center">${avgKpi.toFixed(2).replace('.',',')}%</td><td align="center">${avgScore.toFixed(2).replace('.',',')}</td>` : ''}
+        ${showAdmin ? `<td align="center">${avgKpi.toFixed(2).replace('.',',')}%</td><td align="center">${avgScore.toFixed(2).replace('.',',')}</td>` : ''}
+        <td></td>
+      </tr>`;
+    });
+    h += `<tr style="font-weight:bold;background:#e6f0ff;">
+      <td></td><td></td><td></td><td align="right">TỔNG (B năm)</td><td align="center">70</td>
+      <td></td><td align="center">${ann.sB.toFixed(2).replace('.',',')}</td>
+      ${showDept ? `<td></td><td align="center">${ann.dB.toFixed(2).replace('.',',')}</td>` : ''}
+      ${showAdmin ? `<td></td><td align="center">${ann.aB.toFixed(2).replace('.',',')}</td>` : ''}
+      <td></td>
+    </tr>`;
+    return h;
+  };
+
+  const formulaNote = ann.isTrans
+    ? `Năm học chuyển tiếp ${activeYear}: không chấm điểm Quý I; B năm = (B Quý II + B Quý III) ÷ 2. Dữ liệu đã tổng hợp từ: ${ann.qStats.map(x=>x.q).join(', ')}.`
+    : `Năm học ${activeYear}: B năm = bình quân các quý được chấm (${ann.qStats.map(x=>x.q).join(', ')}).`;
+
+  const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+  <head><meta charset="utf-8"><style>
+    @page { size: A4 portrait; margin: 20mm 15mm 20mm 30mm; }
+    body { font-family: "Times New Roman", serif; font-size: 12pt; line-height: 1.3; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; margin-bottom: 10px; }
+    .nb td, .nb th { border: none !important; }
+    th, td { border: 1px solid #000; padding: 4px 5px; font-size: 11pt; vertical-align: top; }
+    th { background: #f2f2f2; text-align: center; font-weight: bold; }
+    h3 { text-align: center; margin: 10px 0 4px; font-size: 13pt; }
+    h4 { margin: 8px 0 4px; font-size: 12pt; }
+  </style></head><body>
+  <table class="nb" width="100%"><tr>
+    <td width="45%" align="center" style="border:none;">SỞ GIÁO DỤC VÀ ĐÀO TẠO TỈNH NINH BÌNH<br><strong><u>TRƯỜNG THPT NGUYỄN DU</u></strong></td>
+    <td width="55%" align="center" style="border:none;"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br><strong><u>Độc lập – Tự do – Hạnh phúc</u></strong></td>
+  </tr></table>
+
+  <h3>${titleMap[mode]}</h3>
+  <p style="text-align:center;font-style:italic;font-size:10.5pt;margin:0 0 8px;">(Theo mẫu tại Phụ lục II Nghị định số 233/2026/NĐ-CP và Hướng dẫn số 10/HD-SGDĐT)</p>
+  <p style="margin:3px 0;">Họ và tên: <strong>${st.name}</strong></p>
+  <p style="margin:3px 0;">Đơn vị công tác: ${st.dept} – Trường THPT Nguyễn Du</p>
+  <p style="margin:3px 0;">Chức vụ, chức danh, vị trí việc làm: ${st.title} (${pg.badge})</p>
+  <p style="margin:3px 0;">Nhiệm vụ được phân công: Theo Quyết định phân công nhiệm vụ năm học ${activeYear}</p>
+  <p style="margin:3px 0;font-style:italic;font-size:10.5pt;">${formulaNote}</p>
+
+  <h4>I. TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ CẢ NĂM</h4>
+  <p style="margin:4px 0;"><strong>1. Kết quả theo dõi, đánh giá theo tiêu chí chung (tối đa 30 điểm):</strong></p>
+  <table>
+    <tr>
+      <th width="5%">TT</th><th>Tiêu chí/Nội dung</th><th width="9%">Điểm tối đa</th>
+      <th width="10%">Tự đánh giá</th>
+      ${showDept?'<th width="11%">Điểm của đơn vị cấu thành</th>':''}
+      ${showAdmin?'<th width="11%">Điểm đánh giá của cấp có thẩm quyền</th>':''}
+      <th width="14%">Ghi chú</th>
+    </tr>
+    ${buildARows()}
+  </table>
+
+  <p style="margin:6px 0 4px;"><strong>2. Kết quả theo dõi, đánh giá theo tiêu chí kết quả thực hiện nhiệm vụ (tối đa 70 điểm):</strong></p>
+  <table>
+    <tr>
+      <th rowspan="2" width="4%">TT</th>
+      <th rowspan="2" width="18%">Tiêu chí / Nội dung / Trục công việc</th>
+      <th rowspan="2" width="20%">Mục tiêu, nhiệm vụ đề ra</th>
+      <th rowspan="2" width="18%">Kết quả các quý trong năm</th>
+      <th rowspan="2" width="7%">Điểm tối đa</th>
+      <th colspan="2">Điểm tự chấm</th>
+      ${showDept?'<th colspan="2">Điểm của đơn vị cấu thành</th>':''}
+      ${showAdmin?'<th colspan="2">Điểm cấp có thẩm quyền chấm</th>':''}
+      <th rowspan="2" width="8%">Ghi chú</th>
+    </tr>
+    <tr>
+      <th>KPI (%)</th><th>Điểm đạt</th>
+      ${showDept?'<th>KPI (%)</th><th>Điểm đạt</th>':''}
+      ${showAdmin?'<th>KPI (%)</th><th>Điểm đạt</th>':''}
+    </tr>
+    ${buildBRows()}
+  </table>
+
+  <p style="margin:6px 0 4px;"><strong>3. Tổng điểm theo dõi, đánh giá trong năm và mức xếp loại chất lượng viên chức:</strong></p>
+  <table>
+    <tr><th width="8%">STT</th><th>Nội dung</th><th width="15%">Điểm</th><th width="28%">Mức xếp loại chất lượng</th><th width="18%">Ghi chú</th></tr>
+    <tr><td align="center">1</td><td>Viên chức tự đánh giá</td><td align="center"><strong>${sTot.toFixed(2).replace('.',',')}</strong></td><td align="center">${getRank(sTot)}</td><td></td></tr>
+    ${showDept?`<tr><td align="center">2</td><td>Điểm Đơn vị cấu thành chấm</td><td align="center"><strong>${dTot.toFixed(2).replace('.',',')}</strong></td><td align="center">${getRank(dTot)}</td><td></td></tr>`:''}
+    ${showAdmin?`<tr><td align="center">3</td><td>Điểm cấp có thẩm quyền chấm</td><td align="center"><strong>${aTot.toFixed(2).replace('.',',')}</strong></td><td align="center">${getRank(aTot)}</td><td></td></tr>`:''}
+  </table>
+
+  <h4>II. Nhận xét, đánh giá</h4>
+  ${mode === 'self' ? `
+    <p><strong>1. Tự nhận xét của viên chức:</strong></p>
+    <p>- Ưu điểm: ${rec.reviews.self.pros || '................................................................................................................'}</p>
+    <p>- Hạn chế, khuyết điểm: ${rec.reviews.self.cons || '...................................................................................................'}</p>
+  ` : ''}
+  ${showDept ? `
+    <p><strong>1. Nhận xét, đánh giá của đơn vị cấu thành</strong></p>
+    <p><em>1.1. Ưu điểm:</em> ${rec.reviews.dept.pros || '................................................................................................................'}</p>
+    <p><em>1.2. Hạn chế, khuyết điểm:</em> ${rec.reviews.dept.comment || '...................................................................................'}</p>
+  ` : ''}
+  ${showAdmin ? `
+    <p><strong>2. Nhận xét, đánh giá của cấp có thẩm quyền</strong></p>
+    <p><em>2.1. Ưu điểm:</em> ${rec.reviews.admin.pros || '................................................................................................................'}</p>
+    <p><em>2.2. Hạn chế, khuyết điểm:</em> ${rec.reviews.admin.comment || '...................................................................................'}</p>
+    <h4>III. Đề xuất phương án xử lý (nếu có)</h4>
+    <p>................................................................................................................................................</p>
+  ` : ''}
+
+  <table class="nb" width="100%" style="margin-top:20px;"><tr>
+    ${showDept ? `<td align="center" width="33%" style="border:none;"><em>Nam Minh, ngày .... tháng .... năm 2027</em><br><strong>ĐƠN VỊ CẤU THÀNH</strong><br><em>(Ký tên, ghi rõ họ tên)</em><br><br><br><br></td>` : ''}
+    <td align="center" width="33%" style="border:none;"><em>Nam Minh, ngày .... tháng .... năm 2027</em><br><strong>VIÊN CHỨC TỰ XẾP LOẠI</strong><br><em>(Ký tên, ghi rõ họ tên)</em><br><br><br><br>${st.name}</td>
+    ${showAdmin ? `<td align="center" width="34%" style="border:none;"><em>Nam Minh, ngày .... tháng .... năm 2027</em><br><strong>CẤP CÓ THẨM QUYỀN XẾP LOẠI</strong><br><em>(Ký tên, ghi rõ họ tên)</em><br><br><br><br><strong>Nguyễn Thanh Tùng</strong></td>` : ''}
+  </tr></table>
+  </body></html>`;
+
+  const fileTag = mode === 'self' ? 'Nam_Tu_danh_gia' : (mode === 'dept' ? 'Nam_To_truong_DG' : 'Nam_Lanh_dao_duyet_BM01');
+  downloadBlob(docHtml, `Phieu_${fileTag}_${st.name}_${activeYear}.doc`, 'application/msword');
+}
+
 function exportCSV() {
   const staff = state.yearData[activeYear].staff.filter(s => currentUser.role === 'ADMIN' || s.dept === currentUser.dept);
   let csv = '\uFEFFSTT,Ho va ten,Nhom,To,Tu cham,To truong,BGH duyet,Trang thai,Xep loai\n';
   staff.forEach((s, i) => {
     const rec = getRecord(s.email);
-    const sTot = (calcPartA(rec) + rec.tasks.reduce((acc,t) => acc + calcTaskKPI(t).score, 0)).toFixed(2);
+    const sTot = (calcPartA(rec) + rec.tasks.reduce((acc,t)=>acc+calcTaskKPI(t).score,0)).toFixed(2);
     const dTot = rec.reviews.dept.scoreA !== '' ? (Number(rec.reviews.dept.scoreA)+Number(rec.reviews.dept.scoreB)).toFixed(2) : '';
     const aTot = rec.reviews.admin.scoreA !== '' ? (Number(rec.reviews.admin.scoreA)+Number(rec.reviews.admin.scoreB)).toFixed(2) : '';
     const rank = rec.reviews.admin.rank || rec.reviews.dept.rank || getRank(Number(sTot));
@@ -1377,7 +1492,6 @@ function importJSON(file) {
   };
   reader.readAsText(file);
 }
-
 const dz = document.getElementById('bm02Dropzone');
 if (dz) {
   ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
