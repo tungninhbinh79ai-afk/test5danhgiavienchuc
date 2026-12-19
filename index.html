@@ -1118,6 +1118,7 @@ async function syncFromCloud(showAlert = false) {
           }
         });
       }
+      cleanAndSyncStaffData(state);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (showAlert) setCloudStatus('Đã tải dữ liệu & mật khẩu mới nhất từ đám mây thành công.', 'success');
       const b = document.getElementById('saveBadge');
@@ -1829,6 +1830,56 @@ const INITIAL_STAFF = [
   }
 ];
 
+
+const LEGACY_EMAIL_MAP = {
+  'thoa@c3nguyendu.edu.vn': 'thoapt@c3nguyendu.edu.vn',
+  'phanvh@c3nguyendu.edu.vn': 'vuhungphan@c3nguyendu.edu.vn'
+};
+
+function cleanAndSyncStaffData(stObj) {
+  if (!stObj || !stObj.yearData) return stObj;
+  // Migrate passwords from legacy emails
+  if (stObj.passwords) {
+    Object.keys(LEGACY_EMAIL_MAP).forEach(oldEm => {
+      const newEm = LEGACY_EMAIL_MAP[oldEm];
+      if (stObj.passwords[oldEm] && !stObj.passwords[newEm]) {
+        stObj.passwords[newEm] = stObj.passwords[oldEm];
+      }
+      delete stObj.passwords[oldEm];
+    });
+  }
+  Object.keys(stObj.yearData).forEach(y => {
+    const yd = stObj.yearData[y];
+    if (!yd) return;
+    // Migrate quarterly records from legacy emails
+    if (yd.records) {
+      Object.keys(yd.records).forEach(k => {
+        Object.keys(LEGACY_EMAIL_MAP).forEach(oldEm => {
+          if (k.toLowerCase().startsWith(oldEm + '__')) {
+            const newKey = LEGACY_EMAIL_MAP[oldEm] + k.slice(oldEm.length);
+            if (!yd.records[newKey]) yd.records[newKey] = yd.records[k];
+            delete yd.records[k];
+          }
+        });
+      });
+    }
+    // Dedupe staff list: drop legacy emails, merge official 54 staff, dedupe by email
+    const cur = Array.isArray(yd.staff) ? yd.staff : [];
+    const byEmail = new Map();
+    INITIAL_STAFF.forEach(s => byEmail.set(s.email.toLowerCase(), JSON.parse(JSON.stringify(s))));
+    cur.forEach(s => {
+      if (!s || !s.email) return;
+      const em = s.email.trim().toLowerCase();
+      if (LEGACY_EMAIL_MAP[em]) return; // Remove old duplicate email
+      if (!byEmail.has(em)) {
+        byEmail.set(em, s);
+      }
+    });
+    yd.staff = Array.from(byEmail.values());
+  });
+  return stObj;
+}
+
 let state = loadState();
 let currentUser = null;
 let activeYear = '2026-2027';
@@ -1839,14 +1890,7 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.yearData && parsed.yearData['2026-2027']) {
-        const cur = parsed.yearData['2026-2027'].staff || [];
-        const existingEmails = new Set(cur.map(s => s.email.toLowerCase()));
-        INITIAL_STAFF.forEach(s => { if (!existingEmails.has(s.email.toLowerCase())) cur.push(JSON.parse(JSON.stringify(s))); });
-        parsed.yearData['2026-2027'].staff = cur;
-      }
-      return parsed;
+      return cleanAndSyncStaffData(JSON.parse(raw));
     }
   } catch (e) {}
   return {
@@ -2813,11 +2857,26 @@ function renderSummary() {
     return `<tr><td class="center">${idx+1}</td><td><strong>${s.name}</strong></td><td class="center">${rec.posGroup||s.posGroup}</td><td>${s.dept}</td>
       <td class="num">${selfTot.toFixed(2)}</td><td class="num">${dTot!==null?dTot.toFixed(2):'-'}</td><td class="num"><strong>${aTot!==null?aTot.toFixed(2):'-'}</strong></td>
       <td class="center"><span class="status-pill ${meta.cls}" style="font-size:11px;">${meta.label}</span></td><td class="center">${finalRank}</td>
-      <td class="center no-print"><button class="btn btn-outline btn-sm" onclick="openStaffReview('${s.email}')">Xem / Duyệt</button></td></tr>`;
+      <td class="center no-print" style="white-space:nowrap;">
+        <button class="btn btn-outline btn-sm" onclick="openStaffReview('${s.email}')">Xem / Duyệt</button>
+        ${currentUser.role==='ADMIN' && s.email!==currentUser.email ? `<button class="btn btn-outline btn-sm" style="color:#b91c1c;margin-left:3px;" title="Xóa khỏi danh sách" onclick="deleteStaff('${s.email}')">×</button>` : ''}
+      </td></tr>`;
   }).join('');
   document.getElementById('htxsStats').innerHTML=`Tổng số: <strong>${staff.length}</strong> viên chức | Trần HTXS (${capPct*100}%): tối đa <strong>${Math.floor(staff.length*capPct)}</strong> | Hiện đạt HTXS: <strong>${htxsCount}</strong>`;
 }
 function openStaffReview(email) { activeStaffEmail=email; populateStaffSelect(); switchTab('tabReview'); }
+
+function deleteStaff(email) {
+  const staff = state.yearData[activeYear].staff;
+  const target = staff.find(s => s.email === email);
+  if (!target) return;
+  if (!confirm(`Xóa "${target.name}" (${email}) khỏi danh sách năm học ${activeYear}?`)) return;
+  state.yearData[activeYear].staff = staff.filter(s => s.email !== email);
+  saveState();
+  renderSummary();
+  populateStaffSelect();
+}
+
 function openAddStaffModal() { document.getElementById('addStaffModal').classList.remove('hidden'); }
 function saveNewStaff() {
   const name=document.getElementById('nsName').value.trim(), email=document.getElementById('nsEmail').value.trim().toLowerCase(), dept=document.getElementById('nsDept').value, posGroup=document.getElementById('nsGroup').value;
