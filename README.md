@@ -1,11 +1,9 @@
-# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v14)
+# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v15)
 
-## Xử lý dứt điểm lỗi không nhớ mật khẩu khi đổi thiết bị / trình duyệt
-1. **Tách bảng mật khẩu riêng (`USERS_AUTH`) + `LockService` trong `Code.gs`:**
-   - Mật khẩu của từng viên chức được lưu thành từng dòng độc lập trên trang tính `USERS_AUTH`, có khóa đồng bộ chống ghi đè khi nhiều giáo viên thao tác cùng lúc.
-   - Khi đổi mật khẩu lần đầu, ứng dụng gọi API chuyên biệt `setPassword` và **chờ máy chủ xác nhận thành công** mới đóng hộp thoại.
-2. **Hiển thị trạng thái kết nối ngay trên màn hình Đăng nhập:**
-   - 🟢 **Đã kết nối máy chủ đồng bộ** (nhớ mật khẩu mọi thiết bị) hoặc 🟠 **Chưa gắn máy chủ đồng bộ** (có nút gắn link trực tiếp).
-3. **Cách gắn link máy chủ dùng chung cho toàn trường (chỉ làm 1 lần):**
-   - Dán đường dẫn **Web App URL** (`https://script.google.com/macros/s/.../exec`) vào dòng `const DEFAULT_CLOUD_URL = '...';` trong `index.html` trước khi đẩy lên GitHub.
-   - Hoặc gửi link ứng dụng kèm tham số: `https://ten-app-cua-truong.vercel.app/?cloud=https://script.google.com/macros/s/.../exec`.
+## Cập nhật giao diện & phân quyền mới (v15)
+1. **Logo Trường THPT Nguyễn Du:** Nhúng trực tiếp logo chính thức vào màn hình đăng nhập và thanh tiêu đề.
+2. **Bộ màu chủ đạo Cam & Xanh dương:** Đồng bộ theo màu sắc logo nhà trường (`#003d82`, `#0b5ed7` và `#f97316`).
+3. **Phân quyền màn hình sau đăng nhập theo Nhóm vị trí:**
+   - **Viên chức Nhóm I (`I.1`, `I.2` – Hiệu trưởng, Phó Hiệu trưởng, Tổ trưởng, Phó Tổ trưởng):** Hiển thị thanh thả xuống chọn **Đánh giá Cá nhân** hoặc **Đánh giá Tổ**.
+   - **Viên chức các nhóm còn lại (`Nhóm II`, `Nhóm III`):** Ẩn hoàn toàn thanh tùy chọn này, vào thẳng phần chọn Năm học, Quý đánh giá và tải Phiếu giao nhiệm vụ (BM02).
+4. **Giữ nguyên đường dẫn đồng bộ đám mây** đã gắn sẵn của Trường THPT Nguyễn Du.
