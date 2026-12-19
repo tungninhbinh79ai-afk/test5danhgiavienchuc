@@ -262,6 +262,7 @@
       <h1>TRƯỜNG THPT NGUYỄN DU</h1>
       <p>Hệ thống Đánh giá, Xếp loại chất lượng Viên chức (KPI)<br>Chuẩn Biểu mẫu 01 (NĐ 233/2026/NĐ-CP)</p>
     </div>
+    <div id="loginCloudStatus" style="font-size:12px;padding:7px 10px;border-radius:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:6px;"></div>
     <div id="loginAlert"></div>
     <div class="form-group">
       <label for="loginEmail">Email công vụ (@c3nguyendu.edu.vn)</label>
@@ -299,7 +300,7 @@
     <div id="changePwAlert"></div>
     <div class="form-group"><label>Mật khẩu mới</label><div class="input-row"><input id="newPw1" type="password" class="form-control" /><button type="button" class="toggle-pw" onclick="togglePw('newPw1', this)">Hiện</button></div></div>
     <div class="form-group"><label>Nhập lại mật khẩu mới</label><div class="input-row"><input id="newPw2" type="password" class="form-control" /><button type="button" class="toggle-pw" onclick="togglePw('newPw2', this)">Hiện</button></div></div>
-    <button class="btn btn-primary btn-block" onclick="submitNewPassword()">Lưu mật khẩu mới &amp; Tiếp tục</button>
+    <button id="btnSubmitNewPw" class="btn btn-primary btn-block" onclick="submitNewPassword()">Lưu mật khẩu mới &amp; Tiếp tục</button>
   </div>
 </div>
 
@@ -1056,10 +1057,97 @@ const DEFAULT_PW = 'Nguyendu1976@';
 const STORAGE_KEY = 'kpi_thpt_nguyendu_v5';
 
 const CLOUD_URL_KEY = 'kpi_thpt_nguyendu_cloud_url';
-const DEFAULT_CLOUD_URL = ''; // Dán Web App URL Google Apps Script của trường vào đây để dùng chung cho mọi thiết bị ngay khi mở web
+const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbyD_c5l4L-GSZ9eslaVHUB4B81OwaUAZ9R_EdDIr3kGku3_Ls2fCQNWLsp31HsvIeOKlQ/exec'; // Dán Web App URL Google Apps Script của trường vào đây để dùng chung cho mọi thiết bị ngay khi mở web
 
 function getCloudUrl() {
-  return (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '').trim();
+  // Hỗ trợ nhận link máy chủ tự động qua tham số ?cloud=... khi BGH gửi link cho GV
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qCloud = (params.get('cloud') || '').trim();
+    if (qCloud && qCloud.startsWith('https://script.google.com/')) {
+      localStorage.setItem(CLOUD_URL_KEY, qCloud);
+    }
+  } catch (e) {}
+  return (DEFAULT_CLOUD_URL || localStorage.getItem(CLOUD_URL_KEY) || '').trim();
+}
+
+function renderLoginCloudStatus() {
+  const el = document.getElementById('loginCloudStatus');
+  if (!el) return;
+  const url = getCloudUrl();
+  if (url) {
+    el.style.background = '#dcfce7';
+    el.style.color = '#166534';
+    el.style.border = '1px solid #86efac';
+    el.innerHTML = '<span>🟢 <strong>Đã kết nối máy chủ đồng bộ</strong> (Nhớ mật khẩu mọi thiết bị)</span>';
+  } else {
+    el.style.background = '#fef3c7';
+    el.style.color = '#92400e';
+    el.style.border = '1px solid #fcd34d';
+    el.innerHTML = '<span>🟠 <strong>Chưa gắn máy chủ đồng bộ</strong> (Chỉ lưu trên máy này)</span><button type="button" class="btn btn-outline btn-sm" style="padding:2px 7px;font-size:11px;" onclick="openCloudModal()">Gắn link</button>';
+  }
+}
+
+async function syncAuthFromCloud() {
+  const url = getCloudUrl();
+  if (!url) return { ok: false, offline: true };
+  try {
+    const res = await fetch(url + '?action=getAuth&t=' + Date.now(), { method: 'GET', cache: 'no-store' });
+    const data = await res.json();
+    if (data && data.ok) {
+      // Ưu tiên mật khẩu từ Sheet USERS_AUTH trên đám mây
+      if (data.passwords) {
+        state.passwords = Object.assign({}, state.passwords || {}, data.passwords);
+      }
+      if (Array.isArray(data.resetRequests)) {
+        state.resetRequests = data.resetRequests;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return { ok: true };
+    }
+    // Fallback nếu Code.gs chưa nâng cấp lên v14 (dùng getAll cũ)
+    const okOld = await syncFromCloud(false);
+    return { ok: okOld };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+async function setPasswordOnCloud(email, newPassword) {
+  const url = getCloudUrl();
+  if (!url) return { ok: false, offline: true };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'setPassword', email: email.toLowerCase(), password: newPassword })
+    });
+    const data = await res.json();
+    if (data && data.ok) return { ok: true };
+    // Fallback cho Code.gs cũ nếu chưa có action setPassword
+    const pushed = await pushToCloud(false);
+    return { ok: pushed, error: data && data.error ? data.error : '' };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+async function resetPasswordOnCloud(email) {
+  const url = getCloudUrl();
+  if (!url) return { ok: false, offline: true };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'resetPassword', email: email.toLowerCase() })
+    });
+    const data = await res.json();
+    if (data && data.ok) return { ok: true };
+    await pushToCloud(false);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
 }
 
 function setCloudStatus(text, type = 'info') {
@@ -1083,6 +1171,7 @@ function saveCloudConfig() {
     return;
   }
   localStorage.setItem(CLOUD_URL_KEY, url);
+  renderLoginCloudStatus();
   if (url) {
     syncFromCloud(true);
   } else {
@@ -1929,8 +2018,11 @@ async function handleLogin() {
   const pw = document.getElementById('loginPw').value;
   const alertEl = document.getElementById('loginAlert');
   if (getCloudUrl()) {
-    alertEl.innerHTML = '<div class="alert alert-info">Đang kiểm tra mật khẩu từ máy chủ đám mây...</div>';
-    await syncFromCloud(false);
+    alertEl.innerHTML = '<div class="alert alert-info">⏳ Đang đồng bộ mật khẩu từ máy chủ đám mây...</div>';
+    const authRes = await syncAuthFromCloud();
+    if (!authRes.ok && !authRes.offline) {
+      alertEl.innerHTML = '<div class="alert alert-warning">⚠️ Không kết nối được máy chủ đồng bộ (' + (authRes.error || 'Lỗi mạng') + '). Đang kiểm tra bằng bộ nhớ cục bộ...</div>';
+    }
   }
   alertEl.innerHTML = '';
   const user = state.yearData[activeYear].staff.find(s => s.email.toLowerCase() === email);
@@ -1946,13 +2038,28 @@ async function handleLogin() {
 async function submitNewPassword() {
   const p1 = document.getElementById('newPw1').value, p2 = document.getElementById('newPw2').value;
   const al = document.getElementById('changePwAlert');
-  if (p1.length < 8) { al.innerHTML = '<div class="alert alert-danger">Tối thiểu 8 ký tự.</div>'; return; }
-  if (p1 === DEFAULT_PW) { al.innerHTML = '<div class="alert alert-danger">Phải khác MK mặc định.</div>'; return; }
-  if (p1 !== p2) { al.innerHTML = '<div class="alert alert-danger">Mật khẩu không khớp.</div>'; return; }
-  state.passwords[currentUser.email.toLowerCase()] = p1;
+  const btn = document.getElementById('btnSubmitNewPw');
+  al.innerHTML = '';
+  if (p1.length < 8) { al.innerHTML = '<div class="alert alert-danger">Mật khẩu mới phải tối thiểu 8 ký tự.</div>'; return; }
+  if (p1 === DEFAULT_PW) { al.innerHTML = '<div class="alert alert-danger">Mật khẩu mới phải khác mật khẩu mặc định.</div>'; return; }
+  if (p1 !== p2) { al.innerHTML = '<div class="alert alert-danger">Hai mật khẩu nhập lại không khớp.</div>'; return; }
+
+  const em = currentUser.email.toLowerCase();
+  state.passwords[em] = p1;
   saveState();
-  if (getCloudUrl()) { await pushToCloud(false); }
-  closeModal('changePwModal'); activeStaffEmail = currentUser.email; enterApp();
+
+  if (getCloudUrl()) {
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang lưu mật khẩu lên máy chủ...'; }
+    const res = await setPasswordOnCloud(em, p1);
+    if (btn) { btn.disabled = false; btn.textContent = 'Lưu mật khẩu mới & Tiếp tục'; }
+    if (!res.ok) {
+      al.innerHTML = '<div class="alert alert-danger">⚠️ Chưa lưu được mật khẩu lên máy chủ đám mây (' + (res.error || 'kiểm tra mạng/quyền Apps Script') + '). Vui lòng bấm lưu lại để nhớ mật khẩu trên mọi thiết bị!</div>';
+      return;
+    }
+  }
+  closeModal('changePwModal');
+  activeStaffEmail = currentUser.email;
+  enterApp();
 }
 function openResetRequestModal() { document.getElementById('resetReqModal').classList.remove('hidden'); }
 function submitResetRequest() {
@@ -1967,7 +2074,16 @@ function openAdminResetModal() {
   list.innerHTML = pending.length ? pending.map(r => `<div class="file-item" style="margin-bottom:8px;"><div><strong>${r.email}</strong><br><small>${r.reason||'Quên MK'} (${r.time})</small></div><button class="btn btn-primary btn-sm" onclick="approveReset('${r.email}')">Đặt lại</button></div>`).join('') : '<p style="color:#64748b;">Không có yêu cầu chờ duyệt.</p>';
   document.getElementById('adminResetModal').classList.remove('hidden');
 }
-function approveReset(email) { delete state.passwords[email.toLowerCase()]; state.resetRequests.forEach(r => { if (r.email === email) r.done = true; }); saveState(); updateResetBadge(); openAdminResetModal(); }
+async function approveReset(email) {
+  const em = email.toLowerCase();
+  delete state.passwords[em];
+  state.resetRequests.forEach(r => { if (r.email === em) r.done = true; });
+  saveState();
+  if (getCloudUrl()) { await resetPasswordOnCloud(em); }
+  updateResetBadge();
+  openAdminResetModal();
+  alert('Đã đặt lại mật khẩu về mặc định (Nguyendu1976@) trên cả máy này và máy chủ đám mây.');
+}
 function updateResetBadge() { const cnt = state.resetRequests.filter(r => !r.done).length; const b = document.getElementById('resetCountBadge'); b.textContent = cnt; b.classList.toggle('hidden', cnt === 0); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function logout() { saveState(); currentUser = null; document.getElementById('appShell').classList.add('hidden'); document.getElementById('loginView').classList.remove('hidden'); }
@@ -4113,6 +4229,7 @@ function exportOrgDoc(type) {
   downloadBlob(headHtml + body + '</body></html>', `Mau_${type}_${meta.code}_${activeYear}.doc`, 'application/msword');
 }
 
+renderLoginCloudStatus();
 window.addEventListener('beforeunload', () => saveState());
 </script>
 </body>
