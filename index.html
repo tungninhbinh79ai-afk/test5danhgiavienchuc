@@ -113,10 +113,63 @@
   .file-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
   .file-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #f1f5f9; border-radius: 6px; font-size: 12px; }
 
-  /* Tabs */
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px; }
-  .tab-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; color: var(--muted); }
-  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  /* Tabs - Minimalist Compact Segmented Bar */
+  .tabs {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    gap: 4px;
+    margin-bottom: 12px;
+    padding: 4px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: #475569;
+    white-space: nowrap;
+    transition: all .15s ease;
+  }
+  .tab-btn:hover { color: var(--primary-dark); background: rgba(255,255,255,0.55); }
+  .tab-btn.active {
+    background: #ffffff;
+    color: var(--primary-dark);
+    box-shadow: 0 1px 3px rgba(15,23,42,0.12);
+  }
+  .dropdown-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 8px;
+  }
+  .dropdown-panel select { flex: 1; min-width: 240px; max-width: 520px; }
+  .hub-mode-bar {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .hub-mode-bar label { font-weight: 700; color: var(--primary-dark); font-size: 13.5px; margin: 0; white-space: nowrap; }
+  .hub-mode-bar select { flex: 1; min-width: 240px; max-width: 460px; }
 
   /* Group badge */
   .group-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; }
@@ -408,20 +461,15 @@
         <p style="margin:0;opacity:.92;font-size:13px;" id="hubSubGreeting">Chọn phân hệ làm việc, <strong>Năm học</strong>, <strong>Quý đánh giá</strong> và hồ sơ giao nhiệm vụ theo Quy chế QĐ 444/QĐ-THPTND.</p>
       </div>
 
-      <!-- Lựa chọn phân hệ (Hiển thị cho Hiệu trưởng, Phó Hiệu trưởng, Tổ trưởng; Ẩn với GV/NV thường) -->
-      <div id="hubModeSelector" class="mode-grid hidden">
-        <div class="mode-card active" id="modeCardStaff" onclick="selectHubMode('staff')">
-          <span class="mode-pill">Phân hệ 1</span>
-          <div class="mode-icon">👤</div>
-          <h3>Đánh giá, xếp loại Viên chức (KPI)</h3>
-          <p>Theo dõi, chấm điểm KPI theo quý/năm (Phần A 30đ + Phần B 70đ), duyệt 3 cấp và xuất Biểu mẫu 01–07.</p>
-        </div>
-        <div class="mode-card" id="modeCardOrg" onclick="selectHubMode('org')">
-          <span class="mode-pill">Phân hệ 2</span>
-          <div class="mode-icon">🏫</div>
-          <h3>Đánh giá Tổ chuyên môn, Tổ Văn phòng</h3>
-          <p id="modeOrgDesc">Đánh giá đơn vị cấu thành (07 tổ) theo Chương II QĐ 444: Giao việc TC-01, Theo dõi TC-03/04, Tự chấm &amp; Thẩm định TC-06/02, Công nhận TC-05.</p>
-        </div>
+      <!-- Lựa chọn phân hệ dạng thả xuống (Chọn Cá nhân hoặc Tổ mới hiển thị tác vụ tương ứng) -->
+      <div id="hubModeSelector" class="hub-mode-bar">
+        <label for="hubModeDropdown">📂 Chọn nội dung đánh giá:</label>
+        <select id="hubModeDropdown" class="form-control" onchange="selectHubMode(this.value)">
+          <option value="">-- Vui lòng chọn đối tượng đánh giá --</option>
+          <option value="staff">👤 Đánh giá, xếp loại Cá nhân (Viên chức - KPI)</option>
+          <option value="org" id="optModeOrg">🏫 Đánh giá Tổ chuyên môn, Tổ Văn phòng (Đơn vị cấu thành)</option>
+        </select>
+        <span id="hubModeHint" style="font-size:12px;color:#475569;"></span>
       </div>
 
       <!-- Khối thiết lập riêng khi chọn Phân hệ Đánh giá Tổ -->
@@ -444,7 +492,7 @@
       </div>
 
       <!-- Khối thiết lập khi chọn Phân hệ Đánh giá Viên chức -->
-      <div id="hubStaffPanel">
+      <div id="hubStaffPanel" class="hidden">
       <div class="hub-grid">
         <div class="hub-card">
           <div><span class="hub-step">1</span><strong>Chọn Năm học</strong></div>
@@ -498,11 +546,11 @@
       </div>
 
       <div class="tabs no-print">
-        <button class="tab-btn active" data-tab="tabA" onclick="switchTab('tabA')">1. Phần A – Tiêu chí chung (30đ)</button>
-        <button class="tab-btn" data-tab="tabB" onclick="switchTab('tabB')">2. Phần B – Theo dõi &amp; KPI (70đ)</button>
-        <button class="tab-btn" data-tab="tabReview" onclick="switchTab('tabReview')">3. Phiếu ĐG 3 cấp &amp; Phê duyệt</button>
-        <button class="tab-btn hidden" id="tabSummaryBtn" data-tab="tabSummary" onclick="switchTab('tabSummary')">4. Tổng hợp Tổ / Trường</button>
-        <button class="tab-btn" data-tab="tabExport" onclick="switchTab('tabExport')">5. Xuất biểu mẫu chi tiết (BM01)</button>
+        <button class="tab-btn active" data-tab="tabA" onclick="switchTab('tabA')">1. Phần A (30đ)</button>
+        <button class="tab-btn" data-tab="tabB" onclick="switchTab('tabB')">2. Phần B (70đ)</button>
+        <button class="tab-btn" data-tab="tabReview" onclick="switchTab('tabReview')">3. Đánh giá &amp; Duyệt</button>
+        <button class="tab-btn hidden" id="tabSummaryBtn" data-tab="tabSummary" onclick="switchTab('tabSummary')">4. Tổng hợp</button>
+        <button class="tab-btn" data-tab="tabExport" onclick="switchTab('tabExport')">5. Xuất biểu mẫu</button>
       </div>
 
       <!-- TAB 1: PART B -->
@@ -688,59 +736,36 @@
         </div>
       </div>
 
-      <!-- TAB 5: EXPORT DETAILED BM01 FORMS -->
+      <!-- TAB 5: EXPORT DETAILED BM01 FORMS (DROPDOWN) -->
       <div id="tabExport" class="tab-panel hidden">
         <div class="card">
-          <h2>Xuất biểu mẫu chi tiết theo mẫu Biểu mẫu 01 (NĐ 233/2026/NĐ-CP)</h2>
-          <p style="color:#475569;font-size:13px;">Tất cả phiếu xuất ra đều trình bày chuẩn thể thức Nghị định 30/2020/NĐ-CP (Quốc hiệu, Tiêu ngữ, Sở GD&amp;ĐT Ninh Bình – Trường THPT Nguyễn Du), đầy đủ <strong>Mục I.1 (22 tiêu chí chung 30đ)</strong>, <strong>Mục I.2 (06 trục công việc 70đ kèm KPI% &amp; Điểm đạt)</strong>, <strong>Mục I.3 (Tổng điểm &amp; Mức xếp loại)</strong>, <strong>Mục II (Nhận xét Ưu điểm / Hạn chế)</strong>, <strong>Mục III (Đề xuất xử lý)</strong> và <strong>Khung chữ ký</strong> tương ứng từng cấp.</p>
-          <div class="export-grid">
-            <div class="export-box">
-              <h4>1. Phiếu tự đánh giá theo quý (Viên chức)</h4>
-              <p>In riêng cột <strong>Tự đánh giá</strong> cho Phần A (22 tiêu chí) và Phần B (06 trục công việc, KPI%, Điểm đạt), kết luận tự xếp loại và khung ký Viên chức.</p>
-              <button class="btn btn-primary btn-sm" onclick="exportDetailedQuarterDoc('self')">Tải Word (.doc) – Tự đánh giá</button>
-            </div>
-            <div class="export-box">
-              <h4>2. Phiếu đánh giá theo quý (Tổ trưởng)</h4>
-              <p>In đầy đủ cột <strong>Tự đánh giá</strong> &amp; <strong>Đơn vị cấu thành (Tổ trưởng)</strong>, nhận xét ưu/hạn chế của Tổ trưởng và khung ký Tổ trưởng + Viên chức.</p>
-              <button class="btn btn-warning btn-sm" onclick="exportDetailedQuarterDoc('dept')">Tải Word (.doc) – Tổ trưởng</button>
-            </div>
-            <div class="export-box">
-              <h4>3. Phiếu đánh giá theo quý (Lãnh đạo trường)</h4>
-              <p>In đầy đủ cả <strong>03 cột (Tự đánh giá, Đơn vị cấu thành, Cấp có thẩm quyền)</strong>, nhận xét 2 cấp, đề xuất xử lý và khung ký 3 bên (Hiệu trưởng Nguyễn Thanh Tùng).</p>
-              <button class="btn btn-success btn-sm" onclick="exportDetailedQuarterDoc('full')">Tải Word (.doc) – Lãnh đạo (Đầy đủ)</button>
-            </div>
-          </div>
-
-          
-          <hr style="margin:18px 0;border:none;border-top:1px solid #e2e8f0;" />
-          <h3 style="margin:0 0 6px;font-size:15px;color:#1e3a8a;">Phiếu đánh giá, xếp loại chất lượng VIÊN CHỨC THEO NĂM (Biểu mẫu 01 – Cả năm)</h3>
-          <p style="color:#475569;font-size:13px;margin-top:0;">Hệ thống tự động tổng hợp điểm cả năm học từ các quý đã chấm. Với <strong>năm học chuyển tiếp 2026-2027</strong> (không chấm Quý I), điểm Phần B năm được tính theo công thức: <strong>(B Quý II + B Quý III) ÷ 2</strong>. Các năm học tiêu chuẩn tính bình quân các quý có dữ liệu.</p>
-          <div class="export-grid">
-            <div class="export-box" style="border-top:3px solid #2563eb;">
-              <h4>1. Phiếu tự đánh giá theo năm (Viên chức)</h4>
-              <p>Tổng hợp cả năm gồm Mục I.1 (22 tiêu chí chung 30đ), Mục I.2 (06 trục 70đ theo điểm TB năm), bảng đối chiếu điểm từng quý và khung ký <strong>Viên chức tự xếp loại</strong>.</p>
-              <button class="btn btn-primary btn-sm" onclick="exportDetailedAnnualDoc('self')">Tải Word (.doc) – Năm (Tự đánh giá)</button>
-            </div>
-            <div class="export-box" style="border-top:3px solid #d97706;">
-              <h4>2. Phiếu đánh giá theo năm (Tổ trưởng)</h4>
-              <p>Đầy đủ 02 cột <strong>Tự đánh giá</strong> &amp; <strong>Đơn vị cấu thành (Tổ trưởng)</strong> cả năm, nhận xét ưu/hạn chế của Tổ trưởng và khung ký <strong>Đơn vị cấu thành + Viên chức</strong>.</p>
-              <button class="btn btn-warning btn-sm" onclick="exportDetailedAnnualDoc('dept')">Tải Word (.doc) – Năm (Tổ trưởng)</button>
-            </div>
-            <div class="export-box" style="border-top:3px solid #15803d;">
-              <h4>3. Phiếu đánh giá theo năm (Lãnh đạo trường)</h4>
-              <p>Đầy đủ cả <strong>03 cột (Tự đánh giá, Đơn vị cấu thành, Cấp có thẩm quyền)</strong>, đối chiếu 4 điều kiện HTXS, đề xuất xử lý và khung ký 3 bên (Hiệu trưởng <strong>Nguyễn Thanh Tùng</strong>).</p>
-              <button class="btn btn-success btn-sm" onclick="exportDetailedAnnualDoc('full')">Tải Word (.doc) – Năm (Lãnh đạo – Đầy đủ)</button>
-            </div>
-          </div>
-
-          <hr style="margin:18px 0;border:none;border-top:1px solid #e2e8f0;" />
-          <h3 style="margin:0 0 10px;font-size:15px;color:#1e3a8a;">Công cụ in ấn &amp; Sao lưu dữ liệu</h3>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn btn-outline" onclick="window.print()">In / Lưu PDF</button>
-            <button class="btn btn-outline" onclick="exportCSV()">Xuất Excel (.csv UTF-8)</button>
-            <button class="btn btn-outline" onclick="exportJSON()">Sao lưu (.json)</button>
-            <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">Nhập / Gộp (.json)</button>
+          <h2 style="margin-bottom:6px;">Xuất biểu mẫu đánh giá Viên chức (Chuẩn BM01 – NĐ 233/2026/NĐ-CP)</h2>
+          <p style="color:#475569;font-size:12.5px;margin:0 0 8px;">Chọn loại biểu mẫu cần xuất trong danh sách thả xuống bên dưới rồi bấm <strong>Xuất biểu mẫu</strong>.</p>
+          <div class="dropdown-panel">
+            <select id="staffExportSelect" class="form-control" onchange="updateStaffExportDesc()">
+              <optgroup label="── Biểu mẫu theo QUÝ ──">
+                <option value="bm02">Biểu mẫu 02 – Phiếu giao nhiệm vụ quý (9 cột chuẩn)</option>
+                <option value="q_self">Phiếu tự đánh giá theo quý (Viên chức – BM01)</option>
+                <option value="q_dept">Phiếu đánh giá theo quý (Tổ trưởng – BM01)</option>
+                <option value="q_full" selected>Phiếu đánh giá, xếp loại theo quý (Lãnh đạo trường – Đầy đủ 3 cấp)</option>
+              </optgroup>
+              <optgroup label="── Biểu mẫu theo NĂM HỌC ──">
+                <option value="y_self">Phiếu tự đánh giá theo năm (Viên chức – BM01)</option>
+                <option value="y_dept">Phiếu đánh giá theo năm (Tổ trưởng – BM01)</option>
+                <option value="y_full">Phiếu đánh giá, xếp loại theo năm (Lãnh đạo trường – Đầy đủ 3 cấp)</option>
+              </optgroup>
+              <optgroup label="── Bảng tổng hợp &amp; Dữ liệu ──">
+                <option value="csv">Bảng tổng hợp điểm Tổ / Trường (Excel .csv UTF-8)</option>
+                <option value="pdf">In trực tiếp / Lưu PDF trang hiện tại</option>
+                <option value="json">Sao lưu toàn bộ dữ liệu (.json)</option>
+              </optgroup>
+            </select>
+            <button class="btn btn-primary" onclick="runSelectedStaffExport()">📥 Xuất biểu mẫu</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('importJsonInput').click()">📤 Nhập / Gộp (.json)</button>
             <input id="importJsonInput" type="file" accept=".json" class="hidden" onchange="importJSON(this.files[0])" />
+          </div>
+          <div id="staffExportDesc" style="font-size:12px;color:#475569;margin-top:8px;">
+            Xuất file Word (.doc) chuẩn Nghị định 30/2020/NĐ-CP gồm đầy đủ 03 cột (Tự đánh giá, Đơn vị cấu thành, Cấp có thẩm quyền) và đối chiếu 4 điều kiện HTXS Điều 25.
           </div>
         </div>
       </div>
@@ -778,12 +803,12 @@
       </div>
 
       <div class="tabs no-print">
-        <button class="tab-btn active" data-otab="otabTC01" onclick="switchOrgTab('otabTC01')">1. Giao NV &amp; Theo dõi (TC-01 / TC-03)</button>
-        <button class="tab-btn" data-otab="otabTC06" onclick="switchOrgTab('otabTC06')">2. Chấm điểm chi tiết (TC-06: 100đ)</button>
+        <button class="tab-btn active" data-otab="otabTC01" onclick="switchOrgTab('otabTC01')">1. Giao NV (TC-01/03)</button>
+        <button class="tab-btn" data-otab="otabTC06" onclick="switchOrgTab('otabTC06')">2. Chấm điểm (TC-06)</button>
         <button class="tab-btn" data-otab="otabTC04" onclick="switchOrgTab('otabTC04')">3. Minh chứng (TC-04)</button>
-        <button class="tab-btn" data-otab="otabTC02" onclick="switchOrgTab('otabTC02')">4. Tự đánh giá &amp; Thẩm định (TC-02)</button>
-        <button class="tab-btn hidden" id="otabTC05Btn" data-otab="otabTC05" onclick="switchOrgTab('otabTC05')">5. Tổng hợp &amp; Công nhận 07 Tổ (TC-05)</button>
-        <button class="tab-btn" data-otab="otabExport" onclick="switchOrgTab('otabExport')">6. Xuất biểu mẫu Tổ (TC-01..06, BB-01..02)</button>
+        <button class="tab-btn" data-otab="otabTC02" onclick="switchOrgTab('otabTC02')">4. Tự ĐG &amp; TĐ (TC-02)</button>
+        <button class="tab-btn hidden" id="otabTC05Btn" data-otab="otabTC05" onclick="switchOrgTab('otabTC05')">5. Tổng hợp 07 Tổ</button>
+        <button class="tab-btn" data-otab="otabExport" onclick="switchOrgTab('otabExport')">6. Xuất biểu mẫu</button>
       </div>
 
       <!-- OTAB 1: TC-01 & TC-03 -->
@@ -1001,52 +1026,23 @@
         </div>
       </div>
 
-      <!-- OTAB 6: XUẤT BIỂU MẪU TỔ -->
+      <!-- OTAB 6: XUẤT BIỂU MẪU TỔ (DROPDOWN) -->
       <div id="otabExport" class="otab-panel hidden">
         <div class="card">
-          <h2>Xuất trọn bộ Biểu mẫu Đánh giá Tổ (Phụ lục 5 &amp; Phụ lục 7 – QĐ 444/QĐ-THPTND)</h2>
-          <p style="color:#475569;font-size:13px;">Tất cả biểu mẫu xuất file Word (`.doc`) theo thể thức Nghị định 30/2020/NĐ-CP, tự động điền đầy đủ điểm số, tỷ lệ, minh chứng và chữ ký.</p>
-          <div class="export-grid">
-            <div class="export-box">
-              <h4>Mẫu TC-01 – Danh mục nhiệm vụ giao cho Tổ</h4>
-              <p>Phân biệt tự động Tổ chuyên môn (CM01–CM12) và Tổ Văn phòng (VP01–VP12), cột 25/30đ, chữ ký Tổ trưởng &amp; Hiệu trưởng.</p>
-              <button class="btn btn-primary btn-sm" onclick="exportOrgDoc('TC01')">Tải Mẫu TC-01 (.doc)</button>
-            </div>
-            <div class="export-box">
-              <h4>Mẫu TC-02 – Bản tự đánh giá &amp; Đề xuất xếp loại</h4>
-              <p>Tổng hợp điểm A/B, điều kiện xếp loại, ưu/hạn chế, biểu quyết của tổ và ý kiến thẩm định của Lãnh đạo phụ trách.</p>
-              <button class="btn btn-primary btn-sm" onclick="exportOrgDoc('TC02')">Tải Mẫu TC-02 (.doc)</button>
-            </div>
-            <div class="export-box">
-              <h4>Mẫu TC-03 – Sổ theo dõi kết quả thực hiện NV</h4>
-              <p>Bảng theo dõi lũy kế từng nhiệm vụ, tỷ lệ hoàn thành, đúng hạn/chậm, vượt mức, mức chấm 0–4 và mã minh chứng.</p>
-              <button class="btn btn-primary btn-sm" onclick="exportOrgDoc('TC03')">Tải Mẫu TC-03 (.doc)</button>
-            </div>
-            <div class="export-box">
-              <h4>Mẫu TC-04 – Danh mục minh chứng của Tổ</h4>
-              <p>Toàn bộ danh sách minh chứng theo mã chuẩn (VD: VP-VP02-01, TT-CM03-02), số/ngày, nơi lưu và tiêu chí đối chiếu.</p>
-              <button class="btn btn-primary btn-sm" onclick="exportOrgDoc('TC04')">Tải Mẫu TC-04 (.doc)</button>
-            </div>
-            <div class="export-box">
-              <h4>Mẫu TC-06 – Bảng chấm chi tiết tiêu chí Tổ</h4>
-              <p>Chi tiết 15 tiêu chí A (30đ) + B1–B4 (70đ) với đầy đủ 2 cột Tổ tự chấm và Lãnh đạo phụ trách thẩm định.</p>
-              <button class="btn btn-primary btn-sm" onclick="exportOrgDoc('TC06')">Tải Mẫu TC-06 (.doc)</button>
-            </div>
-            <div class="export-box">
-              <h4>Mẫu BB-01 – Biên bản họp Tổ tự đánh giá</h4>
-              <p>Biên bản họp tổ thông qua kết quả tự chấm (TC-06, TC-02), tỷ lệ đúng hạn/vượt mức và kết quả biểu quyết.</p>
-              <button class="btn btn-outline btn-sm" onclick="exportOrgDoc('BB01')">Tải Mẫu BB-01 (.doc)</button>
-            </div>
-            <div class="export-box" id="expBoxTC05">
-              <h4>Mẫu TC-05 – Bảng tổng hợp xếp loại 07 Tổ</h4>
-              <p>Tổng hợp toàn Trường 07 tổ, đối chiếu trần tối đa 01 tổ HTXS theo Điều 11 Quy chế 444.</p>
-              <button class="btn btn-success btn-sm" onclick="exportOrgDoc('TC05')">Tải Mẫu TC-05 (.doc)</button>
-            </div>
-            <div class="export-box" id="expBoxBB02">
-              <h4>Mẫu BB-02 – Biên bản họp công nhận 07 Tổ</h4>
-              <p>Biên bản họp Tập thể lãnh đạo Trường xem xét, công nhận kết quả xếp loại chất lượng 07 tổ (Hiệu trưởng chủ trì).</p>
-              <button class="btn btn-success btn-sm" onclick="exportOrgDoc('BB02')">Tải Mẫu BB-02 (.doc)</button>
-            </div>
+          <h2 style="margin-bottom:6px;">Xuất biểu mẫu Đánh giá Tổ (Phụ lục 5 &amp; 7 – QĐ 444/QĐ-THPTND)</h2>
+          <p style="color:#475569;font-size:12.5px;margin:0 0 8px;">Chọn biểu mẫu Tổ cần xuất (Word `.doc` chuẩn thể thức Nghị định 30/2020/NĐ-CP) rồi bấm <strong>Xuất biểu mẫu</strong>.</p>
+          <div class="dropdown-panel">
+            <select id="orgExportSelect" class="form-control">
+              <option value="TC01">Mẫu TC-01 – Danh mục nhiệm vụ, sản phẩm giao cho Tổ</option>
+              <option value="TC02">Mẫu TC-02 – Bản tự đánh giá, đề xuất xếp loại của Tổ</option>
+              <option value="TC03">Mẫu TC-03 – Sổ theo dõi kết quả thực hiện nhiệm vụ của Tổ</option>
+              <option value="TC04">Mẫu TC-04 – Danh mục minh chứng đánh giá, xếp loại Tổ</option>
+              <option value="TC06">Mẫu TC-06 – Bảng chấm chi tiết các tiêu chí của Tổ (100đ)</option>
+              <option value="BB01">Mẫu BB-01 – Biên bản họp Tổ tự đánh giá</option>
+              <option value="TC05" id="optOrgTC05">Mẫu TC-05 – Bảng tổng hợp xếp loại 07 Tổ (Toàn trường)</option>
+              <option value="BB02" id="optOrgBB02">Mẫu BB-02 – Biên bản họp công nhận xếp loại 07 Tổ</option>
+            </select>
+            <button class="btn btn-success" style="background:#0f766e;" onclick="runSelectedOrgExport()">📥 Xuất biểu mẫu Tổ (.doc)</button>
           </div>
         </div>
       </div>
@@ -1992,15 +1988,12 @@ function showHub() {
   document.getElementById('workspaceView').classList.add('hidden');
   document.getElementById('orgWorkspaceView').classList.add('hidden');
   const canOrg = canAccessOrgModule(currentUser);
-  document.getElementById('hubModeSelector').classList.toggle('hidden', !canOrg);
+  const optOrg = document.getElementById('optModeOrg');
+  if (optOrg) optOrg.hidden = !canOrg;
   if (!canOrg) {
     selectHubMode('staff');
   } else {
-    const orgs = getAccessibleOrgs(currentUser);
-    document.getElementById('modeOrgDesc').textContent = isPrincipalUser(currentUser)
-      ? 'Toàn quyền quản trị 07 tổ (Giao việc TC-01, Thẩm định Toán-Tin & Lý-Hóa-Sinh, Tổng hợp & Công nhận TC-05).'
-      : `Phạm vi phụ trách của bạn: ${orgs.map(o => o.name).join(', ')}.`;
-    selectHubMode(activeHubMode);
+    selectHubMode('');
   }
   renderHub();
 }
@@ -3577,12 +3570,61 @@ function calcOrgScores(orgId, year = activeYear) {
 }
 
 function selectHubMode(mode) {
-  activeHubMode = mode;
-  document.getElementById('modeCardStaff').classList.toggle('active', mode === 'staff');
-  document.getElementById('modeCardOrg').classList.toggle('active', mode === 'org');
-  document.getElementById('hubStaffPanel').classList.toggle('hidden', mode !== 'staff');
-  document.getElementById('hubOrgPanel').classList.toggle('hidden', mode !== 'org');
-  if (mode === 'org') renderOrgHubInfo();
+  activeHubMode = mode || '';
+  const dd = document.getElementById('hubModeDropdown');
+  if (dd) dd.value = activeHubMode;
+  document.getElementById('hubStaffPanel').classList.toggle('hidden', activeHubMode !== 'staff');
+  document.getElementById('hubOrgPanel').classList.toggle('hidden', activeHubMode !== 'org');
+  const hint = document.getElementById('hubModeHint');
+  if (hint) {
+    if (activeHubMode === 'staff') hint.textContent = 'Đang chọn: Đánh giá Cá nhân (Viên chức).';
+    else if (activeHubMode === 'org') {
+      const orgs = getAccessibleOrgs(currentUser);
+      hint.textContent = isPrincipalUser(currentUser)
+        ? 'Phạm vi: Toàn trường (07 tổ).'
+        : `Phạm vi: ${orgs.map(o => o.name).join(', ')}.`;
+    } else {
+      hint.textContent = 'Chọn Cá nhân hoặc Tổ để hiển thị các tác vụ tương ứng.';
+    }
+  }
+  if (activeHubMode === 'org') renderOrgHubInfo();
+}
+
+function updateStaffExportDesc() {
+  const val = document.getElementById('staffExportSelect').value;
+  const map = {
+    bm02: 'Xuất Phiếu giao nhiệm vụ quý (Biểu mẫu 02 – 9 cột chuẩn A4 ngang, kèm dấu (*) công việc trọng tâm).',
+    q_self: 'Xuất Phiếu tự đánh giá theo quý (riêng cột Tự đánh giá cho 22 tiêu chí Phần A & 06 trục Phần B).',
+    q_dept: 'Xuất Phiếu đánh giá của Tổ trưởng theo quý (song song 02 cột Tự đánh giá & Đơn vị cấu thành).',
+    q_full: 'Xuất Phiếu đánh giá, xếp loại theo quý đầy đủ 03 cấp (Tự chấm, Tổ trưởng, Lãnh đạo trường) kèm đối chiếu Điều 25.',
+    y_self: 'Xuất Phiếu tự đánh giá cả năm học (tự động tính bình quân các quý theo Điều 23 & Điều 38 Quy chế 444).',
+    y_dept: 'Xuất Phiếu đánh giá cả năm của Tổ trưởng (song song 02 cột Tự đánh giá & Đơn vị cấu thành).',
+    y_full: 'Xuất Phiếu xếp loại cả năm đầy đủ 03 cấp (Hiệu trưởng Nguyễn Thanh Tùng ký duyệt).',
+    csv: 'Xuất bảng tổng hợp điểm Tổ / Trường định dạng Excel (.csv chuẩn UTF-8 không lỗi font).',
+    pdf: 'Mở hộp thoại in trình duyệt để in trực tiếp hoặc lưu thành tệp PDF.',
+    json: 'Sao lưu toàn bộ dữ liệu đánh giá thành tệp .json để lưu trữ hoặc gửi nộp.'
+  };
+  const el = document.getElementById('staffExportDesc');
+  if (el) el.textContent = map[val] || '';
+}
+
+function runSelectedStaffExport() {
+  const val = document.getElementById('staffExportSelect').value;
+  if (val === 'bm02') downloadBM02Template();
+  else if (val === 'q_self') exportDetailedQuarterDoc('self');
+  else if (val === 'q_dept') exportDetailedQuarterDoc('dept');
+  else if (val === 'q_full') exportDetailedQuarterDoc('full');
+  else if (val === 'y_self') exportDetailedAnnualDoc('self');
+  else if (val === 'y_dept') exportDetailedAnnualDoc('dept');
+  else if (val === 'y_full') exportDetailedAnnualDoc('full');
+  else if (val === 'csv') exportCSV();
+  else if (val === 'pdf') window.print();
+  else if (val === 'json') exportJSON();
+}
+
+function runSelectedOrgExport() {
+  const val = document.getElementById('orgExportSelect').value;
+  if (val) exportOrgDoc(val);
 }
 
 function renderOrgHubInfo() {
@@ -3614,8 +3656,10 @@ function enterOrgWorkspace() {
 
   const canViewTC05 = isPrincipalUser(currentUser) || currentUser.email.toLowerCase() === 'buitrongnd@c3nguyendu.edu.vn';
   document.getElementById('otabTC05Btn').classList.toggle('hidden', !canViewTC05);
-  document.getElementById('expBoxTC05').classList.toggle('hidden', !canViewTC05);
-  document.getElementById('expBoxBB02').classList.toggle('hidden', !isPrincipalUser(currentUser));
+  const optTC05 = document.getElementById('optOrgTC05');
+  const optBB02 = document.getElementById('optOrgBB02');
+  if (optTC05) optTC05.hidden = !canViewTC05;
+  if (optBB02) optBB02.hidden = !isPrincipalUser(currentUser);
 
   switchOrgTab('otabTC01');
 }

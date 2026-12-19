@@ -1,8 +1,6 @@
-# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v12)
+# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v13)
 
-## Khắc phục lỗi hiển thị 56 người thay vì 54 người trong Tab 4
-- **Nguyên nhân:** Trình duyệt/đám mây còn lưu 02 tài khoản email cũ từ phiên bản trước (`thoa@c3nguyendu.edu.vn` và `phanvh@c3nguyendu.edu.vn`), khi gộp với 54 email chính thức (`thoapt@c3nguyendu.edu.vn` và `vuhungphan@c3nguyendu.edu.vn`) đã tạo ra 2 bản ghi trùng (54 + 2 = 56).
-- **Cách khắc phục trong v12:**
-  - Tự động loại bỏ 02 email cũ trùng lặp và chuyển toàn bộ mật khẩu/dữ liệu chấm điểm (nếu có) sang email chính thức.
-  - Chuẩn hóa danh sách về đúng **54 viên chức** ngay khi mở lại trang web (không cần xóa lịch sử trình duyệt).
-  - Bổ sung nút **×** trong Tab 4 (dành cho Ban Giám hiệu) để xóa nhanh nếu có thêm nhầm nhân sự.
+## Nâng cấp giao diện tối giản, gọn gàng & khoa học
+1. **Màn hình sau đăng nhập dạng thả xuống:** Chọn **Cá nhân (Viên chức - KPI)** hoặc **Tổ chuyên môn, Tổ Văn phòng** từ danh sách thả xuống; chỉ khi chọn mục nào mới hiển thị các tác vụ tương ứng.
+2. **Tab xuất biểu mẫu dạng thả xuống:** Cả **Tab 5 (Xuất biểu mẫu Viên chức)** và **Tab 6 (Xuất biểu mẫu Tổ)** đều gom gọn thành 01 danh sách thả xuống (`<select>`) phân nhóm rõ ràng (Quý / Năm / Tổng hợp) kèm nút **📥 Xuất biểu mẫu**.
+3. **Thanh Tab tối giản, nhỏ gọn:** Thiết kế dạng thanh phân đoạn (segmented pill bar) mảnh, gọn, chữ ngắn gọn, tự động cuộn ngang mượt mà trên điện thoại.
