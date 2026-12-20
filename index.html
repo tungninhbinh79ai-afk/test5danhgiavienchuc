@@ -1208,12 +1208,12 @@ async function syncFromCloud(showAlert = false) {
   const url = getCloudUrl();
   if (!url) return false;
   try {
-    const res = await fetch(url + '?action=getAll&t=' + Date.now(), { method: 'GET' });
+    const res = await fetch(url + '?action=getAll&t=' + Date.now(), { method: 'GET', cache: 'no-store' });
     const data = await res.json();
     if (data && data.ok && data.state) {
-      // Merge cloud passwords (priority to cloud so changed passwords persist everywhere)
+      // Ưu tiên mật khẩu & yêu cầu cấp lại từ đám mây
       state.passwords = Object.assign({}, state.passwords || {}, data.state.passwords || {});
-      state.resetRequests = data.state.resetRequests || state.resetRequests || [];
+      if (Array.isArray(data.state.resetRequests)) state.resetRequests = data.state.resetRequests;
       if (typeof data.state.htxs25 === 'boolean') state.htxs25 = data.state.htxs25;
       if (data.state.yearData) {
         Object.keys(data.state.yearData).forEach(y => {
@@ -1223,6 +1223,7 @@ async function syncFromCloud(showAlert = false) {
             if (Array.isArray(data.state.yearData[y].staff) && data.state.yearData[y].staff.length) {
               state.yearData[y].staff = data.state.yearData[y].staff;
             }
+            // Dữ liệu từ đám mây ghi đè bản cục bộ cũ để đồng bộ đa thiết bị
             state.yearData[y].records = Object.assign({}, state.yearData[y].records || {}, data.state.yearData[y].records || {});
             state.yearData[y].orgRecords = Object.assign({}, state.yearData[y].orgRecords || {}, data.state.yearData[y].orgRecords || {});
           }
@@ -1230,9 +1231,9 @@ async function syncFromCloud(showAlert = false) {
       }
       cleanAndSyncStaffData(state);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (showAlert) setCloudStatus('Đã tải dữ liệu & mật khẩu mới nhất từ đám mây thành công.', 'success');
+      if (showAlert) setCloudStatus('Đã tải toàn bộ mật khẩu và dữ liệu đánh giá mới nhất từ đám mây.', 'success');
       const b = document.getElementById('saveBadge');
-      if (b) b.textContent = 'Đã đồng bộ đám mây';
+      if (b) b.textContent = '☁️ Đã đồng bộ';
       return true;
     }
     if (showAlert) setCloudStatus('Kết nối thành công nhưng chưa có dữ liệu trên Sheet. Hãy bấm "Đẩy toàn bộ dữ liệu lên đám mây".', 'warning');
@@ -1241,7 +1242,6 @@ async function syncFromCloud(showAlert = false) {
   }
   return false;
 }
-
 
 /* ==================== TỰ ĐỘNG ĐỔI TÊN & ĐẨY MINH CHỨNG LÊN GOOGLE DRIVE ==================== */
 function buildEvidenceFileName(quarter, part, sectionCode, originalName) {
@@ -1332,11 +1332,60 @@ function renderEvidChipsHtml(filesArr, removeFnCallPrefix) {
   }).join('') + '</div>';
 }
 
+/* ==================== LƯU ĐỘC LẬP TỪNG PHIẾU LÊN GOOGLE SHEETS (KHÔNG GHI ĐÈ CHÉO) ==================== */
 let pushTimer = null;
 function scheduleCloudPush() {
-  if (!getCloudUrl()) return;
+  if (!getCloudUrl() || !currentUser) return;
+  const b = document.getElementById('saveBadge');
+  if (b) b.textContent = '⏳ Đang lưu đám mây...';
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => pushToCloud(false), 1200);
+  pushTimer = setTimeout(() => pushActiveRecordToCloud(), 900);
+}
+
+async function pushActiveRecordToCloud() {
+  const url = getCloudUrl();
+  if (!url || !currentUser) return false;
+  const b = document.getElementById('saveBadge');
+  try {
+    const isOrgOpen = !document.getElementById('orgWorkspaceView').classList.contains('hidden');
+    let payload = null;
+    if (isOrgOpen && activeOrgId) {
+      payload = {
+        action: 'saveOrgRecord',
+        year: activeYear,
+        orgId: activeOrgId,
+        orgRecord: getOrgRecord(activeOrgId, activeYear)
+      };
+    } else if (activeStaffEmail) {
+      payload = {
+        action: 'saveRecord',
+        year: activeYear,
+        email: activeStaffEmail.toLowerCase(),
+        quarter: activeQuarter,
+        record: getRecord(activeStaffEmail, activeYear, activeQuarter)
+      };
+    } else {
+      return await pushToCloud(false);
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data && data.ok) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,'0'), mm = String(now.getMinutes()).padStart(2,'0');
+      if (b) b.textContent = `☁️ Đã lưu (${hh}:${mm})`;
+      return true;
+    }
+    // Fallback nếu Code.gs chưa nâng cấp lên v16
+    return await pushToCloud(false);
+  } catch (e) {
+    if (b) b.textContent = '⚠️ Lưu cục bộ (mất mạng)';
+    return false;
+  }
 }
 
 async function pushToCloud(showAlert = false) {
@@ -1352,13 +1401,14 @@ async function pushToCloud(showAlert = false) {
     if (data && data.ok) {
       if (showAlert) setCloudStatus('Đã lưu toàn bộ mật khẩu và dữ liệu KPI lên đám mây thành công.', 'success');
       const b = document.getElementById('saveBadge');
-      if (b) b.textContent = 'Đã lưu đám mây';
+      if (b) b.textContent = '☁️ Đã lưu đám mây';
       return true;
     }
-    if (showAlert) setCloudStatus('Máy chủ đám mây trả về lỗi khi lưu.', 'danger');
+    if (showAlert) setCloudStatus('Máy chủ đám mây trả về lỗi khi lưu: ' + (data && data.error ? data.error : ''), 'danger');
   } catch (e) {
     if (showAlert) setCloudStatus('Lỗi đẩy dữ liệu lên đám mây: ' + e.message, 'danger');
   }
+  return false;
   return false;
 }
 
@@ -2091,7 +2141,15 @@ function submitResetRequest() {
   const email = document.getElementById('reqEmail').value.trim().toLowerCase(), reason = document.getElementById('reqReason').value.trim();
   if (!email) return;
   state.resetRequests.push({ email, reason, time: new Date().toLocaleString('vi-VN'), done: false });
-  saveState(); alert('Đã gửi yêu cầu tới BGH.'); closeModal('resetReqModal');
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (getCloudUrl()) {
+    fetch(getCloudUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'saveMeta', resetRequests: state.resetRequests, htxs25: state.htxs25 })
+    }).catch(()=>{});
+  }
+  alert('Đã gửi yêu cầu cấp lại mật khẩu tới Ban Giám hiệu.'); closeModal('resetReqModal');
 }
 function openAdminResetModal() {
   const list = document.getElementById('adminResetList');
@@ -2111,9 +2169,26 @@ async function approveReset(email) {
 }
 function updateResetBadge() { const cnt = state.resetRequests.filter(r => !r.done).length; const b = document.getElementById('resetCountBadge'); b.textContent = cnt; b.classList.toggle('hidden', cnt === 0); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-function logout() { saveState(); currentUser = null; document.getElementById('appShell').classList.add('hidden'); document.getElementById('loginView').classList.remove('hidden'); }
+async function logout() {
+  clearTimeout(pushTimer);
+  if (getCloudUrl() && currentUser) {
+    const b = document.getElementById('saveBadge');
+    if (b) b.textContent = '⏳ Đang đồng bộ trước khi thoát...';
+    await pushActiveRecordToCloud();
+  }
+  currentUser = null;
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  renderLoginCloudStatus();
+}
 
-function enterApp() {
+async function enterApp() {
+  const alertEl = document.getElementById('loginAlert');
+  if (getCloudUrl()) {
+    if (alertEl) alertEl.innerHTML = '<div class="alert alert-info">⏳ Đang tải toàn bộ dữ liệu đánh giá của bạn từ máy chủ...</div>';
+    await syncFromCloud(false);
+    if (alertEl) alertEl.innerHTML = '';
+  }
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('appShell').classList.remove('hidden');
   document.getElementById('userBanner').textContent = `${currentUser.name} • ${currentUser.title} • ${currentUser.dept}`;

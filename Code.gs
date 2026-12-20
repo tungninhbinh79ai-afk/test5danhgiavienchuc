@@ -1,16 +1,20 @@
 /**
- * GOOGLE APPS SCRIPT (v14) - XÁC THỰC ĐA THIẾT BỊ (SHEET RIÊNG + LOCKSERVICE),
- * ĐỒNG BỘ DỮ LIỆU KPI & TỰ ĐỘNG LƯU MINH CHỨNG GOOGLE DRIVE
+ * GOOGLE APPS SCRIPT (v16) - KIẾN TRÚC LƯU TỪNG DÒNG ĐỘC LẬP (CHỐNG GHI ĐÈ & KHÔNG GIỚI HẠN 50.000 KÝ TỰ)
  * TRƯỜNG THPT NGUYỄN DU, TỈNH NINH BÌNH
  *
- * Điểm mới v14 (Xử lý dứt điểm lỗi quên mật khẩu trên thiết bị/trình duyệt khác):
- * - Tách riêng trang tính USERS_AUTH (EMAIL | PASSWORD | UPDATED_AT) để lưu mật khẩu độc lập.
- * - Dùng LockService chống ghi đè khi nhiều giáo viên đăng nhập/đổi mật khẩu cùng lúc.
- * - API chuyên biệt: getAuth, setPassword, resetPassword (nhanh, chính xác tuyệt đối).
+ * 04 Trang tính tự động tạo trong Google Sheet:
+ * 1. USERS_AUTH  : EMAIL | PASSWORD | UPDATED_AT (Lưu mật khẩu từng người độc lập)
+ * 2. KPI_RECORDS : RECORD_KEY | YEAR | EMAIL | QUARTER | JSON_DATA | UPDATED_AT (Mỗi phiếu quý của 1 GV là 1 dòng riêng)
+ * 3. ORG_RECORDS : ORG_KEY | YEAR | ORG_ID | JSON_DATA | UPDATED_AT (Mỗi hồ sơ tổ là 1 dòng riêng)
+ * 4. APP_META    : KEY | JSON_VALUE (Lưu danh sách yêu cầu cấp lại MK, trần HTXS 25%, danh sách năm/nhân sự bổ sung)
  */
-const SHEET_NAME = 'KPI_DATA';
 const AUTH_SHEET_NAME = 'USERS_AUTH';
-const DRIVE_ROOT_FOLDER_ID = '1GMFZOBshzZSNf8B-i73tasq_ykhlYdDw';
+const KPI_SHEET_NAME  = 'KPI_RECORDS';
+const ORG_SHEET_NAME  = 'ORG_RECORDS';
+const META_SHEET_NAME = 'APP_META';
+const LEGACY_SHEET    = 'KPI_DATA';
+
+const DRIVE_ROOT_FOLDER_ID   = '1GMFZOBshzZSNf8B-i73tasq_ykhlYdDw';
 const DRIVE_ROOT_FOLDER_NAME = 'Minh chứng đánh giá viên chức';
 
 const DANH_SACH_54_VIEN_CHUC = [
@@ -33,6 +37,7 @@ function getOrCreateSheet(name, headers) {
   if (!sh) {
     sh = ss.insertSheet(name);
     sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh.setFrozenRows(1);
   }
   return sh;
 }
@@ -78,6 +83,79 @@ function deleteUserPassword(email) {
   return true;
 }
 
+function upsertRowByKey(sheetName, headers, keyVal, rowValues) {
+  const sh = getOrCreateSheet(sheetName, headers);
+  const data = sh.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0] || '').trim() === keyVal) {
+      sh.getRange(i + 1, 1, 1, rowValues.length).setValues([rowValues]);
+      return true;
+    }
+  }
+  sh.appendRow(rowValues);
+  return true;
+}
+
+function readMetaObj() {
+  const sh = getOrCreateSheet(META_SHEET_NAME, ['KEY', 'JSON_VALUE']);
+  const data = sh.getDataRange().getValues();
+  const out = {};
+  for (let i = 1; i < data.length; i++) {
+    const k = String(data[i][0] || '').trim();
+    const v = String(data[i][1] || '');
+    if (k && v) {
+      try { out[k] = JSON.parse(v); } catch (e) {}
+    }
+  }
+  return out;
+}
+
+function writeMetaKey(key, valObj) {
+  upsertRowByKey(META_SHEET_NAME, ['KEY', 'JSON_VALUE'], key, [key, JSON.stringify(valObj)]);
+}
+
+function assembleFullState() {
+  const passwords = readAuthMap();
+  const meta = readMetaObj();
+  const stateObj = {
+    passwords: passwords,
+    resetRequests: Array.isArray(meta.resetRequests) ? meta.resetRequests : [],
+    htxs25: !!meta.htxs25,
+    yearData: {}
+  };
+
+  // Đọc tất cả phiếu viên chức từ KPI_RECORDS
+  const kpiSh = getOrCreateSheet(KPI_SHEET_NAME, ['RECORD_KEY', 'YEAR', 'EMAIL', 'QUARTER', 'JSON_DATA', 'UPDATED_AT']);
+  const kpiRows = kpiSh.getDataRange().getValues();
+  for (let i = 1; i < kpiRows.length; i++) {
+    const year = String(kpiRows[i][1] || '').trim();
+    const email = String(kpiRows[i][2] || '').trim().toLowerCase();
+    const quarter = String(kpiRows[i][3] || '').trim();
+    const raw = String(kpiRows[i][4] || '');
+    if (!year || !email || !quarter || !raw) continue;
+    if (!stateObj.yearData[year]) stateObj.yearData[year] = { isTransition: year === '2026-2027', records: {}, orgRecords: {} };
+    try {
+      stateObj.yearData[year].records[email + '__' + quarter] = JSON.parse(raw);
+    } catch (e) {}
+  }
+
+  // Đọc tất cả hồ sơ tổ từ ORG_RECORDS
+  const orgSh = getOrCreateSheet(ORG_SHEET_NAME, ['ORG_KEY', 'YEAR', 'ORG_ID', 'JSON_DATA', 'UPDATED_AT']);
+  const orgRows = orgSh.getDataRange().getValues();
+  for (let i = 1; i < orgRows.length; i++) {
+    const year = String(orgRows[i][1] || '').trim();
+    const orgId = String(orgRows[i][2] || '').trim();
+    const raw = String(orgRows[i][3] || '');
+    if (!year || !orgId || !raw) continue;
+    if (!stateObj.yearData[year]) stateObj.yearData[year] = { isTransition: year === '2026-2027', records: {}, orgRecords: {} };
+    try {
+      stateObj.yearData[year].orgRecords[orgId] = JSON.parse(raw);
+    } catch (e) {}
+  }
+
+  return stateObj;
+}
+
 function getOrCreateRootFolder() {
   try {
     if (DRIVE_ROOT_FOLDER_ID) return DriveApp.getFolderById(DRIVE_ROOT_FOLDER_ID);
@@ -119,24 +197,11 @@ function jsonOut(obj) {
 function doGet(e) {
   try {
     const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getAll';
-    const authPasswords = readAuthMap();
-
     if (action === 'getAuth') {
-      return jsonOut({ ok: true, passwords: authPasswords });
+      const meta = readMetaObj();
+      return jsonOut({ ok: true, passwords: readAuthMap(), resetRequests: meta.resetRequests || [] });
     }
-
-    const sh = getOrCreateSheet(SHEET_NAME, ['KEY', 'JSON_VALUE']);
-    const data = sh.getDataRange().getValues();
-    let raw = '';
-    for (let i = 1; i < data.length; i++) {
-      if (data[i][0] === 'STATE_V5') { raw = data[i][1]; break; }
-    }
-    const stateObj = raw ? JSON.parse(raw) : null;
-    if (stateObj) {
-      // Luôn ưu tiên mật khẩu từ trang tính USERS_AUTH
-      stateObj.passwords = Object.assign({}, stateObj.passwords || {}, authPasswords);
-    }
-    return jsonOut({ ok: true, state: stateObj });
+    return jsonOut({ ok: true, state: assembleFullState() });
   } catch (err) {
     return jsonOut({ ok: false, error: String(err) });
   }
@@ -147,10 +212,10 @@ function doPost(e) {
   try {
     lock.waitLock(15000);
     const payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+    const nowStr = new Date().toLocaleString('vi-VN');
 
     if (payload.action === 'setPassword') {
-      const ok = writeUserPassword(payload.email, payload.password);
-      return jsonOut({ ok });
+      return jsonOut({ ok: writeUserPassword(payload.email, payload.password) });
     }
 
     if (payload.action === 'resetPassword') {
@@ -158,25 +223,65 @@ function doPost(e) {
       return jsonOut({ ok: true });
     }
 
+    if (payload.action === 'saveRecord' && payload.year && payload.email && payload.quarter && payload.record) {
+      const em = String(payload.email).trim().toLowerCase();
+      const key = payload.year + '__' + em + '__' + payload.quarter;
+      upsertRowByKey(
+        KPI_SHEET_NAME,
+        ['RECORD_KEY', 'YEAR', 'EMAIL', 'QUARTER', 'JSON_DATA', 'UPDATED_AT'],
+        key,
+        [key, payload.year, em, payload.quarter, JSON.stringify(payload.record), nowStr]
+      );
+      return jsonOut({ ok: true, key: key });
+    }
+
+    if (payload.action === 'saveOrgRecord' && payload.year && payload.orgId && payload.orgRecord) {
+      const key = payload.year + '__' + payload.orgId;
+      upsertRowByKey(
+        ORG_SHEET_NAME,
+        ['ORG_KEY', 'YEAR', 'ORG_ID', 'JSON_DATA', 'UPDATED_AT'],
+        key,
+        [key, payload.year, payload.orgId, JSON.stringify(payload.orgRecord), nowStr]
+      );
+      return jsonOut({ ok: true, key: key });
+    }
+
+    if (payload.action === 'saveMeta') {
+      if (Array.isArray(payload.resetRequests)) writeMetaKey('resetRequests', payload.resetRequests);
+      if (typeof payload.htxs25 === 'boolean') writeMetaKey('htxs25', payload.htxs25);
+      return jsonOut({ ok: true });
+    }
+
     if (payload.action === 'saveAll' && payload.state) {
-      // Đồng bộ mọi mật khẩu mới vào USERS_AUTH trước (không bao giờ xóa mất mật khẩu người khác)
-      const pws = payload.state.passwords || {};
+      const st = payload.state;
+      const pws = st.passwords || {};
       const existingAuth = readAuthMap();
       Object.keys(pws).forEach(em => {
-        if (pws[em] && !existingAuth[em.toLowerCase()]) {
-          writeUserPassword(em, pws[em]);
-        }
+        if (pws[em] && !existingAuth[em.toLowerCase()]) writeUserPassword(em, pws[em]);
       });
+      if (Array.isArray(st.resetRequests)) writeMetaKey('resetRequests', st.resetRequests);
+      if (typeof st.htxs25 === 'boolean') writeMetaKey('htxs25', st.htxs25);
 
-      const sh = getOrCreateSheet(SHEET_NAME, ['KEY', 'JSON_VALUE']);
-      const data = sh.getDataRange().getValues();
-      let rowIdx = -1;
-      for (let i = 1; i < data.length; i++) {
-        if (data[i][0] === 'STATE_V5') { rowIdx = i + 1; break; }
+      if (st.yearData) {
+        Object.keys(st.yearData).forEach(year => {
+          const yd = st.yearData[year];
+          if (yd && yd.records) {
+            Object.keys(yd.records).forEach(rk => {
+              const parts = rk.split('__');
+              if (parts.length === 2) {
+                const key = year + '__' + parts[0].toLowerCase() + '__' + parts[1];
+                upsertRowByKey(KPI_SHEET_NAME, ['RECORD_KEY', 'YEAR', 'EMAIL', 'QUARTER', 'JSON_DATA', 'UPDATED_AT'], key, [key, year, parts[0].toLowerCase(), parts[1], JSON.stringify(yd.records[rk]), nowStr]);
+              }
+            });
+          }
+          if (yd && yd.orgRecords) {
+            Object.keys(yd.orgRecords).forEach(orgId => {
+              const key = year + '__' + orgId;
+              upsertRowByKey(ORG_SHEET_NAME, ['ORG_KEY', 'YEAR', 'ORG_ID', 'JSON_DATA', 'UPDATED_AT'], key, [key, year, orgId, JSON.stringify(yd.orgRecords[orgId]), nowStr]);
+            });
+          }
+        });
       }
-      const str = JSON.stringify(payload.state);
-      if (rowIdx > 0) sh.getRange(rowIdx, 2).setValue(str);
-      else sh.appendRow(['STATE_V5', str]);
       return jsonOut({ ok: true });
     }
 
