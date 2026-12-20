@@ -507,6 +507,145 @@
     .card { padding: 14px; }
   }
 
+
+  /* ==================== V21: GOOGLE CHROME TAB VIEWPORT & FULL-SCREEN FOCUS ==================== */
+  .container {
+    max-width: 1420px;
+    padding: 10px 14px 20px;
+  }
+
+  /* Compact Topbar & Workflow Bar so Chrome Viewport takes most of the screen */
+  .topbar {
+    padding: 7px 18px;
+  }
+  .topbar-logo { width: 34px; height: 34px; }
+  .workflow-bar {
+    padding: 8px 14px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+  }
+  .org-banner {
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+  }
+  .org-banner h2 { font-size: 15px; margin: 0 0 2px; }
+
+  /* Chrome Window Shell */
+  .chrome-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  /* Chrome Tab Strip (attached directly to top of viewport) */
+  .tabs.chrome-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    align-items: flex-end;
+    gap: 5px;
+    margin: 0 !important;
+    padding: 8px 14px 0 14px !important;
+    background: linear-gradient(180deg, #dce6f5 0%, #cddbef 100%) !important;
+    border: 1.5px solid #93b4e0;
+    border-bottom: none;
+    border-radius: 14px 14px 0 0 !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.75);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Chrome-shaped 3D Tabs with progressive blue depth */
+  .tabs.chrome-tabs .tab-btn {
+    position: relative;
+    padding: 9px 18px 8px;
+    margin-bottom: 0;
+    border-radius: 11px 11px 0 0 !important;
+    border: 1.5px solid rgba(255,255,255,0.45);
+    border-bottom: none !important;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    transform: none;
+    transition: all 0.16s ease;
+    box-shadow: 0 -2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255,255,255,0.55);
+  }
+  .tabs.chrome-tabs .tab-btn:hover:not(.active) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+
+  /* Active Chrome Tab: Seamless merge with white bordered viewport below + Orange top accent */
+  .tabs.chrome-tabs .tab-btn.active {
+    background: #ffffff !important;
+    color: #003d82 !important;
+    border: 2px solid #0b5ed7 !important;
+    border-top: 3.5px solid #f97316 !important;
+    border-bottom: 3px solid #ffffff !important;
+    margin-bottom: -2px !important;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    transform: none !important;
+    z-index: 10;
+    box-shadow: 0 -4px 12px rgba(0, 61, 130, 0.14) !important;
+    text-shadow: none !important;
+  }
+  .tabs.chrome-tabs .tab-btn.active::before {
+    content: "●";
+    color: #f97316;
+    font-size: 10px;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+
+  /* Main Bordered Viewport (takes most of the screen, unified single border) */
+  .chrome-viewport {
+    background: #ffffff;
+    border: 2px solid #0b5ed7;
+    border-radius: 0 0 14px 14px;
+    padding: 18px 20px 24px;
+    min-height: calc(100vh - 195px);
+    box-shadow: 0 10px 28px rgba(0, 61, 130, 0.10);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Flatten redundant inner cards inside Chrome Viewport so content stays clean in ONE bordered frame */
+  .chrome-viewport .tab-panel > .card,
+  .chrome-viewport .otab-panel > .card {
+    border: none;
+    box-shadow: none;
+    padding: 4px 2px 12px;
+    margin-bottom: 12px;
+    border-radius: 0;
+    background: transparent;
+  }
+  .chrome-viewport .tab-panel > .card + .card,
+  .chrome-viewport .otab-panel > .card + .card {
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 16px;
+  }
+
+  /* Cleaner Hub Frame */
+  #hubView {
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-top: 4px solid #0b5ed7;
+    border-radius: 16px;
+    padding: 18px 20px;
+    min-height: calc(100vh - 110px);
+    box-shadow: 0 8px 24px rgba(0, 61, 130, 0.08);
+  }
+
+  @media (max-width: 768px) {
+    .container { padding: 8px 8px 18px; }
+    .tabs.chrome-tabs { padding: 6px 8px 0 8px !important; gap: 4px; }
+    .tabs.chrome-tabs .tab-btn { padding: 7px 12px 6px; font-size: 12px; }
+    .chrome-viewport { padding: 12px 10px 18px; min-height: calc(100vh - 180px); }
+    #hubView { padding: 12px; }
+  }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -842,13 +981,16 @@
         <div class="wf-actions" id="wfActionsBar"></div>
       </div>
 
-      <div class="tabs no-print">
+      <div class="chrome-shell">
+        <div class="tabs chrome-tabs no-print">
         <button class="tab-btn active" data-tab="tabA" onclick="switchTab('tabA')">1. Phần A (30đ)</button>
         <button class="tab-btn" data-tab="tabB" onclick="switchTab('tabB')">2. Phần B (70đ)</button>
         <button class="tab-btn" data-tab="tabReview" onclick="switchTab('tabReview')">3. Đánh giá &amp; Duyệt</button>
         <button class="tab-btn hidden" id="tabSummaryBtn" data-tab="tabSummary" onclick="switchTab('tabSummary')">4. Tổng hợp</button>
         <button class="tab-btn" data-tab="tabExport" onclick="switchTab('tabExport')">5. Xuất biểu mẫu</button>
       </div>
+        <div class="chrome-viewport">
+
 
       <!-- TAB 1: PART B -->
       <div id="tabB" class="tab-panel hidden">
@@ -1066,6 +1208,9 @@
           </div>
         </div>
       </div>
+
+        </div>
+      </div>
     </section>
 
     <!-- ========== ORG EVALUATION WORKSPACE (ĐÁNH GIÁ TỔ CHUYÊN MÔN, TỔ VĂN PHÒNG) ========== -->
@@ -1099,7 +1244,8 @@
         <div class="wf-actions" id="orgWfActionsBar"></div>
       </div>
 
-      <div class="tabs no-print">
+      <div class="chrome-shell">
+        <div class="tabs chrome-tabs no-print">
         <button class="tab-btn active" data-otab="otabTC01" onclick="switchOrgTab('otabTC01')">1. Giao NV (TC-01/03)</button>
         <button class="tab-btn" data-otab="otabTC06" onclick="switchOrgTab('otabTC06')">2. Chấm điểm (TC-06)</button>
         <button class="tab-btn" data-otab="otabTC04" onclick="switchOrgTab('otabTC04')">3. Minh chứng (TC-04)</button>
@@ -1107,6 +1253,8 @@
         <button class="tab-btn hidden" id="otabTC05Btn" data-otab="otabTC05" onclick="switchOrgTab('otabTC05')">5. Tổng hợp 07 Tổ</button>
         <button class="tab-btn" data-otab="otabExport" onclick="switchOrgTab('otabExport')">6. Xuất biểu mẫu</button>
       </div>
+        <div class="chrome-viewport">
+
 
       <!-- OTAB 1: TC-01 & TC-03 -->
       <div id="otabTC01" class="otab-panel">
@@ -1341,6 +1489,9 @@
             </select>
             <button class="btn btn-success" style="background:#0f766e;" onclick="runSelectedOrgExport()">📥 Xuất biểu mẫu Tổ (.doc)</button>
           </div>
+        </div>
+      </div>
+
         </div>
       </div>
     </section>

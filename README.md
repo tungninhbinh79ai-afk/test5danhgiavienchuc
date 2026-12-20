@@ -1,14 +1,10 @@
-# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v20)
+# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v21)
 
-## Các lỗi đã sửa triệt để trong v20
-1. **Khắc phục hoàn toàn lỗi nút `🔄 Reset dữ liệu` không hoạt động:**
-   - Khôi phục đầy đủ hàm `openFactoryResetModal()`, `executeFactoryReset()` và `openCloudModal()` trong `index.html`.
-   - Bổ sung kênh dự phòng `GET` cho lệnh `factoryReset` trong `Code.gs` v20 để hoạt động ổn định trên mọi trình duyệt.
-2. **Sửa lỗi tự động xếp loại viên chức chuẩn Điều 24 & Điều 25 Quy chế 444/QĐ-THPTND:**
-   - Loại bỏ lỗi gán cứng mặc định `"Hoàn thành tốt"` khiến viên chức đạt ≥ 90 điểm vẫn bị giữ ở mức Hoàn thành tốt.
-   - Bổ sung hàm `classifyStaffRank()` tự động kiểm tra đồng thời **tổng điểm** và **04 điều kiện Hoàn thành xuất sắc (Điều 25)**:
-     * `≥ 90,00đ` + đủ 4 điều kiện Điều 25 → **Hoàn thành xuất sắc**
-     * `≥ 90,00đ` nhưng thiếu 1 trong 4 điều kiện Điều 25 → **Hoàn thành tốt** (hiển thị rõ lý do hạ mức)
-     * `70,00đ – < 90,00đ` → **Hoàn thành tốt**
-     * `50,00đ – < 70,00đ` → **Hoàn thành**
-     * `< 50,00đ` → **Không hoàn thành**
+## Giao diện Tab kiểu Google Chrome chiếm trọn màn hình (v21)
+1. **Thiết kế cửa sổ Tab giống Google Chrome:**
+   - Thanh tab gắn liền trực tiếp phía trên khung nội dung chính; các tab chưa chọn giữ hiệu ứng 3D màu xanh dương tăng dần độ đậm.
+   - **Tab đang chọn** nổi bật với viền cam trên cùng, nền trắng **nối liền mạch không đường cắt** xuống khung nội dung bên dưới (kèm chấm tròn cam đánh dấu), tạo cảm giác trực quan y hệt trình duyệt Google Chrome.
+2. **Hiển thị tập trung trong 01 khung viền lớn chiếm phần lớn màn hình:**
+   - Toàn bộ dữ liệu liên quan của tab đang chọn nằm gọn trong **01 khung viền xanh dương sắc nét** (`min-height: calc(100vh - 195px)`, chiều rộng mở rộng `1420px`), loại bỏ tình trạng khung lồng khung rối mắt.
+   - Thanh tiêu đề và thanh trạng thái quy trình được thu gọn mảnh, giúp thầy/cô tập trung tối đa vào bảng chấm điểm Phần A, Phần B, Đánh giá 3 cấp, Tổng hợp và Đánh giá Tổ.
+3. **Giữ nguyên 100% tính năng & đường dẫn đồng bộ v20** (đăng nhập/lưu đa thiết bị, Reset cho Hiệu trưởng, tự động xếp loại chuẩn Điều 25 QĐ 444, tự động lưu minh chứng Drive).
