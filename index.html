@@ -674,6 +674,37 @@
   </div>
 </div>
 
+
+<!-- ==================== FACTORY RESET MODAL (CHỈ HIỆU TRƯỞNG) ==================== -->
+<div id="factoryResetModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <h3 style="color:#b91c1c;">⚠️ Khôi phục dữ liệu từ đầu (Reset bản chính thức)</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('factoryResetModal')">Đóng</button>
+    </div>
+    <div class="alert alert-danger" style="font-size:12.5px;">
+      <strong>Cảnh báo:</strong> Chức năng này chỉ dành riêng cho tài khoản <strong>Hiệu trưởng</strong> nhằm xóa sạch dữ liệu chạy thử nghiệm để bắt đầu vận hành chính thức. Dữ liệu đã xóa không thể tự khôi phục!
+    </div>
+    <div class="form-group" style="background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;">
+      <label style="margin-bottom:8px;color:#0f172a;">Chọn phạm vi cần xóa sạch:</label>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+        <label style="font-weight:500;margin:0;"><input type="checkbox" id="rstClearScores" checked disabled /> Xóa toàn bộ điểm đánh giá Viên chức (<code>KPI_RECORDS</code>) &amp; Tổ (<code>ORG_RECORDS</code>)</label>
+        <label style="font-weight:500;margin:0;"><input type="checkbox" id="rstClearDrive" checked /> Chuyển toàn bộ tệp minh chứng thử trên Google Drive vào Thùng rác <em>(giữ nguyên 54 thư mục viên chức)</em></label>
+        <label style="font-weight:500;margin:0;"><input type="checkbox" id="rstClearPasswords" /> Đặt lại toàn bộ mật khẩu về mặc định <code>Nguyendu1976@</code> <em>(bỏ tích nếu muốn giữ mật khẩu GV đã đổi)</em></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Nhập chữ <code>RESET</code> để xác nhận thực hiện:</label>
+      <input id="rstConfirmInput" type="text" class="form-control" placeholder="Gõ RESET..." oninput="document.getElementById('btnConfirmFactoryReset').disabled = (this.value.trim().toUpperCase() !== 'RESET')" />
+    </div>
+    <div id="rstStatusMsg" class="alert hidden" style="font-size:12.5px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('factoryResetModal')">Hủy bỏ</button>
+      <button id="btnConfirmFactoryReset" class="btn btn-danger" disabled onclick="executeFactoryReset()">🗑️ Xác nhận xóa sạch &amp; Khởi tạo lại</button>
+    </div>
+  </div>
+</div>
+
 <div id="addStaffModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-header"><h3>Thêm viên chức mới</h3><button class="btn btn-outline btn-sm" onclick="closeModal('addStaffModal')">Đóng</button></div>
@@ -712,6 +743,7 @@
       <span class="save-badge" id="saveBadge">Đã lưu</span>
       <button id="btnManualCloudSave" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="manualSaveNow()">💾 Lưu đám mây</button>
       <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="showHub()">Màn hình chính (Chọn phân hệ)</button>
+      <button id="btnFactoryReset" class="btn btn-danger btn-sm hidden" style="border:1px solid rgba(255,255,255,0.35);" onclick="openFactoryResetModal()">🔄 Reset dữ liệu</button>
       <button id="btnCloudSync" class="btn btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="openCloudModal()">Đồng bộ đám mây</button>
       <button id="btnAdminReset" class="btn btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="openAdminResetModal()">Cấp lại MK <span id="resetCountBadge" class="badge-red hidden">0</span></button>
       <button class="btn btn-danger btn-sm" onclick="logout()">Thoát</button>
@@ -1368,11 +1400,11 @@ async function renderLoginCloudStatus() {
     const data = await safeGasFetch(url + '?action=ping&t=' + Date.now(), { method: 'GET' });
     if (data && data.ok) {
       const ver = data.version || 'cũ';
-      if (ver === 'v17') {
+      if (ver === 'v19' || ver === 'v17') {
         el.style.background = '#dcfce7';
         el.style.color = '#166534';
         el.style.border = '1px solid #86efac';
-        el.innerHTML = '<span>🟢 <strong>Máy chủ đồng bộ sẵn sàng (v17)</strong> — Nhớ mật khẩu &amp; dữ liệu mọi thiết bị</span>';
+        el.innerHTML = '<span>🟢 <strong>Máy chủ đồng bộ sẵn sàng (${ver})</strong> — Nhớ mật khẩu &amp; dữ liệu mọi thiết bị</span>';
       } else {
         el.style.background = '#fef3c7';
         el.style.color = '#92400e';
@@ -1472,6 +1504,20 @@ async function syncFromCloud(showAlert = false) {
   try {
     const data = await safeGasFetch(url + '?action=getAll&t=' + Date.now(), { method: 'GET' });
     if (data && data.ok && data.state) {
+      // Nếu Hiệu trưởng vừa thực hiện Reset toàn hệ thống, tự động xóa sạch dữ liệu thử cũ trong trình duyệt
+      const cloudEpoch = Number(data.state.resetEpoch || 0);
+      const localEpoch = Number(state.resetEpoch || 0);
+      if (cloudEpoch > localEpoch) {
+        state = {
+          resetEpoch: cloudEpoch,
+          passwords: data.state.passwords || {},
+          resetRequests: data.state.resetRequests || [],
+          htxs25: !!data.state.htxs25,
+          yearData: { '2026-2027': { isTransition: true, staff: JSON.parse(JSON.stringify(INITIAL_STAFF)), records: {}, orgRecords: {} } }
+        };
+      } else {
+        state.resetEpoch = Math.max(localEpoch, cloudEpoch);
+      }
       // Ưu tiên mật khẩu & yêu cầu cấp lại từ đám mây
       state.passwords = Object.assign({}, state.passwords || {}, data.state.passwords || {});
       if (Array.isArray(data.state.resetRequests)) state.resetRequests = data.state.resetRequests;
@@ -2473,6 +2519,7 @@ async function enterApp() {
   document.getElementById('appShell').classList.remove('hidden');
   document.getElementById('userBanner').textContent = `${currentUser.name} • ${currentUser.title} • ${currentUser.dept}`;
   document.getElementById('hubGreeting').textContent = `Xin chào, ${currentUser.name} (${currentUser.title})`;
+  document.getElementById('btnFactoryReset').classList.toggle('hidden', !isPrincipalUser(currentUser));
   document.getElementById('btnCloudSync').classList.toggle('hidden', currentUser.role !== 'ADMIN');
   document.getElementById('btnAdminReset').classList.toggle('hidden', currentUser.role !== 'ADMIN');
   document.getElementById('adminAddYearWrap').classList.toggle('hidden', currentUser.role !== 'ADMIN');
