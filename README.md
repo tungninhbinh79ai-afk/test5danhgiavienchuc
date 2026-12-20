@@ -1,7 +1,10 @@
-# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v17)
+# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v18)
 
-## Khắc phục triệt để 100% lỗi đăng nhập & lưu dữ liệu đa thiết bị
-1. **Kiểm tra kết nối trực tiếp (`ping v17`) ngay trên màn hình Đăng nhập:** Hiển thị rõ `🟢 Máy chủ đồng bộ sẵn sàng (v17)` hoặc báo chính xác lỗi nếu `Code.gs` chưa được triển khai Phiên bản mới / chưa bật quyền `Anyone`.
-2. **Đổi mật khẩu 2 kênh (POST + dự phòng GET):** Vượt mọi lỗi CORS/redirect trên Safari, iOS, Chrome; luôn ghi trực tiếp vào trang tính `USERS_AUTH` có khóa `LockService`.
-3. **Nút `💾 Lưu đám mây` ngay trên thanh tiêu đề cho mọi tài khoản** + tự động lưu mỗi 0,4 giây + tự động ép lưu bằng `sendBeacon` khi đóng tab/thoát trang.
-4. **Tải đầy đủ dữ liệu đánh giá từ `KPI_RECORDS` & `ORG_RECORDS` ngay khi đăng nhập** trên mọi thiết bị và trình duyệt.
+## Nâng cấp giao diện chuyên nghiệp dành cho giáo viên THPT (v18)
+1. **Hệ thống Tab 3D với độ đậm màu tăng dần:**
+   - Thiết kế khối 3D nổi rõ rệt (đổ bóng mềm, viền nổi mặt trên, cạnh đáy 3D và hiệu ứng nhấn mượt mà) cho cả **5 tab Đánh giá Viên chức** và **6 tab Đánh giá Tổ**.
+   - Dải màu xanh dương tăng dần độ đậm từ Tab 1 đến Tab 6 (tạo cảm giác tiến trình từng bước rõ ràng, hài hòa với nhận diện Xanh dương – Cam của Trường THPT Nguyễn Du); Tab đang chọn nổi bật bằng tông **Cam 3D** sang trọng.
+2. **Thiết kế lại toàn bộ màn hình theo phong cách tối giản, khoa học:**
+   - Nền trang dịu mắt (`#f4f7fb`), căn lề thoáng, số điểm hiển thị chuẩn cột (`tabular-nums`).
+   - Thanh trạng thái quy trình, thẻ thống kê KPI và bảng chấm điểm (Phần A, Phần B, Tổng hợp, Đánh giá Tổ) được tinh gọn đường viền, phân tách rõ từng trục và hỗ trợ tối ưu trên cả máy tính lẫn điện thoại.
+3. **Giữ nguyên 100% tính năng & đường dẫn đồng bộ v17** (nhớ mật khẩu & dữ liệu đa thiết bị, tự động lưu minh chứng Google Drive, đọc tự động BM02).
