@@ -1381,6 +1381,129 @@ async function safeGasFetch(url, options = {}) {
   }
 }
 
+
+function openCloudModal() {
+  const inp = document.getElementById('cloudUrlInput');
+  if (inp) inp.value = getCloudUrl();
+  const msg = document.getElementById('cloudStatusMsg');
+  if (msg) msg.classList.add('hidden');
+  document.getElementById('cloudModal').classList.remove('hidden');
+}
+
+function saveCloudConfig() {
+  const url = (document.getElementById('cloudUrlInput').value || '').trim();
+  if (url && !url.startsWith('https://script.google.com/')) {
+    setCloudStatus('Vui lòng nhập đúng đường dẫn Google Apps Script Web App URL (bắt đầu bằng https://script.google.com/).', 'danger');
+    return;
+  }
+  localStorage.setItem(CLOUD_URL_KEY, url);
+  renderLoginCloudStatus();
+  if (url) {
+    syncFromCloud(true);
+  } else {
+    setCloudStatus('Đã xóa đường dẫn đám mây. Ứng dụng đang chạy ở chế độ lưu cục bộ trên thiết bị này.', 'warning');
+  }
+}
+
+function openFactoryResetModal() {
+  if (!isPrincipalUser(currentUser)) {
+    alert('Chỉ tài khoản Hiệu trưởng mới có quyền thực hiện chức năng này.');
+    return;
+  }
+  const inp = document.getElementById('rstConfirmInput');
+  if (inp) inp.value = '';
+  const btn = document.getElementById('btnConfirmFactoryReset');
+  if (btn) { btn.disabled = true; btn.textContent = '🗑️ Xác nhận xóa sạch & Khởi tạo lại'; }
+  const msg = document.getElementById('rstStatusMsg');
+  if (msg) msg.classList.add('hidden');
+  document.getElementById('factoryResetModal').classList.remove('hidden');
+}
+
+async function executeFactoryReset() {
+  if (!isPrincipalUser(currentUser)) return;
+  const clearDriveFiles = document.getElementById('rstClearDrive').checked;
+  const resetPasswords = document.getElementById('rstClearPasswords').checked;
+  const btn = document.getElementById('btnConfirmFactoryReset');
+  const msg = document.getElementById('rstStatusMsg');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang xóa dữ liệu trên máy chủ...';
+  msg.className = 'alert alert-info';
+  msg.textContent = 'Đang thực hiện làm sạch Google Sheets và Google Drive, vui lòng chờ...';
+  msg.classList.remove('hidden');
+
+  let newEpoch = Date.now();
+  let trashedCount = 0;
+
+  if (getCloudUrl()) {
+    let data = null;
+    try {
+      data = await safeGasFetch(getCloudUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'factoryReset',
+          actorEmail: currentUser.email.toLowerCase(),
+          clearDriveFiles,
+          resetPasswords
+        })
+      });
+    } catch (e1) {
+      // Kênh dự phòng GET nếu POST bị chặn
+      try {
+        const q = `${getCloudUrl()}?action=factoryReset&actorEmail=${encodeURIComponent(currentUser.email.toLowerCase())}&clearDriveFiles=${clearDriveFiles?'1':'0'}&resetPasswords=${resetPasswords?'1':'0'}&t=${Date.now()}`;
+        data = await safeGasFetch(q, { method: 'GET' });
+      } catch (e2) {
+        data = { ok: false, error: e2.message };
+      }
+    }
+    if (!data || !data.ok) {
+      btn.disabled = false;
+      btn.textContent = '🗑️ Xác nhận xóa sạch & Khởi tạo lại';
+      msg.className = 'alert alert-danger';
+      msg.textContent = 'Lỗi khi xóa dữ liệu trên đám mây: ' + ((data && data.error) ? data.error : 'Máy chủ chưa cập nhật Code.gs v20.');
+      return;
+    }
+    newEpoch = Number(data.resetEpoch || newEpoch);
+    trashedCount = Number(data.trashedFiles || 0);
+  }
+
+  // Làm sạch trạng thái cục bộ trên máy Hiệu trưởng
+  const keptPasswords = resetPasswords ? {} : Object.assign({}, state.passwords || {});
+  state = {
+    resetEpoch: newEpoch,
+    passwords: keptPasswords,
+    resetRequests: [],
+    htxs25: false,
+    yearData: {
+      '2026-2027': {
+        isTransition: true,
+        staff: JSON.parse(JSON.stringify(INITIAL_STAFF)),
+        records: {},
+        orgRecords: {}
+      }
+    }
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+
+  btn.textContent = '✅ Đã khôi phục xong';
+  msg.className = 'alert alert-success';
+  msg.innerHTML = `<strong>Khôi phục thành công!</strong> Toàn bộ điểm đánh giá thử đã được xóa sạch${clearDriveFiles ? ` (đã dọn ${trashedCount} tệp minh chứng thử trên Drive)` : ''}. Mọi thiết bị khác khi đăng nhập lại sẽ tự động làm trắng theo bản chính thức.`;
+
+  setTimeout(() => {
+    closeModal('factoryResetModal');
+    if (resetPasswords) {
+      alert('Đã xóa sạch dữ liệu và đặt lại mật khẩu về mặc định. Hệ thống sẽ đăng xuất để bạn đăng nhập lại.');
+      logout();
+    } else {
+      activeYear = '2026-2027';
+      activeQuarter = 'Q2';
+      showHub();
+    }
+  }, 1500);
+}
+
 async function renderLoginCloudStatus() {
   const el = document.getElementById('loginCloudStatus');
   if (!el) return;
@@ -1400,7 +1523,7 @@ async function renderLoginCloudStatus() {
     const data = await safeGasFetch(url + '?action=ping&t=' + Date.now(), { method: 'GET' });
     if (data && data.ok) {
       const ver = data.version || 'cũ';
-      if (ver === 'v19' || ver === 'v17') {
+      if (ver === 'v20' || ver === 'v19' || ver === 'v17') {
         el.style.background = '#dcfce7';
         el.style.color = '#166534';
         el.style.border = '1px solid #86efac';
@@ -2384,11 +2507,11 @@ function getRecord(email, year = activeYear, quarter = activeQuarter) {
       posGroup: pg, tasks: JSON.parse(JSON.stringify(POSITION_GROUPS[pg].sampleTasks)), partA, bm02Files: [],
       status: 'draft',
       history: [{ time: new Date().toLocaleString('vi-VN'), actor: st ? st.name : email, action: 'Khởi tạo phiếu đánh giá quý' }],
-      reviews: { self:{pros:'',cons:'',rank:'Hoàn thành tốt'}, dept:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''}, admin:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''} }
+      reviews: { self:{pros:'',cons:'',rank:''}, dept:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''}, admin:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''} }
     };
   }
   const r = state.yearData[year].records[key];
-  if (!r.reviews) r.reviews = { self:{pros:'',cons:'',rank:'Hoàn thành tốt'}, dept:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''}, admin:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''} };
+  if (!r.reviews) r.reviews = { self:{pros:'',cons:'',rank:''}, dept:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''}, admin:{scoreA:'',scoreB:'',rank:'',pros:'',comment:''} };
   return r;
 }
 
@@ -2963,7 +3086,7 @@ function renderDieu25Bars(rec) {
     <div class="d25-item ${d.cond1?'ok':'warn'}"><strong>ĐK 1 (Phần A):</strong> ${d.sA.toFixed(2)}/30đ ${d.cond1?'(Đạt ≥27đ ✓)':'(Cần ≥27đ & A1 đủ)'}</div>
     <div class="d25-item ${d.cond2?'ok':'fail'}"><strong>ĐK 2 (Việc trọng tâm *):</strong> ${d.coreCount} việc (*) — ${d.cond2?'100% SL,CL ≥90% ✓':'Chưa đạt 90% / có KPI=0'}</div>
     <div class="d25-item ${d.cond3?'ok':'warn'}"><strong>ĐK 3 (Vượt mức ≥30%):</strong> ${d.exceedCnt}/${rec.tasks.length} việc (${d.exceedPct}%) ${d.cond3?'✓':'(Cần ≥30%)'}</div>
-    <div class="d25-item ${d.allOk?'ok':'warn'}"><strong>Kết luận Điều 25:</strong> ${d.allOk?'Đủ điều kiện xét HTXS ✓':'Chưa đủ ĐK HTXS (Tổng '+d.total.toFixed(2)+'đ)'}</div>
+    <div class="d25-item ${d.allOk?'ok':'warn'}"><strong>Xếp loại tự động:</strong> ${classifyStaffRank(rec).rank} (${d.total.toFixed(2)}đ)${classifyStaffRank(rec).downgraded ? ' — <small>Hạ từ HTXS do chưa đủ ĐK Điều 25</small>' : ''}</div>
   `;
   const b1 = document.getElementById('d25CheckBar'); if (b1) b1.innerHTML = html;
   const b2 = document.getElementById('d25ReviewBar'); if (b2) b2.innerHTML = html;
@@ -3063,22 +3186,67 @@ function switchTab(id) {
   if (id === 'tabSummary') renderSummary();
 }
 
-function getRank(t) { if (t >= 90) return 'Hoàn thành xuất sắc'; if (t >= 70) return 'Hoàn thành tốt'; if (t >= 50) return 'Hoàn thành'; return 'Không hoàn thành'; }
+function getRank(t) {
+  if (t >= 90) return 'Hoàn thành xuất sắc';
+  if (t >= 70) return 'Hoàn thành tốt';
+  if (t >= 50) return 'Hoàn thành';
+  return 'Không hoàn thành';
+}
+
+/* ====== XẾP LOẠI TỰ ĐỘNG CHUẨN ĐIỀU 24 & ĐIỀU 25 QUY CHẾ 444/QĐ-THPTND ====== */
+function classifyStaffRank(rec, overrideA = null, overrideB = null) {
+  const d = evaluateDieu25(rec);
+  const sA = (overrideA !== null && overrideA !== '') ? Number(overrideA) : d.sA;
+  const sB = (overrideB !== null && overrideB !== '') ? Number(overrideB) : d.sB;
+  const total = Number((sA + sB).toFixed(2));
+
+  // Kiểm tra điều kiện Phần A khi có điểm thẩm định riêng
+  const cond1 = (overrideA !== null && overrideA !== '') ? (sA >= 27.0) : d.cond1;
+  const cond2 = d.cond2; // 100% việc trọng tâm (*) SL, CL >= 90%; không có việc KPI = 0%
+  const cond3 = d.cond3; // >= 30% lượt việc vượt mức (CL = 100% hoặc TĐ = 100%)
+  const cond4 = (sB >= 35.0); // Không có quý Không hoàn thành nhiệm vụ (B < 35đ)
+
+  if (total < 50) {
+    return { rank: 'Không hoàn thành', total, reason: 'Tổng điểm dưới 50,00 điểm (Điều 25.4)' };
+  }
+  if (total < 70) {
+    return { rank: 'Hoàn thành', total, reason: 'Tổng điểm từ 50,00 đến dưới 70,00 điểm (Điều 25.3)' };
+  }
+  if (total < 90) {
+    return { rank: 'Hoàn thành tốt', total, reason: 'Tổng điểm từ 70,00 đến dưới 90,00 điểm (Điều 25.2)' };
+  }
+  // Trường hợp tổng điểm >= 90,00 điểm: đối chiếu đủ 04 điều kiện khoản 1 Điều 25
+  const missing = [];
+  if (!cond1) missing.push('Điểm A < 27,00 hoặc A1 chưa đạt đủ 100% / có A2, A3 mức 0%');
+  if (!cond2) missing.push('Có việc trọng tâm (*) SL/CL < 90% hoặc có việc KPI = 0%');
+  if (!cond3) missing.push(`Tỷ lệ việc vượt mức ${d.exceedPct}% < 30%`);
+  if (!cond4) missing.push('Điểm B quý < 35,00đ (Không hoàn thành)');
+
+  if (missing.length === 0) {
+    return { rank: 'Hoàn thành xuất sắc', total, reason: 'Đạt ≥ 90,00đ và đủ cả 04 điều kiện Điều 25 Quy chế 444' };
+  }
+  return {
+    rank: 'Hoàn thành tốt',
+    total,
+    downgraded: true,
+    reason: `Đạt ${total.toFixed(2)}đ (≥90đ) nhưng xếp Hoàn thành tốt theo Điều 25.2 do: ${missing.join('; ')}`
+  };
+}
 function transitionStatus(newStatus, label) {
   const rec = getRecord(activeStaffEmail), st = getStaff(activeStaffEmail);
   const selfA = calcPartA(rec), selfB = Number(rec.tasks.reduce((s,t) => s + calcTaskKPI(t).score, 0).toFixed(2));
-  if (newStatus === 'submitted_to_dept' || newStatus === 'self_completed') rec.reviews.self.rank = rec.reviews.self.rank || getRank(selfA + selfB);
+  if (newStatus === 'submitted_to_dept' || newStatus === 'self_completed') rec.reviews.self.rank = rec.reviews.self.manualRank ? rec.reviews.self.rank : classifyStaffRank(rec, selfA, selfB).rank;
   if (newStatus === 'submitted_to_admin') {
     if (rec.reviews.dept.scoreA === '') rec.reviews.dept.scoreA = selfA;
     if (rec.reviews.dept.scoreB === '') rec.reviews.dept.scoreB = selfB;
-    if (!rec.reviews.dept.rank) rec.reviews.dept.rank = getRank(Number(rec.reviews.dept.scoreA)+Number(rec.reviews.dept.scoreB));
+    if (!rec.reviews.dept.manualRank) rec.reviews.dept.rank = classifyStaffRank(rec, Number(rec.reviews.dept.scoreA), Number(rec.reviews.dept.scoreB)).rank;
   }
   if (newStatus === 'approved') {
     const bA = rec.reviews.dept.scoreA !== '' ? Number(rec.reviews.dept.scoreA) : selfA;
     const bB = rec.reviews.dept.scoreB !== '' ? Number(rec.reviews.dept.scoreB) : selfB;
     if (rec.reviews.admin.scoreA === '') rec.reviews.admin.scoreA = bA;
     if (rec.reviews.admin.scoreB === '') rec.reviews.admin.scoreB = bB;
-    if (!rec.reviews.admin.rank) rec.reviews.admin.rank = getRank(Number(rec.reviews.admin.scoreA)+Number(rec.reviews.admin.scoreB));
+    if (!rec.reviews.admin.manualRank) rec.reviews.admin.rank = classifyStaffRank(rec, Number(rec.reviews.admin.scoreA), Number(rec.reviews.admin.scoreB)).rank;
   }
   rec.status = newStatus;
   rec.history.unshift({ time: new Date().toLocaleString('vi-VN'), actor: `${currentUser.name} (${currentUser.title})`, action: `${label} — ${st.name}` });
@@ -3325,17 +3493,24 @@ function renderReviewTab() {
   document.getElementById('reviewStaffMeta').innerHTML=`Họ tên: <strong>${st.name}</strong> • ${st.title} • ${st.dept} • ${activeYear} (${activeQuarter})`;
   document.getElementById('rvGroupSelf').textContent=pg.badge;
   document.getElementById('rvSelfA').textContent=sA.toFixed(2); document.getElementById('rvSelfB').textContent=sB.toFixed(2); document.getElementById('rvSelfTot').textContent=sTot.toFixed(2);
-  document.getElementById('selfRank').value=rec.reviews.self.rank||getRank(sTot);
+  const autoSelf = classifyStaffRank(rec, sA, sB);
+  const effectiveSelfRank = rec.reviews.self.manualRank ? rec.reviews.self.rank : autoSelf.rank;
+  rec.reviews.self.rank = effectiveSelfRank;
+  document.getElementById('selfRank').value = effectiveSelfRank;
   document.getElementById('selfPros').value=rec.reviews.self.pros||''; document.getElementById('selfCons').value=rec.reviews.self.cons||'';
 
   const dA=rec.reviews.dept.scoreA!==''?rec.reviews.dept.scoreA:sA, dB=rec.reviews.dept.scoreB!==''?rec.reviews.dept.scoreB:sB;
   document.getElementById('deptA').value=dA; document.getElementById('deptB').value=dB; document.getElementById('rvDeptTot').textContent=(Number(dA)+Number(dB)).toFixed(2);
-  document.getElementById('deptRank').value=rec.reviews.dept.rank||getRank(Number(dA)+Number(dB));
+  const autoDept = classifyStaffRank(rec, Number(dA), Number(dB));
+  const effectiveDeptRank = rec.reviews.dept.manualRank ? rec.reviews.dept.rank : autoDept.rank;
+  document.getElementById('deptRank').value = effectiveDeptRank;
   document.getElementById('deptPros').value=rec.reviews.dept.pros||''; document.getElementById('deptComment').value=rec.reviews.dept.comment||'';
 
   const aA=rec.reviews.admin.scoreA!==''?rec.reviews.admin.scoreA:dA, aB=rec.reviews.admin.scoreB!==''?rec.reviews.admin.scoreB:dB;
   document.getElementById('adminA').value=aA; document.getElementById('adminB').value=aB; document.getElementById('rvAdminTot').textContent=(Number(aA)+Number(aB)).toFixed(2);
-  document.getElementById('adminRank').value=rec.reviews.admin.rank||getRank(Number(aA)+Number(aB));
+  const autoAdmin = classifyStaffRank(rec, Number(aA), Number(aB));
+  const effectiveAdminRank = rec.reviews.admin.manualRank ? rec.reviews.admin.rank : autoAdmin.rank;
+  document.getElementById('adminRank').value = effectiveAdminRank;
   document.getElementById('adminPros').value=rec.reviews.admin.pros||''; document.getElementById('adminComment').value=rec.reviews.admin.comment||'';
 
   const wfType = getWorkflowType(st);
@@ -3376,9 +3551,27 @@ function renderReviewTab() {
   document.getElementById('wfHistoryList').innerHTML = (rec.history||[]).map(h=>`<li><strong>${h.time}</strong> — ${h.actor}: ${h.action}</li>`).join('');
 }
 function saveReviewField(tier,f,v) {
-  const rec=getRecord(activeStaffEmail); rec.reviews[tier][f]=(f==='scoreA'||f==='scoreB')?Number(v):v; saveState();
-  if(tier==='dept') document.getElementById('rvDeptTot').textContent=(Number(rec.reviews.dept.scoreA||0)+Number(rec.reviews.dept.scoreB||0)).toFixed(2);
-  if(tier==='admin') document.getElementById('rvAdminTot').textContent=(Number(rec.reviews.admin.scoreA||0)+Number(rec.reviews.admin.scoreB||0)).toFixed(2);
+  const rec = getRecord(activeStaffEmail);
+  rec.reviews[tier][f] = (f === 'scoreA' || f === 'scoreB') ? Number(v) : v;
+  if (f === 'rank') {
+    rec.reviews[tier].manualRank = true;
+  }
+  if (f === 'scoreA' || f === 'scoreB') {
+    rec.reviews[tier].manualRank = false;
+    const scA = Number(rec.reviews[tier].scoreA || 0);
+    const scB = Number(rec.reviews[tier].scoreB || 0);
+    const autoR = classifyStaffRank(rec, scA, scB).rank;
+    rec.reviews[tier].rank = autoR;
+    if (tier === 'dept') {
+      document.getElementById('rvDeptTot').textContent = (scA + scB).toFixed(2);
+      document.getElementById('deptRank').value = autoR;
+    }
+    if (tier === 'admin') {
+      document.getElementById('rvAdminTot').textContent = (scA + scB).toFixed(2);
+      document.getElementById('adminRank').value = autoR;
+    }
+  }
+  saveState();
 }
 
 function toggleHTXS25(val) { state.htxs25=val; saveState(); renderSummary(); }
@@ -3390,7 +3583,8 @@ function renderSummary() {
     const rec=getRecord(s.email), selfTot=calcPartA(rec)+rec.tasks.reduce((acc,t)=>acc+calcTaskKPI(t).score,0);
     const dTot=rec.reviews.dept.scoreA!==''?(Number(rec.reviews.dept.scoreA)+Number(rec.reviews.dept.scoreB)):null;
     const aTot=rec.reviews.admin.scoreA!==''?(Number(rec.reviews.admin.scoreA)+Number(rec.reviews.admin.scoreB)):null;
-    const finalRank=rec.reviews.admin.rank||rec.reviews.dept.rank||getRank(selfTot);
+    const autoCls = classifyStaffRank(rec);
+    const finalRank = (rec.reviews.admin.manualRank && rec.reviews.admin.rank) || (rec.reviews.dept.manualRank && rec.reviews.dept.rank) || (rec.reviews.admin.scoreA!=='' ? classifyStaffRank(rec, Number(rec.reviews.admin.scoreA), Number(rec.reviews.admin.scoreB)).rank : (rec.reviews.dept.scoreA!=='' ? classifyStaffRank(rec, Number(rec.reviews.dept.scoreA), Number(rec.reviews.dept.scoreB)).rank : autoCls.rank));
     if(finalRank==='Hoàn thành xuất sắc') htxsCount++;
     const meta=STATUS_META[rec.status]||STATUS_META.draft;
     return `<tr><td class="center">${idx+1}</td><td><strong>${s.name}</strong></td><td class="center">${rec.posGroup||s.posGroup}</td><td>${s.dept}</td>

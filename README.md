@@ -1,6 +1,14 @@
-# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v19)
+# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v20)
 
-## Tính năng mới: Nút Khôi phục dữ liệu từ đầu (Reset) dành riêng cho Hiệu trưởng
-- **Phân quyền tuyệt đối:** Nút `🔄 Reset dữ liệu` chỉ hiển thị trên thanh tiêu đề khi đăng nhập bằng tài khoản Hiệu trưởng (`hieutruong@c3nguyendu.edu.vn`) và được kiểm tra quyền lần hai trực tiếp trên máy chủ `Code.gs`.
-- **An toàn chống bấm nhầm:** Bắt buộc gõ chữ `RESET` mới mở khóa nút xác nhận; cho phép tùy chọn xóa tệp minh chứng thử trên Google Drive (giữ nguyên 54 thư mục con) và tùy chọn giữ nguyên hoặc đặt lại mật khẩu viên chức.
-- **Tự động làm trắng các thiết bị cũ (`resetEpoch`):** Sau khi Hiệu trưởng bấm Reset, mọi máy tính/điện thoại khác từng chấm thử khi đăng nhập lại sẽ tự động xóa bộ nhớ tạm cũ, không bao giờ đẩy ngược dữ liệu thử lên bản chính thức.
+## Các lỗi đã sửa triệt để trong v20
+1. **Khắc phục hoàn toàn lỗi nút `🔄 Reset dữ liệu` không hoạt động:**
+   - Khôi phục đầy đủ hàm `openFactoryResetModal()`, `executeFactoryReset()` và `openCloudModal()` trong `index.html`.
+   - Bổ sung kênh dự phòng `GET` cho lệnh `factoryReset` trong `Code.gs` v20 để hoạt động ổn định trên mọi trình duyệt.
+2. **Sửa lỗi tự động xếp loại viên chức chuẩn Điều 24 & Điều 25 Quy chế 444/QĐ-THPTND:**
+   - Loại bỏ lỗi gán cứng mặc định `"Hoàn thành tốt"` khiến viên chức đạt ≥ 90 điểm vẫn bị giữ ở mức Hoàn thành tốt.
+   - Bổ sung hàm `classifyStaffRank()` tự động kiểm tra đồng thời **tổng điểm** và **04 điều kiện Hoàn thành xuất sắc (Điều 25)**:
+     * `≥ 90,00đ` + đủ 4 điều kiện Điều 25 → **Hoàn thành xuất sắc**
+     * `≥ 90,00đ` nhưng thiếu 1 trong 4 điều kiện Điều 25 → **Hoàn thành tốt** (hiển thị rõ lý do hạ mức)
+     * `70,00đ – < 90,00đ` → **Hoàn thành tốt**
+     * `50,00đ – < 70,00đ` → **Hoàn thành**
+     * `< 50,00đ` → **Không hoàn thành**

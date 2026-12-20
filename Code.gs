@@ -1,5 +1,5 @@
 /**
- * GOOGLE APPS SCRIPT (v19) - KIẾN TRÚC LƯU TỪNG DÒNG ĐỘC LẬP (CHỐNG GHI ĐÈ & KHÔNG GIỚI HẠN 50.000 KÝ TỰ)
+ * GOOGLE APPS SCRIPT (v20) - KIẾN TRÚC LƯU TỪNG DÒNG ĐỘC LẬP (CHỐNG GHI ĐÈ & KHÔNG GIỚI HẠN 50.000 KÝ TỰ)
  * TRƯỜNG THPT NGUYỄN DU, TỈNH NINH BÌNH
  *
  * 04 Trang tính tự động tạo trong Google Sheet:
@@ -233,12 +233,12 @@ function doGet(e) {
     const action = p.action || 'getAll';
 
     if (action === 'ping') {
-      return jsonOut({ ok: true, version: 'v19', time: new Date().toISOString() });
+      return jsonOut({ ok: true, version: 'v20', time: new Date().toISOString() });
     }
 
     if (action === 'getAuth') {
       const meta = readMetaObj();
-      return jsonOut({ ok: true, version: 'v19', passwords: readAuthMap(), resetRequests: meta.resetRequests || [] });
+      return jsonOut({ ok: true, version: 'v20', passwords: readAuthMap(), resetRequests: meta.resetRequests || [] });
     }
 
     // Kênh dự phòng GET cho đổi/đặt lại mật khẩu (vượt mọi chặn POST/CORS trên Safari/iOS)
@@ -264,7 +264,45 @@ function doGet(e) {
       }
     }
 
-    return jsonOut({ ok: true, version: 'v19', state: assembleFullState() });
+    
+    if (action === 'factoryReset' && p.actorEmail) {
+      const lock = LockService.getScriptLock();
+      try {
+        lock.waitLock(15000);
+        const actor = String(p.actorEmail || '').trim().toLowerCase();
+        if (actor !== 'hieutruong@c3nguyendu.edu.vn') {
+          return jsonOut({ ok: false, error: 'Chỉ tài khoản Hiệu trưởng mới có quyền khôi phục dữ liệu.' });
+        }
+        const clearSheetBody = (shName, headers) => {
+          const sh = getOrCreateSheet(shName, headers);
+          const lastRow = sh.getLastRow();
+          if (lastRow > 1) sh.deleteRows(2, lastRow - 1);
+        };
+        clearSheetBody(KPI_SHEET_NAME, ['RECORD_KEY', 'YEAR', 'EMAIL', 'QUARTER', 'JSON_DATA', 'UPDATED_AT']);
+        clearSheetBody(ORG_SHEET_NAME, ['ORG_KEY', 'YEAR', 'ORG_ID', 'JSON_DATA', 'UPDATED_AT']);
+        clearSheetBody(META_SHEET_NAME, ['KEY', 'JSON_VALUE']);
+        if (p.resetPasswords === '1') {
+          clearSheetBody(AUTH_SHEET_NAME, ['EMAIL', 'PASSWORD', 'UPDATED_AT']);
+        }
+        const resetEpoch = Date.now();
+        writeMetaKey('resetEpoch', resetEpoch);
+        let trashedFiles = 0;
+        if (p.clearDriveFiles === '1') {
+          const root = getOrCreateRootFolder();
+          const subIt = root.getFolders();
+          while (subIt.hasNext()) {
+            const sub = subIt.next();
+            const fIt = sub.getFiles();
+            while (fIt.hasNext()) { fIt.next().setTrashed(true); trashedFiles++; }
+          }
+        }
+        return jsonOut({ ok: true, via: 'GET', resetEpoch: resetEpoch, trashedFiles: trashedFiles });
+      } finally {
+        try { lock.releaseLock(); } catch (e2) {}
+      }
+    }
+
+    return jsonOut({ ok: true, version: 'v20', state: assembleFullState() });
   } catch (err) {
     return jsonOut({ ok: false, error: String(err) });
   }
