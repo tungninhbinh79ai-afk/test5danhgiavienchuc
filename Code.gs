@@ -1,5 +1,5 @@
 /**
- * GOOGLE APPS SCRIPT (v16) - KIẾN TRÚC LƯU TỪNG DÒNG ĐỘC LẬP (CHỐNG GHI ĐÈ & KHÔNG GIỚI HẠN 50.000 KÝ TỰ)
+ * GOOGLE APPS SCRIPT (v17) - KIẾN TRÚC LƯU TỪNG DÒNG ĐỘC LẬP (CHỐNG GHI ĐÈ & KHÔNG GIỚI HẠN 50.000 KÝ TỰ)
  * TRƯỜNG THPT NGUYỄN DU, TỈNH NINH BÌNH
  *
  * 04 Trang tính tự động tạo trong Google Sheet:
@@ -196,12 +196,42 @@ function jsonOut(obj) {
 
 function doGet(e) {
   try {
-    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getAll';
+    const p = (e && e.parameter) ? e.parameter : {};
+    const action = p.action || 'getAll';
+
+    if (action === 'ping') {
+      return jsonOut({ ok: true, version: 'v17', time: new Date().toISOString() });
+    }
+
     if (action === 'getAuth') {
       const meta = readMetaObj();
-      return jsonOut({ ok: true, passwords: readAuthMap(), resetRequests: meta.resetRequests || [] });
+      return jsonOut({ ok: true, version: 'v17', passwords: readAuthMap(), resetRequests: meta.resetRequests || [] });
     }
-    return jsonOut({ ok: true, state: assembleFullState() });
+
+    // Kênh dự phòng GET cho đổi/đặt lại mật khẩu (vượt mọi chặn POST/CORS trên Safari/iOS)
+    if (action === 'setPassword' && p.email && p.password) {
+      const lock = LockService.getScriptLock();
+      try {
+        lock.waitLock(15000);
+        const ok = writeUserPassword(p.email, p.password);
+        return jsonOut({ ok: ok, via: 'GET' });
+      } finally {
+        try { lock.releaseLock(); } catch (e2) {}
+      }
+    }
+
+    if (action === 'resetPassword' && p.email) {
+      const lock = LockService.getScriptLock();
+      try {
+        lock.waitLock(15000);
+        deleteUserPassword(p.email);
+        return jsonOut({ ok: true, via: 'GET' });
+      } finally {
+        try { lock.releaseLock(); } catch (e2) {}
+      }
+    }
+
+    return jsonOut({ ok: true, version: 'v17', state: assembleFullState() });
   } catch (err) {
     return jsonOut({ ok: false, error: String(err) });
   }
