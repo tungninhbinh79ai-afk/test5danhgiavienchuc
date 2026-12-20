@@ -1,10 +1,9 @@
-# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v21)
+# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v22)
 
-## Giao diện Tab kiểu Google Chrome chiếm trọn màn hình (v21)
-1. **Thiết kế cửa sổ Tab giống Google Chrome:**
-   - Thanh tab gắn liền trực tiếp phía trên khung nội dung chính; các tab chưa chọn giữ hiệu ứng 3D màu xanh dương tăng dần độ đậm.
-   - **Tab đang chọn** nổi bật với viền cam trên cùng, nền trắng **nối liền mạch không đường cắt** xuống khung nội dung bên dưới (kèm chấm tròn cam đánh dấu), tạo cảm giác trực quan y hệt trình duyệt Google Chrome.
-2. **Hiển thị tập trung trong 01 khung viền lớn chiếm phần lớn màn hình:**
-   - Toàn bộ dữ liệu liên quan của tab đang chọn nằm gọn trong **01 khung viền xanh dương sắc nét** (`min-height: calc(100vh - 195px)`, chiều rộng mở rộng `1420px`), loại bỏ tình trạng khung lồng khung rối mắt.
-   - Thanh tiêu đề và thanh trạng thái quy trình được thu gọn mảnh, giúp thầy/cô tập trung tối đa vào bảng chấm điểm Phần A, Phần B, Đánh giá 3 cấp, Tổng hợp và Đánh giá Tổ.
-3. **Giữ nguyên 100% tính năng & đường dẫn đồng bộ v20** (đăng nhập/lưu đa thiết bị, Reset cho Hiệu trưởng, tự động xếp loại chuẩn Điều 25 QĐ 444, tự động lưu minh chứng Drive).
+## Khắc phục triệt để lỗi lệch điểm từng trục khi tải Phiếu giao nhiệm vụ (BM02)
+1. **Tự động phân bổ đúng trục & quy đổi điểm theo tỷ lệ (`normalizeAxisTaskScores`):**
+   - Khi viên chức tải Phiếu giao nhiệm vụ BM02 lên, các công việc được tự động sắp xếp vào đúng trục (`T1` → `T6`).
+   - Nếu tổng điểm các công việc trong bất kỳ trục nào lớn hơn hoặc nhỏ hơn điểm cố định của trục (`T1: 25đ`, `T2: 10đ`, `T3: 10đ`, `T4: 10đ`, `T5: 8đ`, `T6: 7đ`), hệ thống tự động tính lại điểm từng công việc **theo đúng tỷ lệ điểm gốc trên phiếu** (hoặc chia đều nếu phiếu để trống điểm), đảm bảo tổng điểm các công việc trong mỗi trục **luôn bằng chính xác tuyệt đối** điểm của trục (không bị lệch số lẻ thập phân).
+   - Áp dụng đồng bộ cho cả chế độ **Thay thế** và **Bổ sung thêm**; hiển thị rõ chú thích *(tự quy đổi từ ...đ)* ngay trên bảng xem trước BM02.
+2. **Nút `⚖️ Chuẩn hóa điểm 6 trục` trong Tab 2 (Phần B):** Cho phép giáo viên/tổ trưởng bấm 1 lần để tự động cân lại tỷ lệ điểm 6 trục nếu có thêm/xóa/sửa công việc thủ công.
+3. **Giữ nguyên 100% tính năng & giao diện bản v21.**

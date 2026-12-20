@@ -1011,6 +1011,7 @@
                 <option value="II">Nhóm II – Giáo viên THPT (CMNV)</option>
                 <option value="III">Nhóm III – Viên chức hỗ trợ (VCHT01–14)</option>
               </select>
+              <button class="btn btn-outline btn-sm" title="Tự động tính lại điểm theo tỷ lệ để mỗi trục khớp đúng T1:25, T2:10, T3:10, T4:10, T5:8, T6:7" onclick="normalizeCurrentPartBTasks()">⚖️ Chuẩn hóa điểm 6 trục</button>
               <button class="btn btn-outline btn-sm" onclick="loadSampleTasksByPosition()">Nạp mẫu theo nhóm</button>
             </div>
           </div>
@@ -3112,6 +3113,11 @@ async function handleBM02Upload(files) {
 
 function openBM02ImportModal() {
   if (!pendingBM02Parse || !pendingBM02Parse.sections.length) return;
+  pendingBM02Parse.sections.forEach(sec => {
+    const norm = normalizeAxisTaskScores(sec.tasks);
+    sec.tasks = norm.tasks;
+    sec.adjustments = norm.adjustments;
+  });
   const sel = document.getElementById('bm02SectionSelect');
   sel.innerHTML = pendingBM02Parse.sections.map((s, i) => `<option value="${i}">${s.title}</option>`).join('');
   const tq = document.getElementById('bm02TargetQuarter');
@@ -3122,6 +3128,87 @@ function openBM02ImportModal() {
   }
   renderBM02PreviewTable();
   document.getElementById('bm02ImportModal').classList.remove('hidden');
+}
+
+const AXIS_TARGETS = { T1: 25, T2: 10, T3: 10, T4: 10, T5: 8, T6: 7 };
+const AXIS_ORDER = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
+
+/**
+ * Chuẩn hóa điểm giao của các công việc trong từng trục (T1..T6) theo đúng tỷ lệ điểm gốc
+ * để tổng điểm các công việc trong mỗi trục LUÔN BẰNG ĐÚNG điểm cố định của trục
+ * (T1: 25, T2: 10, T3: 10, T4: 10, T5: 8, T6: 7).
+ */
+function normalizeAxisTaskScores(tasks) {
+  if (!Array.isArray(tasks) || !tasks.length) return { tasks: [], adjustments: [] };
+  const adjustments = [];
+  const byAxis = { T1: [], T2: [], T3: [], T4: [], T5: [], T6: [] };
+
+  tasks.forEach(t => {
+    let ax = String(t.axis || 'T1').trim().toUpperCase();
+    const m = ax.match(/T[1-6]/);
+    ax = m ? m[0] : 'T1';
+    t.axis = ax;
+    byAxis[ax].push(t);
+  });
+
+  AXIS_ORDER.forEach(ax => {
+    const list = byAxis[ax];
+    if (!list.length) return;
+    const target = AXIS_TARGETS[ax];
+    const rawValues = list.map(t => {
+      const base = (t.rawAssigned !== undefined && t.rawAssigned !== null) ? Number(t.rawAssigned) : Number(t.assigned);
+      return isNaN(base) || base < 0 ? 0 : base;
+    });
+    const rawSum = rawValues.reduce((s, v) => s + v, 0);
+
+    if (Math.abs(rawSum - target) >= 0.005) {
+      let running = 0;
+      list.forEach((t, idx) => {
+        t.rawAssigned = rawValues[idx];
+        let newVal;
+        if (idx === list.length - 1) {
+          newVal = Number((target - running).toFixed(2));
+        } else if (rawSum > 0) {
+          newVal = Number(((rawValues[idx] / rawSum) * target).toFixed(2));
+        } else {
+          newVal = Number((target / list.length).toFixed(2));
+        }
+        if (newVal < 0) newVal = 0;
+        running = Number((running + newVal).toFixed(2));
+        t.assigned = newVal;
+      });
+      adjustments.push({ axis: ax, from: Number(rawSum.toFixed(2)), to: target, count: list.length });
+    } else {
+      let running = 0;
+      list.forEach((t, idx) => {
+        if (idx === list.length - 1) {
+          t.assigned = Number((target - running).toFixed(2));
+        } else {
+          t.assigned = Number(rawValues[idx].toFixed(2));
+          running = Number((running + t.assigned).toFixed(2));
+        }
+      });
+    }
+  });
+
+  const ordered = [];
+  AXIS_ORDER.forEach(ax => { byAxis[ax].forEach(t => ordered.push(t)); });
+  return { tasks: ordered, adjustments };
+}
+
+function normalizeCurrentPartBTasks() {
+  const rec = getRecord(activeStaffEmail);
+  const res = normalizeAxisTaskScores(rec.tasks);
+  rec.tasks = res.tasks;
+  saveState();
+  renderPartB();
+  renderReviewTab();
+  if (res.adjustments.length) {
+    const detail = res.adjustments.map(a => `${a.axis}: ${a.from}đ → ${a.to}đ`).join(', ');
+    alert(`Đã tự động chuẩn hóa điểm theo tỷ lệ cho các trục: ${detail}. Tổng điểm mỗi trục đã khớp tuyệt đối!`);
+  } else {
+    alert('Điểm của tất cả các trục hiện đã khớp chính xác với quy định (T1:25, T2:10, T3:10, T4:10, T5:8, T6:7).');
+  }
 }
 
 function renderBM02PreviewTable() {
@@ -3141,9 +3228,13 @@ function renderBM02PreviewTable() {
   const expected = { T1:25, T2:10, T3:10, T4:10, T5:8, T6:7 };
   const sums = { T1:0, T2:0, T3:0, T4:0, T5:0, T6:0 };
   sec.tasks.forEach(t => { if (sums[t.axis] !== undefined) sums[t.axis] += (Number(t.assigned) || 0); });
+  const adjMap = {};
+  (sec.adjustments || []).forEach(a => { adjMap[a.axis] = a; });
   document.getElementById('bm02AxisChecks').innerHTML = Object.keys(expected).map(ax => {
     const ok = Math.abs(sums[ax] - expected[ax]) < 0.05;
-    return `<span class="ax-chip ${ok?'ok':'err'}">${ax}: ${sums[ax].toFixed(1)}/${expected[ax]}đ ${ok?'✓':'!'}</span>`;
+    const adj = adjMap[ax];
+    const adjNote = adj ? ` <em>(tự quy đổi từ ${adj.from}đ)</em>` : '';
+    return `<span class="ax-chip ${ok?'ok':'err'}">${ax}: ${sums[ax].toFixed(2)}/${expected[ax]}đ ${ok?'✓':'!'}${adjNote}</span>`;
   }).join('') + `<span class="ax-chip ${Math.abs(totPts-70)<0.05?'ok':'err'}">Tổng: ${totPts.toFixed(2)}/70đ</span>`;
 
   document.getElementById('bm02PreviewBody').innerHTML = sec.tasks.map(t => `
@@ -3171,11 +3262,9 @@ function applyParsedBM02() {
     const rec = getRecord(activeStaffEmail, activeYear, q);
     if (sec.detectedGroup) rec.posGroup = sec.detectedGroup;
     const cloned = JSON.parse(JSON.stringify(sec.tasks));
-    if (mode === 'append') {
-      rec.tasks = rec.tasks.concat(cloned);
-    } else {
-      rec.tasks = cloned;
-    }
+    const merged = (mode === 'append') ? rec.tasks.concat(cloned) : cloned;
+    const normRes = normalizeAxisTaskScores(merged);
+    rec.tasks = normRes.tasks;
     rec.bm02SyncedAt = new Date().toLocaleString('vi-VN');
     rec.bm02SourceFile = pendingBM02Parse.filename;
     rec.history.unshift({
