@@ -31,12 +31,44 @@ const DANH_SACH_54_VIEN_CHUC = [
   'Lê Thị Thi', 'Ngô Thị Thư', 'Nguyễn Thị Thương', 'Nguyễn Thị Thanh Thủy'
 ];
 
+/**
+ * HÀM CHẠY KIỂM TRA & KHỞI TẠO HỆ THỐNG (Đặt đầu tiên để bấm "Chạy" là chạy ngay không lỗi)
+ */
+function kiemTraVaKhoiTaoHeThong() {
+  const ss = getSpreadsheet();
+  getOrCreateSheet(AUTH_SHEET_NAME, ['EMAIL', 'PASSWORD', 'UPDATED_AT']);
+  getOrCreateSheet(KPI_SHEET_NAME, ['RECORD_KEY', 'YEAR', 'EMAIL', 'QUARTER', 'JSON_DATA', 'UPDATED_AT']);
+  getOrCreateSheet(ORG_SHEET_NAME, ['ORG_KEY', 'YEAR', 'ORG_ID', 'JSON_DATA', 'UPDATED_AT']);
+  getOrCreateSheet(META_SHEET_NAME, ['KEY', 'JSON_VALUE']);
+  const root = getOrCreateRootFolder();
+  Logger.log('✅ KHỞI TẠO THÀNH CÔNG!');
+  Logger.log('📄 Google Sheet kho dữ liệu: ' + ss.getName() + ' | Link: ' + ss.getUrl());
+  Logger.log('📁 Thư mục Drive minh chứng: ' + root.getName() + ' | Link: ' + root.getUrl());
+  return { ok: true, sheetUrl: ss.getUrl(), folderUrl: root.getUrl() };
+}
+
+function getSpreadsheet() {
+  let ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  // Hỗ trợ trường hợp tạo Apps Script độc lập (không mở từ Google Sheet)
+  const props = PropertiesService.getScriptProperties();
+  const savedId = props.getProperty('KPI_SPREADSHEET_ID');
+  if (savedId) {
+    try { return SpreadsheetApp.openById(savedId); } catch (e) {}
+  }
+  ss = SpreadsheetApp.create('KHO_DU_LIEU_KPI_THPT_NGUYEN_DU');
+  props.setProperty('KPI_SPREADSHEET_ID', ss.getId());
+  return ss;
+}
+
 function getOrCreateSheet(name, headers) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(name);
+  const sheetName = name || AUTH_SHEET_NAME;
+  const cols = Array.isArray(headers) && headers.length ? headers : ['KEY', 'VALUE'];
+  const ss = getSpreadsheet();
+  let sh = ss.getSheetByName(sheetName);
   if (!sh) {
-    sh = ss.insertSheet(name);
-    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh = ss.insertSheet(sheetName);
+    sh.getRange(1, 1, 1, cols.length).setValues([cols]);
     sh.setFrozenRows(1);
   }
   return sh;
