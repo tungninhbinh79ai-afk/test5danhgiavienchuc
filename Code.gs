@@ -1,5 +1,5 @@
 /**
- * GOOGLE APPS SCRIPT (v20) - KIẾN TRÚC LƯU TỪNG DÒNG ĐỘC LẬP (CHỐNG GHI ĐÈ & KHÔNG GIỚI HẠN 50.000 KÝ TỰ)
+ * GOOGLE APPS SCRIPT (v24 - TỐI ƯU CHỊU TẢI 60 NGƯỜI CÙNG LÚC) - KIẾN TRÚC LƯU TỪNG DÒNG ĐỘC LẬP (CHỐNG GHI ĐÈ & KHÔNG GIỚI HẠN 50.000 KÝ TỰ)
  * TRƯỜNG THPT NGUYỄN DU, TỈNH NINH BÌNH
  *
  * 04 Trang tính tự động tạo trong Google Sheet:
@@ -74,6 +74,64 @@ function getOrCreateSheet(name, headers) {
   return sh;
 }
 
+
+/* ==================== CACHE SERVICE CHỊU TẢI 60 NGƯỜI TRUY CẬP CÙNG LÚC ==================== */
+function getCachedJson(key) {
+  try {
+    const raw = CacheService.getScriptCache().get(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function setCachedJson(key, obj, ttlSec) {
+  try {
+    const str = JSON.stringify(obj);
+    if (str.length < 95000) CacheService.getScriptCache().put(key, str, ttlSec || 60);
+  } catch (e) {}
+}
+
+function clearAuthCache() {
+  try { CacheService.getScriptCache().remove('AUTH_MAP_V24'); } catch (e) {}
+}
+
+function clearDataCache() {
+  try { CacheService.getScriptCache().remove('FULL_STATE_V24'); } catch (e) {}
+}
+
+function readAuthMapCached() {
+  const cached = getCachedJson('AUTH_MAP_V24');
+  if (cached) return cached;
+  const fresh = readAuthMap();
+  setCachedJson('AUTH_MAP_V24', fresh, 120);
+  return fresh;
+}
+
+function assembleUserState(targetEmail) {
+  const em = String(targetEmail || '').trim().toLowerCase();
+  const passwords = readAuthMapCached();
+  const meta = readMetaObj();
+  const stateObj = {
+    resetEpoch: Number(meta.resetEpoch || 0),
+    passwords: passwords,
+    resetRequests: Array.isArray(meta.resetRequests) ? meta.resetRequests : [],
+    htxs25: !!meta.htxs25,
+    yearData: {}
+  };
+  const kpiSh = getOrCreateSheet(KPI_SHEET_NAME, ['RECORD_KEY', 'YEAR', 'EMAIL', 'QUARTER', 'JSON_DATA', 'UPDATED_AT']);
+  const kpiRows = kpiSh.getDataRange().getValues();
+  for (let i = 1; i < kpiRows.length; i++) {
+    const rowEm = String(kpiRows[i][2] || '').trim().toLowerCase();
+    if (rowEm !== em) continue;
+    const year = String(kpiRows[i][1] || '').trim();
+    const quarter = String(kpiRows[i][3] || '').trim();
+    const raw = String(kpiRows[i][4] || '');
+    if (!year || !quarter || !raw) continue;
+    if (!stateObj.yearData[year]) stateObj.yearData[year] = { isTransition: year === '2026-2027', records: {}, orgRecords: {} };
+    try { stateObj.yearData[year].records[rowEm + '__' + quarter] = JSON.parse(raw); } catch (e) {}
+  }
+  return stateObj;
+}
+
 function readAuthMap() {
   const sh = getOrCreateSheet(AUTH_SHEET_NAME, ['EMAIL', 'PASSWORD', 'UPDATED_AT']);
   const data = sh.getDataRange().getValues();
@@ -95,10 +153,12 @@ function writeUserPassword(email, password) {
   for (let i = 1; i < data.length; i++) {
     if (String(data[i][0] || '').trim().toLowerCase() === em) {
       sh.getRange(i + 1, 2, 1, 2).setValues([[password, nowStr]]);
+      clearAuthCache();
       return true;
     }
   }
   sh.appendRow([em, password, nowStr]);
+  clearAuthCache();
   return true;
 }
 
@@ -112,6 +172,7 @@ function deleteUserPassword(email) {
       sh.deleteRow(i + 1);
     }
   }
+  clearAuthCache();
   return true;
 }
 
@@ -121,10 +182,12 @@ function upsertRowByKey(sheetName, headers, keyVal, rowValues) {
   for (let i = 1; i < data.length; i++) {
     if (String(data[i][0] || '').trim() === keyVal) {
       sh.getRange(i + 1, 1, 1, rowValues.length).setValues([rowValues]);
+      clearDataCache();
       return true;
     }
   }
   sh.appendRow(rowValues);
+  clearDataCache();
   return true;
 }
 
@@ -233,19 +296,19 @@ function doGet(e) {
     const action = p.action || 'getAll';
 
     if (action === 'ping') {
-      return jsonOut({ ok: true, version: 'v20', time: new Date().toISOString() });
+      return jsonOut({ ok: true, version: 'v24', time: new Date().toISOString() });
     }
 
     if (action === 'getAuth') {
       const meta = readMetaObj();
-      return jsonOut({ ok: true, version: 'v20', passwords: readAuthMap(), resetRequests: meta.resetRequests || [] });
+      return jsonOut({ ok: true, version: 'v24', passwords: readAuthMapCached(), resetRequests: meta.resetRequests || [] });
     }
 
     // Kênh dự phòng GET cho đổi/đặt lại mật khẩu (vượt mọi chặn POST/CORS trên Safari/iOS)
     if (action === 'setPassword' && p.email && p.password) {
       const lock = LockService.getScriptLock();
       try {
-        lock.waitLock(15000);
+        lock.waitLock(30000);
         const ok = writeUserPassword(p.email, p.password);
         return jsonOut({ ok: ok, via: 'GET' });
       } finally {
@@ -256,7 +319,7 @@ function doGet(e) {
     if (action === 'resetPassword' && p.email) {
       const lock = LockService.getScriptLock();
       try {
-        lock.waitLock(15000);
+        lock.waitLock(30000);
         deleteUserPassword(p.email);
         return jsonOut({ ok: true, via: 'GET' });
       } finally {
@@ -268,7 +331,7 @@ function doGet(e) {
     if (action === 'factoryReset' && p.actorEmail) {
       const lock = LockService.getScriptLock();
       try {
-        lock.waitLock(15000);
+        lock.waitLock(30000);
         const actor = String(p.actorEmail || '').trim().toLowerCase();
         if (actor !== 'hieutruong@c3nguyendu.edu.vn') {
           return jsonOut({ ok: false, error: 'Chỉ tài khoản Hiệu trưởng mới có quyền khôi phục dữ liệu.' });
@@ -302,7 +365,14 @@ function doGet(e) {
       }
     }
 
-    return jsonOut({ ok: true, version: 'v20', state: assembleFullState() });
+    if (action === 'getUserState' && p.email) {
+      return jsonOut({ ok: true, version: 'v24', state: assembleUserState(p.email) });
+    }
+    const cachedFull = getCachedJson('FULL_STATE_V24');
+    if (cachedFull) return jsonOut({ ok: true, version: 'v24', cached: true, state: cachedFull });
+    const full = assembleFullState();
+    setCachedJson('FULL_STATE_V24', full, 20);
+    return jsonOut({ ok: true, version: 'v24', state: full });
   } catch (err) {
     return jsonOut({ ok: false, error: String(err) });
   }
@@ -311,7 +381,7 @@ function doGet(e) {
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(15000);
+    lock.waitLock(30000);
     const payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
     const nowStr = new Date().toLocaleString('vi-VN');
 

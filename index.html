@@ -646,6 +646,201 @@
     #hubView { padding: 12px; }
   }
 
+
+  /* ==================== V24: MINIMALIST ORANGE-BLUE, 3D CHROME TOP TABS & FOOTER ==================== */
+  .login-wrap {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px 16px 0;
+  }
+  .login-card { margin: auto; }
+
+  #appShell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  #appShell > main.container { flex: 1; width: 100%; }
+
+  /* Centered Rectangular Hub Mode Box (Title -> Dropdown -> Hint) */
+  .hub-mode-box {
+    max-width: 560px;
+    margin: 0 auto 18px;
+    padding: 18px 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    border: 2px solid #0b5ed7;
+    border-top: 4px solid #f97316;
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(0, 61, 130, 0.09);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+  .hub-mode-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #003d82;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin: 0;
+  }
+  .hub-mode-select {
+    width: 100%;
+    max-width: 480px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border: 1.5px solid #93c5fd;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    text-align: center;
+  }
+  .hub-mode-select:focus {
+    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.18);
+  }
+  .hub-mode-hint {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.4;
+  }
+
+  /* 3D Chrome-Style Topbar Navigation Tabs */
+  .topbar {
+    padding: 8px 18px 0 18px;
+    align-items: flex-end;
+    min-height: 56px;
+  }
+  .topbar-brand { padding-bottom: 8px; }
+  .topbar-tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .top-tab-3d {
+    position: relative;
+    padding: 8px 14px 9px;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-bottom: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 -2px 6px rgba(0, 20, 60, 0.18), inset 0 1px 0 rgba(255,255,255,0.35);
+    transition: all 0.15s ease;
+  }
+  .top-tab-3d:hover {
+    background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.16) 100%);
+    transform: translateY(-1px);
+  }
+  .top-tab-3d.active {
+    background: #ffffff;
+    color: #003d82;
+    border-color: #f97316;
+    border-top: 3px solid #f97316;
+    margin-bottom: -3px;
+    padding-bottom: 11px;
+    box-shadow: 0 -4px 12px rgba(0, 25, 70, 0.25);
+    z-index: 5;
+  }
+  .top-tab-sync {
+    background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+    border-color: #fdba74;
+    color: #ffffff;
+  }
+  .top-tab-sync:hover {
+    background: linear-gradient(180deg, #fdba74 0%, #f97316 100%);
+    color: #ffffff;
+  }
+  .top-tab-logout {
+    background: linear-gradient(180deg, rgba(239,68,68,0.85) 0%, rgba(185,28,28,0.92) 100%);
+    border-color: rgba(252,165,165,0.45);
+  }
+  .top-tab-logout:hover {
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  }
+
+  /* Sync Dropdown Menu */
+  .top-tab-dropdown { position: relative; display: inline-flex; }
+  .sync-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 230px;
+    background: #ffffff;
+    border: 1.5px solid #0b5ed7;
+    border-top: 3px solid #f97316;
+    border-radius: 12px;
+    box-shadow: 0 14px 32px rgba(0, 35, 85, 0.22);
+    padding: 6px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .sync-dropdown-menu button {
+    width: 100%;
+    text-align: left;
+    padding: 8px 11px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .sync-dropdown-menu button:hover {
+    background: #eff6ff;
+    color: #003d82;
+  }
+  .sync-dropdown-menu button.sync-menu-danger {
+    color: #b91c1c;
+    border-top: 1px solid #fee2e2;
+    margin-top: 2px;
+    padding-top: 9px;
+  }
+  .sync-dropdown-menu button.sync-menu-danger:hover {
+    background: #fef2f2;
+  }
+
+  /* Distinct Branded Footer */
+  .app-footer {
+    width: 100%;
+    margin-top: 18px;
+    padding: 10px 16px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #ffffff;
+    background: linear-gradient(90deg, #002f6c 0%, #0b5ed7 65%, #ea580c 100%);
+    border-top: 3px solid #f97316;
+    box-shadow: 0 -2px 10px rgba(0, 47, 108, 0.12);
+  }
+  .login-wrap .app-footer {
+    margin-top: 24px;
+    background: rgba(0, 32, 74, 0.72);
+    backdrop-filter: blur(6px);
+    border-top: 2px solid rgba(249, 115, 22, 0.85);
+  }
+
+  @media (max-width: 768px) {
+    .topbar { padding: 8px 10px 0 10px; gap: 6px; }
+    .topbar-tabs { width: 100%; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
+    .top-tab-3d { padding: 7px 10px 8px; font-size: 11.5px; }
+    .hub-mode-box { padding: 14px 12px; }
+    .app-footer { font-size: 11px; padding: 9px 10px; }
+  }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -866,6 +1061,10 @@
     </div>
     <button class="btn btn-primary btn-block" onclick="saveNewStaff()">Lưu viên chức</button>
   </div>
+
+  <footer class="app-footer no-print">
+    <span>Hệ thống đánh giá viên chức theo KPI do trường THPT Nguyễn Du, tỉnh Ninh Bình phát triển từ năm 2026</span>
+  </footer>
 </div>
 
 <!-- ==================== MAIN APP ==================== -->
@@ -878,15 +1077,24 @@
         <div class="topbar-sub" id="userBanner">-</div>
       </div>
     </div>
-    <div class="topbar-right">
-      <span class="save-badge" id="saveBadge">Đã lưu</span>
-      <button id="btnManualCloudSave" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="manualSaveNow()">💾 Lưu đám mây</button>
-      <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="showHub()">Màn hình chính (Chọn phân hệ)</button>
-      <button id="btnFactoryReset" class="btn btn-danger btn-sm hidden" style="border:1px solid rgba(255,255,255,0.35);" onclick="openFactoryResetModal()">🔄 Reset dữ liệu</button>
-      <button id="btnCloudSync" class="btn btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="openCloudModal()">Đồng bộ đám mây</button>
-      <button id="btnAdminReset" class="btn btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);" onclick="openAdminResetModal()">Cấp lại MK <span id="resetCountBadge" class="badge-red hidden">0</span></button>
-      <button class="btn btn-danger btn-sm" onclick="logout()">Thoát</button>
-    </div>
+    <nav class="topbar-tabs no-print" aria-label="Điều hướng chính">
+      <button id="topTabHub" class="top-tab-3d active" onclick="onTopTabClick('hub'); showHub();">🏠 Màn hình chính</button>
+
+      <div class="top-tab-dropdown" id="syncDropdownWrap">
+        <button id="topTabSync" class="top-tab-3d top-tab-sync" onclick="toggleSyncMenu(event)">
+          <span id="saveBadge">☁️ Đã đồng bộ</span> <span style="font-size:10px;opacity:.85;">▾</span>
+        </button>
+        <div id="syncDropdownMenu" class="sync-dropdown-menu hidden">
+          <button type="button" onclick="closeSyncMenu(); manualSaveNow();">💾 Lưu đám mây ngay</button>
+          <button type="button" onclick="closeSyncMenu(); quickPullCloud();">🔄 Tải dữ liệu mới nhất</button>
+          <button type="button" id="btnCloudSync" class="hidden" onclick="closeSyncMenu(); openCloudModal();">⚙️ Đồng bộ đám mây (Cài đặt)</button>
+          <button type="button" id="btnFactoryReset" class="hidden sync-menu-danger" onclick="closeSyncMenu(); openFactoryResetModal();">🗑️ Reset dữ liệu từ đầu</button>
+        </div>
+      </div>
+
+      <button id="btnAdminReset" class="top-tab-3d hidden" onclick="onTopTabClick('reset'); openAdminResetModal();">🔑 Cấp MK <span id="resetCountBadge" class="badge-red hidden">0</span></button>
+      <button id="topTabLogout" class="top-tab-3d top-tab-logout" onclick="logout()">🚪 Thoát</button>
+    </nav>
   </header>
 
   <main class="container">
@@ -898,14 +1106,14 @@
       </div>
 
       <!-- Lựa chọn phân hệ dạng thả xuống (Chọn Cá nhân hoặc Tổ mới hiển thị tác vụ tương ứng) -->
-      <div id="hubModeSelector" class="hub-mode-bar">
-        <label for="hubModeDropdown">📂 Chọn nội dung đánh giá:</label>
-        <select id="hubModeDropdown" class="form-control" onchange="selectHubMode(this.value)">
+      <div id="hubModeSelector" class="hub-mode-box">
+        <label for="hubModeDropdown" class="hub-mode-title">📂 Chọn nội dung đánh giá</label>
+        <select id="hubModeDropdown" class="form-control hub-mode-select" onchange="selectHubMode(this.value)">
           <option value="">-- Vui lòng chọn đối tượng đánh giá --</option>
           <option value="staff">👤 Đánh giá, xếp loại Cá nhân (Viên chức - KPI)</option>
           <option value="org" id="optModeOrg">🏫 Đánh giá Tổ chuyên môn, Tổ Văn phòng (Đơn vị cấu thành)</option>
         </select>
-        <span id="hubModeHint" style="font-size:12px;color:#475569;"></span>
+        <div id="hubModeHint" class="hub-mode-hint">Chọn Cá nhân hoặc Tổ để hiển thị các tác vụ tương ứng.</div>
       </div>
 
       <!-- Khối thiết lập riêng khi chọn Phân hệ Đánh giá Tổ -->
@@ -958,11 +1166,12 @@
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button class="btn btn-outline btn-sm" onclick="downloadBM02Template()">Tải mẫu BM02 (.doc)</button>
             <button class="btn btn-outline btn-sm" onclick="loadSampleTasksByPosition()">Nạp mẫu theo Nhóm vị trí</button>
+            <button class="btn btn-outline btn-sm" style="color:#b91c1c;border-color:#fca5a5;background:#fef2f2;" onclick="deleteAllBM02Files()">🗑️ Xóa Phiếu giao nhiệm vụ</button>
           </div>
         </div>
       </div>
       <div style="text-align:center;margin-top:20px;">
-        <button class="btn btn-primary" style="padding:12px 32px;font-size:16px;" onclick="enterWorkspace()">Vào không gian chấm điểm KPI Viên chức →</button>
+        <button class="btn btn-primary" style="padding:12px 32px;font-size:16px;" onclick="enterWorkspace()">Thực hiện chấm điểm</button>
       </div>
       </div> <!-- end hubStaffPanel -->
     </section>
@@ -1502,6 +1711,10 @@
     </section>
 
   </main>
+  <footer class="app-footer no-print">
+    <span>Hệ thống đánh giá viên chức theo KPI do trường THPT Nguyễn Du, tỉnh Ninh Bình phát triển từ năm 2026</span>
+  </footer>
+
 </div>
 
 <script>
@@ -1523,20 +1736,101 @@ function getCloudUrl() {
   return (DEFAULT_CLOUD_URL || localStorage.getItem(CLOUD_URL_KEY) || '').trim();
 }
 
-async function safeGasFetch(url, options = {}) {
+async function safeGasFetch(url, options = {}, retries = 2) {
   const opts = Object.assign({ redirect: 'follow', cache: 'no-store' }, options);
-  const res = await fetch(url, opts);
-  const text = await res.text();
-  try {
-    return JSON.parse(text);
-  } catch (e) {
-    if (text.includes('accounts.google.com') || text.includes('ServiceLogin') || text.includes('<!DOCTYPE html')) {
-      throw new Error('Web App chưa bật quyền "Bất kỳ ai (Anyone)" hoặc chưa tạo "Phiên bản mới" khi triển khai.');
+  let lastErr = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, opts);
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        if (text.includes('accounts.google.com') || text.includes('ServiceLogin') || text.includes('<!DOCTYPE html')) {
+          throw new Error('Web App chưa bật quyền "Bất kỳ ai (Anyone)" hoặc chưa tạo "Phiên bản mới" khi triển khai.');
+        }
+        throw new Error('Máy chủ đang bận hoặc trả về dữ liệu không hợp lệ.');
+      }
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        const waitMs = 600 + attempt * 700 + Math.floor(Math.random() * 450);
+        await new Promise(r => setTimeout(r, waitMs));
+      }
     }
-    throw new Error('Máy chủ trả về dữ liệu không hợp lệ.');
+  }
+  throw lastErr;
+}
+
+
+
+function onTopTabClick(tabId) {
+  ['topTabHub', 'topTabSync', 'btnAdminReset'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+  const map = { hub: 'topTabHub', sync: 'topTabSync', reset: 'btnAdminReset' };
+  const target = document.getElementById(map[tabId]);
+  if (target) target.classList.add('active');
+}
+
+function toggleSyncMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById('syncDropdownMenu');
+  if (!menu) return;
+  const willOpen = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden');
+  if (willOpen) onTopTabClick('sync');
+}
+
+function closeSyncMenu() {
+  const menu = document.getElementById('syncDropdownMenu');
+  if (menu) menu.classList.add('hidden');
+}
+
+async function quickPullCloud() {
+  const b = document.getElementById('saveBadge');
+  if (b) b.textContent = '⏳ Đang tải...';
+  const ok = await syncFromCloud(false);
+  if (ok) {
+    if (b) b.textContent = '☁️ Đã đồng bộ';
+    if (!document.getElementById('workspaceView').classList.contains('hidden')) {
+      renderPartA(); renderPartB(); renderReviewTab(); renderSummary();
+    } else if (!document.getElementById('orgWorkspaceView').classList.contains('hidden')) {
+      renderOrgHeaderAndWorkflow(); renderOrgTC01(); renderOrgTC06(); renderOrgTC04(); renderOrgTC02();
+    }
+    alert('Đã tải dữ liệu mới nhất từ đám mây!');
+  } else {
+    if (b) b.textContent = '⚠️ Lỗi đồng bộ';
+    alert('Không thể tải dữ liệu từ đám mây. Vui lòng kiểm tra kết nối mạng.');
   }
 }
 
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('syncDropdownWrap');
+  if (wrap && !wrap.contains(e.target)) closeSyncMenu();
+});
+
+function deleteAllBM02Files() {
+  if (!canUploadBM02For(activeStaffEmail)) {
+    alert('Bạn không có quyền xóa Phiếu giao nhiệm vụ của viên chức này.');
+    return;
+  }
+  const rec = getRecord(activeStaffEmail);
+  const st = getStaff(activeStaffEmail);
+  if ((!rec.bm02Files || !rec.bm02Files.length) && !rec.bm02SourceFile) {
+    alert(`Hiện chưa có Phiếu giao nhiệm vụ (BM02) nào được tải lên cho ${st.name} (${activeQuarter} - ${activeYear}).`);
+    return;
+  }
+  if (!confirm(`Xóa toàn bộ Phiếu giao nhiệm vụ (BM02) đã tải lên của ${st.name} trong ${activeQuarter} (${activeYear})?`)) return;
+  rec.bm02Files = [];
+  rec.bm02SourceFile = '';
+  rec.bm02SyncedAt = '';
+  saveState();
+  pushActiveRecordToCloud();
+  renderBM02List();
+  alert('Đã xóa Phiếu giao nhiệm vụ (BM02) thành công!');
+}
 
 function openCloudModal() {
   const inp = document.getElementById('cloudUrlInput');
@@ -1679,7 +1973,7 @@ async function renderLoginCloudStatus() {
     const data = await safeGasFetch(url + '?action=ping&t=' + Date.now(), { method: 'GET' });
     if (data && data.ok) {
       const ver = data.version || 'cũ';
-      if (ver === 'v20' || ver === 'v19' || ver === 'v17') {
+      if (ver === 'v24' || ver === 'v20' || ver === 'v19' || ver === 'v17') {
         el.style.background = '#dcfce7';
         el.style.color = '#166534';
         el.style.border = '1px solid #86efac';
@@ -1781,7 +2075,10 @@ async function syncFromCloud(showAlert = false) {
   const url = getCloudUrl();
   if (!url) return false;
   try {
-    const data = await safeGasFetch(url + '?action=getAll&t=' + Date.now(), { method: 'GET' });
+    const reqUrl = (currentUser && currentUser.role === 'SELF')
+      ? `${url}?action=getUserState&email=${encodeURIComponent(currentUser.email.toLowerCase())}&t=${Date.now()}`
+      : `${url}?action=getAll&t=${Date.now()}`;
+    const data = await safeGasFetch(reqUrl, { method: 'GET' });
     if (data && data.ok && data.state) {
       // Nếu Hiệu trưởng vừa thực hiện Reset toàn hệ thống, tự động xóa sạch dữ liệu thử cũ trong trình duyệt
       const cloudEpoch = Number(data.state.resetEpoch || 0);
@@ -1925,7 +2222,7 @@ function scheduleCloudPush() {
   const b = document.getElementById('saveBadge');
   if (b) b.textContent = '⏳ Đang lưu đám mây...';
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => pushActiveRecordToCloud(), 400);
+  pushTimer = setTimeout(() => pushActiveRecordToCloud(), 1100 + Math.floor(Math.random() * 500));
 }
 
 async function pushActiveRecordToCloud() {
