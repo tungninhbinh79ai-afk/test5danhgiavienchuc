@@ -945,6 +945,10 @@
         </div>
         <div class="hub-card">
           <div><span class="hub-step">3</span><strong>Tải Phiếu giao nhiệm vụ (BM02)</strong></div>
+          <div id="hubBm02TargetWrap" class="hidden" style="margin:6px 0 4px;">
+            <label style="font-size:12px;font-weight:600;color:#003d82;display:block;margin-bottom:3px;" id="hubBm02TargetLabel">Chọn viên chức nhận Phiếu BM02:</label>
+            <select id="hubBm02StaffSelect" class="form-control" style="padding:5px 8px;font-size:12.5px;" onchange="onHubBm02StaffChange(this.value)"></select>
+          </div>
           <div class="dropzone" id="bm02Dropzone" onclick="document.getElementById('bm02Input').click()">
             <div style="font-weight:600;color:#1e3a8a;">Bấm chọn hoặc kéo thả Phiếu BM02 vào đây</div>
             <div style="font-size:12px;color:#475569;">Tự động đọc &amp; điền vào tất cả biểu mẫu từ tệp <strong>.docx, .doc, .xlsx, .csv</strong> (hỗ trợ cả file gộp Q2 &amp; Q3)</div>
@@ -1011,7 +1015,7 @@
                 <option value="II">Nhóm II – Giáo viên THPT (CMNV)</option>
                 <option value="III">Nhóm III – Viên chức hỗ trợ (VCHT01–14)</option>
               </select>
-              <button class="btn btn-outline btn-sm" title="Tự động tính lại điểm theo tỷ lệ để mỗi trục khớp đúng T1:25, T2:10, T3:10, T4:10, T5:8, T6:7" onclick="normalizeCurrentPartBTasks()">⚖️ Chuẩn hóa điểm 6 trục</button>
+              <button id="btnNormalizeAxes" class="btn btn-outline btn-sm" title="Chỉ Hiệu trưởng / Phó Hiệu trưởng: Tự động tính lại điểm theo tỷ lệ để mỗi trục khớp đúng T1:25, T2:10, T3:10, T4:10, T5:8, T6:7" onclick="normalizeCurrentPartBTasks()">⚖️ Chuẩn hóa điểm 6 trục</button>
               <button class="btn btn-outline btn-sm" onclick="loadSampleTasksByPosition()">Nạp mẫu theo nhóm</button>
             </div>
           </div>
@@ -2818,6 +2822,7 @@ function showHub() {
   renderHub();
 }
 function renderHub() {
+  renderHubBM02StaffSelector();
   const ys = document.getElementById('hubYearSelect');
   ys.innerHTML = Object.keys(state.yearData).map(y => `<option value="${y}" ${y===activeYear?'selected':''}>Năm học ${y}</option>`).join('');
   document.getElementById('hubYearNote').innerHTML = state.yearData[activeYear].isTransition
@@ -3070,8 +3075,75 @@ async function parseExcelBM02(file) {
   return sections;
 }
 
+
+/* ==================== PHÂN QUYỀN TẢI PHIẾU BM02 & SỬA ĐIỂM THÀNH PHẦN ==================== */
+function canEditAssignedScore() {
+  return !!(currentUser && currentUser.role === 'ADMIN');
+}
+
+function getBM02UploadableStaff() {
+  const all = (state.yearData[activeYear] && state.yearData[activeYear].staff) || INITIAL_STAFF;
+  if (!currentUser) return [];
+  if (currentUser.role === 'ADMIN') return all;
+  if (currentUser.role === 'DEPT') {
+    return all.filter(s => s.dept === currentUser.dept || s.email.toLowerCase() === currentUser.email.toLowerCase());
+  }
+  return all.filter(s => s.email.toLowerCase() === currentUser.email.toLowerCase());
+}
+
+function canUploadBM02For(targetEmail) {
+  if (!currentUser || !targetEmail) return false;
+  const em = targetEmail.toLowerCase();
+  if (currentUser.role === 'ADMIN') return true;
+  if (em === currentUser.email.toLowerCase()) return true;
+  if (currentUser.role === 'DEPT') {
+    const st = getStaff(em);
+    return !!(st && st.dept === currentUser.dept);
+  }
+  return false;
+}
+
+function renderHubBM02StaffSelector() {
+  const wrap = document.getElementById('hubBm02TargetWrap');
+  const sel = document.getElementById('hubBm02StaffSelect');
+  const lbl = document.getElementById('hubBm02TargetLabel');
+  if (!wrap || !sel || !currentUser) return;
+  const list = getBM02UploadableStaff();
+  if (currentUser.role === 'SELF' || list.length <= 1) {
+    wrap.classList.add('hidden');
+    activeStaffEmail = currentUser.email;
+    return;
+  }
+  wrap.classList.remove('hidden');
+  if (lbl) {
+    lbl.textContent = currentUser.role === 'ADMIN'
+      ? `Chọn viên chức nhận Phiếu BM02 (Toàn trường – ${list.length} người):`
+      : `Chọn viên chức nhận Phiếu BM02 (${currentUser.dept} – ${list.length} người):`;
+  }
+  if (!list.some(s => s.email.toLowerCase() === (activeStaffEmail || '').toLowerCase())) {
+    activeStaffEmail = currentUser.email;
+  }
+  sel.innerHTML = list.map(s =>
+    `<option value="${s.email}" ${s.email.toLowerCase()===activeStaffEmail.toLowerCase()?'selected':''}>${s.name} — ${s.title} (${s.dept})</option>`
+  ).join('');
+}
+
+function onHubBm02StaffChange(email) {
+  if (!canUploadBM02For(email)) {
+    alert('Bạn không có quyền tải Phiếu giao công việc cho viên chức này.');
+    renderHubBM02StaffSelector();
+    return;
+  }
+  activeStaffEmail = email;
+  renderBM02List();
+}
+
 async function handleBM02Upload(files) {
   if (!files || !files.length) return;
+  if (!canUploadBM02For(activeStaffEmail)) {
+    alert('Bạn không có quyền tải Phiếu giao công việc cho viên chức này. Viên chức chỉ được tải phiếu của mình; Tổ trưởng được tải phiếu của thành viên trong tổ; Hiệu trưởng/Phó Hiệu trưởng được tải phiếu của tất cả mọi người.');
+    return;
+  }
   const rec = getRecord(activeStaffEmail);
   let parsedFile = null;
   let allSections = [];
@@ -3197,6 +3269,10 @@ function normalizeAxisTaskScores(tasks) {
 }
 
 function normalizeCurrentPartBTasks() {
+  if (!canEditAssignedScore()) {
+    alert('Chỉ Hiệu trưởng hoặc Phó Hiệu trưởng mới có quyền điều chỉnh điểm thành phần của các trục.');
+    return;
+  }
   const rec = getRecord(activeStaffEmail);
   const res = normalizeAxisTaskScores(rec.tasks);
   rec.tasks = res.tasks;
@@ -3253,6 +3329,10 @@ function renderBM02PreviewTable() {
 
 function applyParsedBM02() {
   if (!pendingBM02Parse) return;
+  if (!canUploadBM02For(activeStaffEmail)) {
+    alert('Bạn không có quyền cập nhật Phiếu giao công việc cho viên chức này.');
+    return;
+  }
   const targetQ = document.getElementById('bm02TargetQuarter').value;
   const mode = document.getElementById('bm02ImportMode').value;
   const selIdx = parseInt(document.getElementById('bm02SectionSelect').value || '0', 10);
@@ -3582,6 +3662,8 @@ function renderPartB() {
   document.getElementById('activeGroupLabel').textContent = pg.label;
   document.getElementById('btnHRYes').classList.toggle('hidden', pgKey !== 'II');
   document.getElementById('btnHRNo').classList.toggle('hidden', pgKey !== 'II');
+  const btnNorm = document.getElementById('btnNormalizeAxes');
+  if (btnNorm) btnNorm.classList.toggle('hidden', !canEditAssignedScore());
   let totA = 0, totS = 0, html = '';
   pg.axes.forEach(ax => {
     const axTasks = rec.tasks.map((t,idx)=>({t,idx})).filter(x=>x.t.axis===ax.id);
@@ -3602,7 +3684,7 @@ function renderPartB() {
           <input class="form-control" style="padding:4px 6px;" value="${t.name}" onchange="updateTask(${idx},'name',this.value)" />
           ${metaParts.length ? `<div class="task-meta-line">${metaParts.join(' • ')}</div>` : ''}
         </td>
-        <td><input type="number" step="0.5" class="form-control num" style="padding:4px 6px;" value="${t.assigned}" onchange="updateTask(${idx},'assigned',this.value)" /></td>
+        <td><input type="number" step="0.5" class="form-control num" style="padding:4px 6px;${canEditAssignedScore()?'':'background:#f1f5f9;color:#475569;cursor:not-allowed;'}" value="${t.assigned}" ${canEditAssignedScore()?'':'disabled title="Chỉ Hiệu trưởng hoặc Phó Hiệu trưởng mới có quyền sửa điểm thành phần của trục"'} onchange="updateTask(${idx},'assigned',this.value)" /></td>
         <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.sl}" onchange="updateTask(${idx},'sl',this.value)" /></td>
         <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.cl}" onchange="updateTask(${idx},'cl',this.value)" /></td>
         <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.td}" onchange="updateTask(${idx},'td',this.value)" /></td>
@@ -3623,7 +3705,17 @@ function renderPartB() {
   renderDieu25Bars(rec);
 }
 function toggleTaskCore(i) { const rec=getRecord(activeStaffEmail); rec.tasks[i].isCore = !rec.tasks[i].isCore; saveState(); renderPartB(); }
-function updateTask(i,f,v) { const rec=getRecord(activeStaffEmail); rec.tasks[i][f]=(f==='name'||f==='code')?v:Number(v)||0; saveState(); renderPartB(); }
+function updateTask(i,f,v) {
+  if (f === 'assigned' && !canEditAssignedScore()) {
+    alert('Chỉ Hiệu trưởng hoặc Phó Hiệu trưởng mới có quyền sửa điểm thành phần ở mỗi trục.');
+    renderPartB();
+    return;
+  }
+  const rec = getRecord(activeStaffEmail);
+  rec.tasks[i][f] = (f === 'name' || f === 'code') ? v : Number(v) || 0;
+  saveState();
+  renderPartB();
+}
 async function addTaskFiles(i, files) {
   if (!files || !files.length) return;
   const rec = getRecord(activeStaffEmail);
