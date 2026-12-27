@@ -841,6 +841,159 @@
     .app-footer { font-size: 11px; padding: 9px 10px; }
   }
 
+
+  /* ==================== V25: PART B BOTTOM-RIGHT SUBMIT DROPDOWN & LOCK STATE ==================== */
+  .partb-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 12px;
+  }
+  .partb-status-hint {
+    font-size: 12.5px;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .submit-dd-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+  }
+  .submit-dd-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px 0 0 10px;
+    border: none;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .submit-dd-caret {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    border-radius: 0 10px 10px 0;
+    border: none;
+    border-left: 1px solid rgba(255,255,255,0.35);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .submit-dd-wrap.mode-save .submit-dd-main,
+  .submit-dd-wrap.mode-save .submit-dd-caret {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+  }
+  .submit-dd-wrap.mode-ready .submit-dd-main,
+  .submit-dd-wrap.mode-ready .submit-dd-caret {
+    background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.28), 0 6px 18px rgba(234, 88, 12, 0.45);
+    animation: pulseSubmitGlow 2s infinite;
+  }
+  @keyframes pulseSubmitGlow {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.28), 0 6px 16px rgba(234, 88, 12, 0.40); }
+    50% { box-shadow: 0 0 0 6px rgba(249, 115, 22, 0.42), 0 8px 22px rgba(234, 88, 12, 0.55); }
+  }
+  .submit-dd-wrap.mode-locked .submit-dd-main,
+  .submit-dd-wrap.mode-locked .submit-dd-caret {
+    background: linear-gradient(180deg, #0f766e 0%, #115e59 100%);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+  }
+  .submit-dd-wrap.mode-requested .submit-dd-main,
+  .submit-dd-wrap.mode-requested .submit-dd-caret {
+    background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+    color: #ffffff;
+  }
+  .submit-dd-menu {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    min-width: 245px;
+    background: #ffffff;
+    border: 1.5px solid #0b5ed7;
+    border-top: 3px solid #f97316;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 35, 85, 0.22);
+    padding: 6px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .submit-dd-menu button {
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: background 0.12s;
+  }
+  .submit-dd-menu button:hover:not(:disabled) {
+    background: #eff6ff;
+    color: #003d82;
+  }
+  .submit-dd-menu button.dd-highlight {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+  }
+  .submit-dd-menu button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .lock-notice-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    color: #92400e;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .edit-req-pill {
+    display: inline-block;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -1259,6 +1412,19 @@
               <tbody id="partBBody"></tbody>
             </table>
           </div>
+          <div id="partBLockBanner" class="lock-notice-banner hidden" style="margin-top:10px;margin-bottom:0;">🔒 Phiếu đã gửi cấp trên đánh giá. Các nội dung Phần A và Phần B đã được khóa không thể sửa. Để điều chỉnh, vui lòng chọn <strong>Đề nghị sửa lại</strong> ở góc phải bên dưới.</div>
+          <div id="partBFooterBar" class="partb-footer-bar no-print hidden">
+            <div id="partBSubmitHint" class="partb-status-hint"></div>
+            <div id="partBSubmitWrap" class="submit-dd-wrap mode-save">
+              <button type="button" id="partBSubmitMainBtn" class="submit-dd-main" onclick="executePrimaryPartBAction()">💾 Lưu đánh giá</button>
+              <button type="button" id="partBSubmitCaretBtn" class="submit-dd-caret" title="Mở tùy chọn" onclick="togglePartBSubmitMenu(event)">▾</button>
+              <div id="partBSubmitMenu" class="submit-dd-menu hidden">
+                <button type="button" id="optPartBSave" onclick="closePartBSubmitMenu(); actionPartBSave();"><span>💾 Lưu đánh giá</span></button>
+                <button type="button" id="optPartBSend" onclick="closePartBSubmitMenu(); actionPartBSend();"><span id="optPartBSendLabel">📤 Gửi tổ trưởng</span></button>
+                <button type="button" id="optPartBRequestEdit" onclick="closePartBSubmitMenu(); actionPartBRequestEdit();"><span>🔓 Đề nghị sửa lại</span></button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1272,9 +1438,10 @@
             </div>
             <div class="no-print" style="display:flex;gap:8px;align-items:center;">
               <strong style="color:var(--primary-dark);font-size:16px;">Tổng A: <span id="aScoreTotal">0.00</span>/30.00</strong>
-              <button class="btn btn-success btn-sm" onclick="setAllPartAGood()">Đặt tất cả mức Tốt (30/30đ)</button>
+              <button id="btnSetAllPartAGood" class="btn btn-success btn-sm" onclick="setAllPartAGood()">Đặt tất cả mức Tốt (30/30đ)</button>
             </div>
           </div>
+          <div id="partALockBanner" class="lock-notice-banner hidden">🔒 Phiếu đã gửi cấp trên đánh giá. Các nội dung Phần A đã được khóa không thể sửa. Nếu cần điều chỉnh, hãy sang cuối <strong>Tab 2. Phần B</strong> chọn <strong>Đề nghị sửa lại</strong>.</div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -3869,6 +4036,240 @@ function transitionStatus(newStatus, label) {
   rec.history.unshift({ time: new Date().toLocaleString('vi-VN'), actor: `${currentUser.name} (${currentUser.title})`, action: `${label} — ${st.name}` });
   saveState(); renderWorkflowBar(); renderReviewTab(); pushActiveRecordToCloud();
 }
+
+/* ==================== KHÓA PHẦN A/B SAU KHI GỬI & NÚT THẢ XUỐNG CUỐI TAB 2 ==================== */
+function isSelfLocked(rec) {
+  if (!rec || !currentUser) return false;
+  const st = getStaff(activeStaffEmail);
+  const wfType = getWorkflowType(st);
+  if (wfType === 'principal') return false;
+  const isOwner = currentUser.email.toLowerCase() === (activeStaffEmail || '').toLowerCase();
+  if (!isOwner) return false;
+  return !['draft', 'returned_by_dept', 'returned_by_admin'].includes(rec.status);
+}
+
+function getEvaluationCompletion(rec) {
+  let partADoneCount = 0;
+  PART_A_ITEMS.forEach(it => {
+    const e = rec.partA && rec.partA[it.code];
+    if (e && (Number(e.level) > 0 || e.touched === true)) partADoneCount++;
+  });
+  const partADone = (partADoneCount === PART_A_ITEMS.length);
+
+  const tasks = Array.isArray(rec.tasks) ? rec.tasks : [];
+  let partBDoneCount = 0;
+  tasks.forEach(t => {
+    const hasName = String(t.name || '').trim().length > 0;
+    const hasScore = (Number(t.sl) > 0 || Number(t.cl) > 0 || Number(t.td) > 0 || t.touched === true);
+    if (hasName && hasScore) partBDoneCount++;
+  });
+  const partBDone = (tasks.length > 0 && partBDoneCount === tasks.length);
+
+  return {
+    partADone,
+    partADoneCount,
+    partATotal: PART_A_ITEMS.length,
+    partBDone,
+    partBDoneCount,
+    partBTotal: tasks.length,
+    allDone: partADone && partBDone
+  };
+}
+
+function renderPartBSubmitControl() {
+  const bar = document.getElementById('partBFooterBar');
+  if (!bar || !currentUser) return;
+  const rec = getRecord(activeStaffEmail);
+  const st = getStaff(activeStaffEmail);
+  const wfType = getWorkflowType(st);
+  const isOwner = currentUser.email.toLowerCase() === (activeStaffEmail || '').toLowerCase();
+
+  // Chỉ hiển thị cho viên chức (trừ Hiệu trưởng) khi đang tự đánh giá phiếu của mình
+  if (!isOwner || wfType === 'principal') {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+
+  const sendLabel = (wfType === 'direct_to_bgh') ? 'Gửi Ban Giám hiệu' : 'Gửi tổ trưởng';
+  const isSubmitted = !['draft', 'returned_by_dept', 'returned_by_admin'].includes(rec.status);
+  const comp = getEvaluationCompletion(rec);
+
+  const wrap = document.getElementById('partBSubmitWrap');
+  const mainBtn = document.getElementById('partBSubmitMainBtn');
+  const hint = document.getElementById('partBSubmitHint');
+  const optSave = document.getElementById('optPartBSave');
+  const optSend = document.getElementById('optPartBSend');
+  const optSendLbl = document.getElementById('optPartBSendLabel');
+  const optReq = document.getElementById('optPartBRequestEdit');
+
+  if (optSendLbl) optSendLbl.textContent = '📤 ' + sendLabel;
+  wrap.className = 'submit-dd-wrap';
+
+  if (isSubmitted) {
+    // Đã gửi tổ trưởng / BGH -> chỉ hiển thị Đề nghị sửa lại
+    optSave.classList.add('hidden');
+    optSend.classList.add('hidden');
+    optReq.classList.remove('hidden');
+    optReq.disabled = false;
+
+    if (rec.editRequested) {
+      wrap.classList.add('mode-requested');
+      mainBtn.textContent = '⏳ Đã gửi đề nghị sửa lại';
+      optReq.innerHTML = '<span>⏳ Đã gửi đề nghị sửa lại (Gửi nhắc lại)</span>';
+      hint.innerHTML = `<span style="color:#b45309;font-weight:700;">⏳ Đã gửi đề nghị mở khóa sửa lại lúc ${rec.editRequestTime || ''}</span> — Đang chờ ${wfType === 'direct_to_bgh' ? 'Ban Giám hiệu' : 'Tổ trưởng'} bấm <strong>Cho phép sửa lại</strong>.`;
+    } else {
+      wrap.classList.add('mode-locked');
+      mainBtn.textContent = '🔓 Đề nghị sửa lại';
+      optReq.innerHTML = '<span>🔓 Đề nghị sửa lại</span>';
+      hint.innerHTML = `<span style="color:#0f766e;font-weight:700;">🔒 Đã ${sendLabel.toLowerCase()}.</span> Phần A &amp; Phần B đã khóa. Bấm <strong>Đề nghị sửa lại</strong> nếu cần bổ sung.`;
+    }
+  } else {
+    // Chưa gửi: hiện Lưu đánh giá & Gửi tổ trưởng (ẩn Đề nghị sửa lại)
+    optSave.classList.remove('hidden');
+    optSend.classList.remove('hidden');
+    optReq.classList.add('hidden');
+    optSave.disabled = false;
+
+    if (comp.allDone) {
+      // Đã đánh giá xong cả Phần A và Phần B -> nút sáng lên và hiển thị Gửi tổ trưởng
+      wrap.classList.add('mode-ready');
+      mainBtn.textContent = '📤 ' + sendLabel;
+      optSend.disabled = false;
+      optSend.classList.add('dd-highlight');
+      optSave.classList.remove('dd-highlight');
+      hint.innerHTML = `<span style="color:#15803d;font-weight:700;">✅ Đã hoàn tất 1. Phần A (${comp.partADoneCount}/${comp.partATotal}) &amp; 2. Phần B (${comp.partBDoneCount}/${comp.partBTotal}).</span> Sẵn sàng <strong>${sendLabel}</strong>.`;
+    } else {
+      // Chưa đánh giá xong ở bất kỳ phần nào -> hiển thị Lưu đánh giá
+      wrap.classList.add('mode-save');
+      mainBtn.textContent = '💾 Lưu đánh giá';
+      optSend.disabled = true;
+      optSend.classList.remove('dd-highlight');
+      optSave.classList.add('dd-highlight');
+      const missing = [];
+      if (!comp.partADone) missing.push(`1. Phần A (${comp.partADoneCount}/${comp.partATotal} tiêu chí)`);
+      if (!comp.partBDone) missing.push(`2. Phần B (${comp.partBDoneCount}/${comp.partBTotal} công việc)`);
+      hint.innerHTML = `<span style="color:#1d4ed8;font-weight:700;">📝 Chưa đánh giá xong:</span> ${missing.join(' và ')} — Hoàn thành cả 2 phần để mở khóa nút <strong>${sendLabel}</strong>.`;
+    }
+  }
+}
+
+function togglePartBSubmitMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById('partBSubmitMenu');
+  if (menu) menu.classList.toggle('hidden');
+}
+
+function closePartBSubmitMenu() {
+  const menu = document.getElementById('partBSubmitMenu');
+  if (menu) menu.classList.add('hidden');
+}
+
+document.addEventListener('click', (e) => {
+  const wrap = document.getElementById('partBSubmitWrap');
+  if (wrap && !wrap.contains(e.target)) closePartBSubmitMenu();
+});
+
+function executePrimaryPartBAction() {
+  const rec = getRecord(activeStaffEmail);
+  const isSubmitted = !['draft', 'returned_by_dept', 'returned_by_admin'].includes(rec.status);
+  if (isSubmitted) {
+    actionPartBRequestEdit();
+    return;
+  }
+  const comp = getEvaluationCompletion(rec);
+  if (comp.allDone) {
+    actionPartBSend();
+  } else {
+    actionPartBSave();
+  }
+}
+
+async function actionPartBSave() {
+  saveState();
+  const ok = await pushActiveRecordToCloud();
+  renderPartBSubmitControl();
+  if (ok) {
+    alert('Đã lưu đánh giá thành công lên máy chủ đám mây!');
+  } else {
+    alert('Đã lưu đánh giá trên thiết bị này (sẽ tự đồng bộ khi có mạng).');
+  }
+}
+
+function actionPartBSend() {
+  const rec = getRecord(activeStaffEmail);
+  const st = getStaff(activeStaffEmail);
+  const wfType = getWorkflowType(st);
+  const comp = getEvaluationCompletion(rec);
+  if (!comp.allDone) {
+    alert('Vui lòng hoàn thành đánh giá đầy đủ cả 1. Phần A và 2. Phần B trước khi gửi!');
+    return;
+  }
+  const sendLabel = (wfType === 'direct_to_bgh') ? 'Gửi Ban Giám hiệu' : 'Gửi tổ trưởng';
+  if (!confirm(`Xác nhận ${sendLabel} đánh giá? Sau khi gửi, các nội dung ở 1. Phần A và 2. Phần B sẽ được khóa không thể tự chỉnh sửa.`)) return;
+  rec.editRequested = false;
+  rec.editRequestReason = '';
+  if (wfType === 'direct_to_bgh') {
+    transitionStatus('submitted_to_admin', 'Trình thẳng Ban Giám hiệu phê duyệt');
+  } else {
+    transitionStatus('submitted_to_dept', 'Gửi Tổ trưởng đánh giá');
+  }
+  renderPartA();
+  renderPartB();
+  renderPartBSubmitControl();
+}
+
+async function actionPartBRequestEdit() {
+  const rec = getRecord(activeStaffEmail);
+  const st = getStaff(activeStaffEmail);
+  const wfType = getWorkflowType(st);
+  const approverLabel = (wfType === 'direct_to_bgh') ? 'Ban Giám hiệu' : 'Tổ trưởng';
+  const reason = prompt(`Nhập lý do đề nghị ${approverLabel} cho phép sửa lại đánh giá (không bắt buộc):`, rec.editRequestReason || '');
+  if (reason === null) return;
+  rec.editRequested = true;
+  rec.editRequestReason = (reason || '').trim() || 'Viên chức đề nghị mở khóa để chỉnh sửa bổ sung.';
+  rec.editRequestTime = new Date().toLocaleString('vi-VN');
+  rec.history.unshift({
+    time: rec.editRequestTime,
+    actor: currentUser.name,
+    action: `Đề nghị ${approverLabel} cho phép sửa lại: ${rec.editRequestReason}`
+  });
+  saveState();
+  await pushActiveRecordToCloud();
+  renderWorkflowBar();
+  renderReviewTab();
+  renderPartBSubmitControl();
+  alert(`Đã gửi đề nghị sửa lại tới ${approverLabel}. Khi ${approverLabel} bấm "Cho phép sửa lại", Phần A và Phần B sẽ tự động mở khóa.`);
+}
+
+async function approveEditRequest(targetEmail) {
+  const em = targetEmail || activeStaffEmail;
+  const rec = getRecord(em);
+  const st = getStaff(em);
+  const wfType = getWorkflowType(st);
+  const nextStatus = (wfType === 'direct_to_bgh') ? 'returned_by_admin' : 'returned_by_dept';
+  if (!confirm(`Cho phép ${st.name} mở khóa Phần A và Phần B để chỉnh sửa lại đánh giá?`)) return;
+  rec.editRequested = false;
+  rec.editRequestReason = '';
+  rec.status = nextStatus;
+  rec.history.unshift({
+    time: new Date().toLocaleString('vi-VN'),
+    actor: currentUser.name,
+    action: `Cho phép sửa lại (mở khóa Phần A & Phần B cho ${st.name})`
+  });
+  const prevActive = activeStaffEmail;
+  activeStaffEmail = em;
+  saveState();
+  await pushActiveRecordToCloud();
+  activeStaffEmail = prevActive;
+  renderWorkflowBar();
+  renderPartA();
+  renderPartB();
+  renderReviewTab();
+  renderSummary();
+  alert(`Đã mở khóa Phần A và Phần B cho ${st.name} chỉnh sửa lại.`);
+}
+
 function renderWorkflowBar() {
   const rec = getRecord(activeStaffEmail), st = getStaff(activeStaffEmail), meta = STATUS_META[rec.status] || STATUS_META.draft;
   const wfType = getWorkflowType(st);
@@ -3918,31 +4319,34 @@ function renderWorkflowBar() {
       btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('draft','Mở lại tự đánh giá')">Mở lại để chỉnh sửa</button>`;
     }
   } else if (wfType === 'direct_to_bgh') {
-    if (isOwner && ['draft','returned_by_admin'].includes(rec.status)) {
-      btns += `<button class="btn btn-warning btn-sm" onclick="transitionStatus('submitted_to_admin','Trình thẳng Ban Giám hiệu phê duyệt')">📤 Gửi Ban Giám hiệu</button>`;
+    if (canAdmin && !isOwner && rec.editRequested) {
+      btns += `<button class="btn btn-warning btn-sm" title="${(rec.editRequestReason||'').replace(/"/g,'&quot;')}" onclick="approveEditRequest('${activeStaffEmail}')">🔓 Cho phép sửa lại</button>`;
     }
-    if (canAdmin && rec.status === 'submitted_to_admin') {
+    if (canAdmin && !isOwner && rec.status === 'submitted_to_admin') {
       btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('returned_by_admin','BGH trả lại phiếu')">↩ Trả lại để bổ sung</button>`;
       btns += `<button class="btn btn-success btn-sm" onclick="transitionStatus('approved','Ban Giám hiệu phê duyệt chính thức')">✅ Phê duyệt chính thức</button>`;
     }
-    if (canAdmin && rec.status === 'approved') {
+    if (canAdmin && !isOwner && rec.status === 'approved') {
       btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('submitted_to_admin','Mở khóa điều chỉnh')">Mở lại</button>`;
     }
   } else {
-    if (isOwner && ['draft','returned_by_dept'].includes(rec.status)) {
-      btns += `<button class="btn btn-primary btn-sm" onclick="transitionStatus('submitted_to_dept','Gửi Tổ trưởng đánh giá')">📤 Gửi Tổ trưởng đánh giá</button>`;
+    if (canDept && !isOwner && rec.editRequested) {
+      btns += `<button class="btn btn-warning btn-sm" title="${(rec.editRequestReason||'').replace(/"/g,'&quot;')}" onclick="approveEditRequest('${activeStaffEmail}')">🔓 Cho phép sửa lại</button>`;
     }
-    if (canDept && ['submitted_to_dept','returned_by_admin'].includes(rec.status)) {
+    if (canDept && !isOwner && ['submitted_to_dept','returned_by_admin'].includes(rec.status)) {
       btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('returned_by_dept','Trả lại viên chức')">↩ Trả lại VC</button>`;
       btns += `<button class="btn btn-warning btn-sm" onclick="transitionStatus('submitted_to_admin','Gửi Lãnh đạo trường')">📤 Gửi Lãnh đạo trường</button>`;
     }
-    if (canAdmin && rec.status === 'submitted_to_admin') {
+    if (canAdmin && !isOwner && rec.status === 'submitted_to_admin') {
       btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('returned_by_admin','Trả lại Tổ trưởng')">↩ Trả lại Tổ trưởng</button>`;
       btns += `<button class="btn btn-success btn-sm" onclick="transitionStatus('approved','Phê duyệt chính thức')">✅ Phê duyệt chính thức</button>`;
     }
-    if (canAdmin && rec.status === 'approved') {
+    if (canAdmin && !isOwner && rec.status === 'approved') {
       btns += `<button class="btn btn-outline btn-sm" onclick="transitionStatus('submitted_to_admin','Mở khóa điều chỉnh')">Mở lại</button>`;
     }
+  }
+  if (rec.editRequested && !isOwner) {
+    badge.textContent = meta.label + ' • 🔔 Đề nghị sửa lại';
   }
   document.getElementById('wfActionsBar').innerHTML = btns;
 }
@@ -3959,8 +4363,14 @@ function renderPartB() {
   document.getElementById('activeGroupLabel').textContent = pg.label;
   document.getElementById('btnHRYes').classList.toggle('hidden', pgKey !== 'II');
   document.getElementById('btnHRNo').classList.toggle('hidden', pgKey !== 'II');
+  const locked = isSelfLocked(rec);
+  const lockBanB = document.getElementById('partBLockBanner');
+  if (lockBanB) lockBanB.classList.toggle('hidden', !locked);
+  document.getElementById('positionGroupSelect').disabled = locked;
+  document.getElementById('btnHRYes').disabled = locked;
+  document.getElementById('btnHRNo').disabled = locked;
   const btnNorm = document.getElementById('btnNormalizeAxes');
-  if (btnNorm) btnNorm.classList.toggle('hidden', !canEditAssignedScore());
+  if (btnNorm) btnNorm.classList.toggle('hidden', !canEditAssignedScore() || locked);
   let totA = 0, totS = 0, html = '';
   pg.axes.forEach(ax => {
     const axTasks = rec.tasks.map((t,idx)=>({t,idx})).filter(x=>x.t.axis===ax.id);
@@ -3972,36 +4382,40 @@ function renderPartB() {
       if (t.qualReq) metaParts.push('<strong>CL:</strong> ' + t.qualReq);
       if (t.deadline) metaParts.push('<strong>Hạn:</strong> ' + t.deadline);
       if (t.evidReq) metaParts.push('<strong>MC:</strong> ' + t.evidReq);
+      const lockSt = locked ? 'background:#f1f5f9;color:#475569;cursor:not-allowed;' : '';
+      const lockAt = locked ? 'disabled' : '';
+      const canEditPts = canEditAssignedScore() && !locked;
       html += `<tr>
         <td class="center">
-          <input class="form-control" style="padding:3px 5px;font-size:12px;text-align:center;" value="${t.code}" onchange="updateTask(${idx},'code',this.value)" />
-          <span class="core-badge ${t.isCore?'':'off'}" title="Bấm để bật/tắt công việc trọng tâm (*)" onclick="toggleTaskCore(${idx})">${t.isCore?'(*) Trọng tâm':'+ Trọng tâm'}</span>
+          <input class="form-control" ${lockAt} style="padding:3px 5px;font-size:12px;text-align:center;${lockSt}" value="${t.code}" onchange="updateTask(${idx},'code',this.value)" />
+          <span class="core-badge ${t.isCore?'':'off'}" style="${locked?'pointer-events:none;opacity:0.75;':''}" title="${locked?'Đã khóa':'Bấm để bật/tắt công việc trọng tâm (*)'}" onclick="toggleTaskCore(${idx})">${t.isCore?'(*) Trọng tâm':'+ Trọng tâm'}</span>
         </td>
         <td>
-          <input class="form-control" style="padding:4px 6px;" value="${t.name}" onchange="updateTask(${idx},'name',this.value)" />
+          <input class="form-control" ${lockAt} style="padding:4px 6px;${lockSt}" value="${t.name}" onchange="updateTask(${idx},'name',this.value)" />
           ${metaParts.length ? `<div class="task-meta-line">${metaParts.join(' • ')}</div>` : ''}
         </td>
-        <td><input type="number" step="0.5" class="form-control num" style="padding:4px 6px;${canEditAssignedScore()?'':'background:#f1f5f9;color:#475569;cursor:not-allowed;'}" value="${t.assigned}" ${canEditAssignedScore()?'':'disabled title="Chỉ Hiệu trưởng hoặc Phó Hiệu trưởng mới có quyền sửa điểm thành phần của trục"'} onchange="updateTask(${idx},'assigned',this.value)" /></td>
-        <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.sl}" onchange="updateTask(${idx},'sl',this.value)" /></td>
-        <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.cl}" onchange="updateTask(${idx},'cl',this.value)" /></td>
-        <td><input type="number" min="0" max="100" class="form-control num" style="padding:4px 6px;" value="${t.td}" onchange="updateTask(${idx},'td',this.value)" /></td>
+        <td><input type="number" step="0.5" class="form-control num" style="padding:4px 6px;${canEditPts?'':'background:#f1f5f9;color:#475569;cursor:not-allowed;'}" value="${t.assigned}" ${canEditPts?'':'disabled title="Chỉ Hiệu trưởng hoặc Phó Hiệu trưởng mới có quyền sửa điểm thành phần của trục"'} onchange="updateTask(${idx},'assigned',this.value)" /></td>
+        <td><input type="number" min="0" max="100" class="form-control num" ${lockAt} style="padding:4px 6px;${lockSt}" value="${t.sl}" onchange="updateTask(${idx},'sl',this.value)" /></td>
+        <td><input type="number" min="0" max="100" class="form-control num" ${lockAt} style="padding:4px 6px;${lockSt}" value="${t.cl}" onchange="updateTask(${idx},'cl',this.value)" /></td>
+        <td><input type="number" min="0" max="100" class="form-control num" ${lockAt} style="padding:4px 6px;${lockSt}" value="${t.td}" onchange="updateTask(${idx},'td',this.value)" /></td>
         <td class="num"><strong>${r.kpi.toFixed(2)}%</strong></td><td class="num" style="color:var(--primary-dark);"><strong>${r.score.toFixed(2)}</strong></td>
         <td>
-          <input type="file" multiple style="font-size:11px;width:100%;" onchange="addTaskFiles(${idx},this.files); this.value='';" />
+          ${locked ? '' : `<input type="file" multiple style="font-size:11px;width:100%;" onchange="addTaskFiles(${idx},this.files); this.value='';" />`}
           <div style="font-size:11px;color:#475569;">Tệp (${(t.files||[]).length})</div>
-          ${renderEvidChipsHtml(t.files, `removeTaskFile(${idx},`)}
+          ${renderEvidChipsHtml(t.files, locked ? 'void(' : `removeTaskFile(${idx},`)}
         </td>
-        <td class="center no-print"><button class="btn btn-outline btn-sm" onclick="removeTask(${idx})">×</button></td>
+        <td class="center no-print">${locked ? '<span style="color:#94a3b8;" title="Đã khóa">🔒</span>' : `<button class="btn btn-outline btn-sm" onclick="removeTask(${idx})">×</button>`}</td>
       </tr>`;
     });
   });
   document.getElementById('partBBody').innerHTML = html;
   document.getElementById('bAssignedTotal').textContent = totA.toFixed(2);
+  renderPartBSubmitControl();
   document.getElementById('bScoreTotal').textContent = totS.toFixed(2);
   updateABPreview();
   renderDieu25Bars(rec);
 }
-function toggleTaskCore(i) { const rec=getRecord(activeStaffEmail); rec.tasks[i].isCore = !rec.tasks[i].isCore; saveState(); renderPartB(); }
+function toggleTaskCore(i) { const rec=getRecord(activeStaffEmail); if(isSelfLocked(rec)){alert('Phiếu đã gửi đánh giá nên không thể sửa.');return;} rec.tasks[i].isCore = !rec.tasks[i].isCore; saveState(); renderPartB(); }
 function updateTask(i,f,v) {
   if (f === 'assigned' && !canEditAssignedScore()) {
     alert('Chỉ Hiệu trưởng hoặc Phó Hiệu trưởng mới có quyền sửa điểm thành phần ở mỗi trục.');
@@ -4009,13 +4423,16 @@ function updateTask(i,f,v) {
     return;
   }
   const rec = getRecord(activeStaffEmail);
+  if (isSelfLocked(rec)) { alert('Phiếu đã gửi đánh giá nên không thể sửa Phần B. Vui lòng chọn "Đề nghị sửa lại" ở cuối Tab 2.'); renderPartB(); return; }
   rec.tasks[i][f] = (f === 'name' || f === 'code') ? v : Number(v) || 0;
+  if (['sl','cl','td'].includes(f)) rec.tasks[i].touched = true;
   saveState();
   renderPartB();
 }
 async function addTaskFiles(i, files) {
   if (!files || !files.length) return;
   const rec = getRecord(activeStaffEmail);
+  if (isSelfLocked(rec)) { alert('Phiếu đã gửi đánh giá nên không thể thêm minh chứng.'); return; }
   const st = getStaff(activeStaffEmail);
   const t = rec.tasks[i];
   if (!t.files) t.files = [];
@@ -4042,6 +4459,7 @@ async function addTaskFiles(i, files) {
 }
 function removeTaskFile(taskIdx, fileIdx) {
   const rec = getRecord(activeStaffEmail);
+  if (isSelfLocked(rec)) { alert('Phiếu đã gửi đánh giá nên không thể xóa minh chứng.'); return; }
   if (rec.tasks[taskIdx] && rec.tasks[taskIdx].files) {
     rec.tasks[taskIdx].files.splice(fileIdx, 1);
     saveState();
@@ -4049,9 +4467,9 @@ function removeTaskFile(taskIdx, fileIdx) {
   }
 }
 function addTaskRow() { const ax=prompt('Nhập mã trục (T1–T6):','T1'); if(!ax||!['T1','T2','T3','T4','T5','T6'].includes(ax.toUpperCase())) return; getRecord(activeStaffEmail).tasks.push({axis:ax.toUpperCase(),code:'MOI',name:'Nhiệm vụ bổ sung',assigned:0,sl:100,cl:100,td:100,files:[]}); saveState(); renderPartB(); }
-function removeTask(i) { getRecord(activeStaffEmail).tasks.splice(i,1); saveState(); renderPartB(); }
+function removeTask(i) { const rec=getRecord(activeStaffEmail); if(isSelfLocked(rec)){alert('Phiếu đã gửi đánh giá nên không thể xóa công việc.');return;} rec.tasks.splice(i,1); saveState(); renderPartB(); }
 function toggleHomeroom(hasHR) {
-  const rec=getRecord(activeStaffEmail); rec.tasks=rec.tasks.filter(t=>t.axis!=='T3');
+  const rec=getRecord(activeStaffEmail); if(isSelfLocked(rec)){alert('Phiếu đã gửi đánh giá nên không thể thay đổi.');return;} rec.tasks=rec.tasks.filter(t=>t.axis!=='T3');
   if(hasHR) rec.tasks.push({axis:'T3',code:'PT3.301',name:'Công tác giáo viên chủ nhiệm lớp',assigned:10,sl:100,cl:90,td:100,files:[]});
   else { rec.tasks.push({axis:'T3',code:'PT3.302',name:'Phụ đạo HS chưa đạt / Ôn thi TN THPT',assigned:6.5,sl:100,cl:90,td:100,files:[]}); rec.tasks.push({axis:'T3',code:'PT3.303',name:'Hoạt động trải nghiệm, hỗ trợ HS',assigned:3.5,sl:100,cl:90,td:100,files:[]}); }
   saveState(); renderPartB();
@@ -4060,26 +4478,34 @@ function toggleHomeroom(hasHR) {
 function calcPartA(rec) { return Number(PART_A_ITEMS.reduce((s,it)=>s+it.max*((rec.partA[it.code]&&rec.partA[it.code].level)||0),0).toFixed(2)); }
 function renderPartA() {
   const rec = getRecord(activeStaffEmail);
+  const locked = isSelfLocked(rec);
+  const lockBan = document.getElementById('partALockBanner');
+  if (lockBan) lockBan.classList.toggle('hidden', !locked);
+  const btnGood = document.getElementById('btnSetAllPartAGood');
+  if (btnGood) btnGood.disabled = locked;
   document.getElementById('partABody').innerHTML = PART_A_ITEMS.map(it => {
     const e = rec.partA[it.code] || { level:0, note:'' };
+    const disAttr = locked ? 'disabled style="padding:4px 6px;background:#f1f5f9;color:#475569;cursor:not-allowed;"' : 'style="padding:4px 6px;"';
     return `<tr><td class="center"><strong>${it.code}</strong></td><td>${it.text}</td><td class="num">${it.max.toFixed(2)}</td>
-      <td><select class="form-control" style="padding:4px 6px;" onchange="updatePartA('${it.code}','level',this.value)">
+      <td><select class="form-control" ${disAttr} onchange="updatePartA('${it.code}','level',this.value)">
         <option value="1" ${e.level==1?'selected':''}>Tốt (100%)</option><option value="0.75" ${e.level==0.75?'selected':''}>Đạt (75%)</option>
         <option value="0.5" ${e.level==0.5?'selected':''}>Hạn chế (50%)</option><option value="0" ${e.level==0?'selected':''}>Không đạt (0%)</option>
       </select></td>
       <td class="num"><strong>${(it.max*e.level).toFixed(2)}</strong></td>
       <td>
-        <input class="form-control" style="padding:4px 6px;margin-bottom:4px;" placeholder="Ghi chú..." value="${e.note||''}" onchange="updatePartA('${it.code}','note',this.value)" />
-        <input type="file" multiple style="font-size:11px;width:100%;" onchange="addPartAFiles('${it.code}',this.files); this.value='';" />
-        ${renderEvidChipsHtml(e.files || [], `removePartAFile('${it.code}',`)}
+        <input class="form-control" ${locked?'disabled':''} style="padding:4px 6px;margin-bottom:4px;${locked?'background:#f1f5f9;cursor:not-allowed;':''}" placeholder="Ghi chú..." value="${e.note||''}" onchange="updatePartA('${it.code}','note',this.value)" />
+        ${locked ? '' : `<input type="file" multiple style="font-size:11px;width:100%;" onchange="addPartAFiles('${it.code}',this.files); this.value='';" />`}
+        ${renderEvidChipsHtml(e.files || [], locked ? 'void(' : `removePartAFile('${it.code}',`)}
       </td></tr>`;
   }).join('');
+  renderPartBSubmitControl();
   document.getElementById('aScoreTotal').textContent = calcPartA(rec).toFixed(2); updateABPreview();
 }
 
 async function addPartAFiles(code, files) {
   if (!files || !files.length) return;
   const rec = getRecord(activeStaffEmail);
+  if (isSelfLocked(rec)) { alert('Phiếu đã gửi đánh giá nên không thể thêm minh chứng.'); return; }
   const st = getStaff(activeStaffEmail);
   if (!rec.partA[code]) rec.partA[code] = { level: 0, note: '', files: [] };
   if (!rec.partA[code].files) rec.partA[code].files = [];
@@ -4105,6 +4531,7 @@ async function addPartAFiles(code, files) {
 }
 function removePartAFile(code, fileIdx) {
   const rec = getRecord(activeStaffEmail);
+  if (isSelfLocked(rec)) { alert('Phiếu đã gửi đánh giá nên không thể xóa minh chứng.'); return; }
   if (rec.partA[code] && rec.partA[code].files) {
     rec.partA[code].files.splice(fileIdx, 1);
     saveState();
@@ -4112,8 +4539,24 @@ function removePartAFile(code, fileIdx) {
   }
 }
 
-function updatePartA(c,f,v) { const rec=getRecord(activeStaffEmail); if(!rec.partA[c]) rec.partA[c]={level:0,note:''}; rec.partA[c][f]=f==='level'?Number(v):v; saveState(); renderPartA(); }
-function setAllPartAGood() { const rec=getRecord(activeStaffEmail); PART_A_ITEMS.forEach(it=>{ if(!rec.partA[it.code]) rec.partA[it.code]={level:1,note:''}; rec.partA[it.code].level=1; }); saveState(); renderPartA(); }
+function updatePartA(c,f,v) {
+  const rec = getRecord(activeStaffEmail);
+  if (isSelfLocked(rec)) { alert('Phiếu đã gửi đánh giá nên không thể sửa Phần A. Vui lòng chọn "Đề nghị sửa lại" ở cuối Tab 2. Phần B.'); renderPartA(); return; }
+  if (!rec.partA[c]) rec.partA[c] = { level: 0, note: '' };
+  rec.partA[c][f] = f === 'level' ? Number(v) : v;
+  if (f === 'level') rec.partA[c].touched = true;
+  saveState(); renderPartA();
+}
+function setAllPartAGood() {
+  const rec = getRecord(activeStaffEmail);
+  if (isSelfLocked(rec)) { alert('Phiếu đã gửi đánh giá nên không thể sửa Phần A.'); return; }
+  PART_A_ITEMS.forEach(it => {
+    if (!rec.partA[it.code]) rec.partA[it.code] = { level: 1, note: '' };
+    rec.partA[it.code].level = 1;
+    rec.partA[it.code].touched = true;
+  });
+  saveState(); renderPartA();
+}
 function updateABPreview() { const rec=getRecord(activeStaffEmail); document.getElementById('abScorePreview').textContent=(calcPartA(rec)+rec.tasks.reduce((s,t)=>s+calcTaskKPI(t).score,0)).toFixed(2); }
 
 function renderReviewTab() {
@@ -4218,8 +4661,9 @@ function renderSummary() {
     const meta=STATUS_META[rec.status]||STATUS_META.draft;
     return `<tr><td class="center">${idx+1}</td><td><strong>${s.name}</strong></td><td class="center">${rec.posGroup||s.posGroup}</td><td>${s.dept}</td>
       <td class="num">${selfTot.toFixed(2)}</td><td class="num">${dTot!==null?dTot.toFixed(2):'-'}</td><td class="num"><strong>${aTot!==null?aTot.toFixed(2):'-'}</strong></td>
-      <td class="center"><span class="status-pill ${meta.cls}" style="font-size:11px;">${meta.label}</span></td><td class="center">${finalRank}</td>
+      <td class="center"><span class="status-pill ${meta.cls}" style="font-size:11px;">${meta.label}</span>${rec.editRequested ? `<div class="edit-req-pill" title="${(rec.editRequestReason||'').replace(/"/g,'&quot;')}">🔔 Đề nghị sửa lại</div>` : ''}</td><td class="center">${finalRank}</td>
       <td class="center no-print" style="white-space:nowrap;">
+        ${rec.editRequested && s.email.toLowerCase()!==currentUser.email.toLowerCase() ? `<button class="btn btn-warning btn-sm" style="margin-right:3px;" title="${(rec.editRequestReason||'Đề nghị mở khóa sửa lại').replace(/"/g,'&quot;')}" onclick="approveEditRequest('${s.email}')">🔓 Cho phép sửa lại</button>` : ''}
         <button class="btn btn-outline btn-sm" onclick="openStaffReview('${s.email}')">Xem / Duyệt</button>
         ${currentUser.role==='ADMIN' && s.email!==currentUser.email ? `<button class="btn btn-outline btn-sm" style="color:#b91c1c;margin-left:3px;" title="Xóa khỏi danh sách" onclick="deleteStaff('${s.email}')">×</button>` : ''}
       </td></tr>`;
