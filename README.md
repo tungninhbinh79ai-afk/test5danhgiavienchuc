@@ -1,14 +1,12 @@
-# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v25)
+# Hệ thống Đánh giá, Xếp loại Viên chức & Tổ (KPI) - Trường THPT Nguyễn Du (v26)
 
-## Bổ sung nút xác nhận thả xuống cuối Tab 2, khóa Phần A/B sau khi gửi & duyệt cho phép sửa lại (v25)
-1. **Nút thả xuống 03 chức năng ở góc dưới bên phải Tab `2. Phần B` (áp dụng mọi viên chức trừ Hiệu trưởng):**
-   - Thay thế hoàn toàn nút *Gửi Tổ trưởng / Gửi Ban Giám hiệu* cũ ở đầu trang.
-   - Gồm 03 tùy chọn: **`💾 Lưu đánh giá`**, **`📤 Gửi tổ trưởng`** *(hoặc `Gửi Ban Giám hiệu` với Tổ trưởng/Phó Hiệu trưởng)*, và **`🔓 Đề nghị sửa lại`**.
-   - **Tự động nhận diện trạng thái:**
-     * Chưa đánh giá xong ở bất kỳ phần nào (`1. Phần A` hoặc `2. Phần B`): hiển thị **`💾 Lưu đánh giá`** kèm nhắc phần chưa hoàn tất.
-     * Đã đánh giá xong cả 02 phần (`1. Phần A` và `2. Phần B`): nút **tự động phát sáng nổi bật màu cam** và hiển thị **`📤 Gửi tổ trưởng`** *(hoặc `Gửi Ban Giám hiệu`)*.
-     * Khi đã gửi đánh giá rồi: chỉ hiển thị **`🔓 Đề nghị sửa lại`**.
-2. **Khóa cứng nội dung Phần A và Phần B sau khi gửi:**
-   - Ngay khi viên chức bấm gửi, toàn bộ ô chấm điểm, ghi chú, tải/xóa minh chứng và nút thêm/xóa trên cả `1. Phần A` và `2. Phần B` đều tự động khóa cứng không thể tự sửa.
-3. **Nút `🔓 Cho phép sửa lại` cho Tổ trưởng (và BGH):**
-   - Khi viên chức gửi đề nghị sửa lại, tài khoản Tổ trưởng (hoặc BGH đối với Tổ trưởng/PHT) nhận được nhãn **`🔔 Đề nghị sửa lại`** và nút **`🔓 Cho phép sửa lại`** ngay tại **Tab 4 (Tổng hợp)** và trên thanh trạng thái đầu phiếu. Bấm nút này sẽ mở khóa ngay lập tức Phần A và Phần B cho viên chức chỉnh sửa lại.
+## Bổ sung Hướng dẫn sử dụng chi tiết tích hợp ngay trong app (v26)
+1. **Vị trí tab `📖 Hướng dẫn`:** Đặt ngay trước tab **`🚪 Thoát`** trên thanh điều hướng 3D của màn hình chính (`🏠 Màn hình chính` | `☁️ Đã đồng bộ ▾` | `🔑 Cấp MK` | `📖 Hướng dẫn` | `🚪 Thoát`).
+2. **Giao diện 06 Tab 3D kiểu Google Chrome chia rõ từng đối tượng:**
+   - `1. Hướng dẫn chung`: Đăng nhập, đổi MK, đồng bộ đa thiết bị, thanh điều hướng 3D, nạp/xóa BM02 & quy đổi điểm 6 trục, quy tắc đổi tên minh chứng Drive, bảng xếp loại tự động Điều 25 và xử lý sự cố.
+   - `2. Giáo viên (Nhóm II)`: Từng bước đọc là làm được ngay (bao gồm nút thả xuống cuối Tab 2 và cơ chế khóa Phần A/B).
+   - `3. Viên chức VP (Nhóm III)`: Từng bước chi tiết khối Văn phòng.
+   - `4. Tổ trưởng & Tổ phó (I.2)`: Đủ 3 nhiệm vụ + cách bấm `🔓 Cho phép sửa lại` khi giáo viên đề nghị mở khóa.
+   - `5. Phó Hiệu trưởng (I.1)`: Quyền tải/xóa BM02 toàn trường, sửa điểm thành phần trục, thẩm định Tổ theo Điều 37.
+   - `6. Hiệu trưởng (Quản trị)`: Khởi tạo 54 thư mục Drive, phê duyệt toàn trường, công nhận 07 Tổ, sao lưu & Reset dữ liệu từ đầu.
+3. **Tự động mở đúng tab theo tài khoản đang đăng nhập** (ví dụ giáo viên bấm Hướng dẫn sẽ mở thẳng mục *2. Giáo viên*, Tổ trưởng mở thẳng *4. Tổ trưởng*, Hiệu trưởng mở thẳng *6. Hiệu trưởng*), đồng thời cho phép chuyển xem mọi mục khác và in trực tiếp.

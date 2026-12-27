@@ -994,6 +994,131 @@
     margin-top: 3px;
   }
 
+
+  /* ==================== V26: IN-APP INTERACTIVE USER GUIDE ==================== */
+  .guide-banner {
+    background: linear-gradient(90deg, #002f6c 0%, #0b5ed7 68%, #f97316 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(0, 47, 108, 0.16);
+  }
+  .guide-banner h2 {
+    margin: 0 0 2px;
+    font-size: 16px;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+  .guide-role-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .guide-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .guide-step-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background: #f8fbff;
+    border: 1px solid #dbeafe;
+    border-left: 4px solid #0b5ed7;
+    border-radius: 10px;
+  }
+  .guide-step-card.accent {
+    background: #fffaf5;
+    border-color: #fed7aa;
+    border-left-color: #f97316;
+  }
+  .guide-step-num {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0b5ed7, #003d82);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 61, 130, 0.25);
+  }
+  .guide-step-card.accent .guide-step-num {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+  }
+  .guide-step-body {
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #1e293b;
+  }
+  .guide-step-body strong.st-title {
+    display: block;
+    color: #003d82;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .guide-step-card.accent .guide-step-body strong.st-title {
+    color: #c2410c;
+  }
+  .guide-subgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .guide-mini-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #0b5ed7;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .guide-mini-box.orange { border-top-color: #f97316; }
+  .guide-mini-box h4 {
+    margin: 0 0 6px;
+    font-size: 13.5px;
+    color: #003d82;
+  }
+  .guide-mini-box.orange h4 { color: #c2410c; }
+  .guide-note {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    border-left: 4px solid #ea580c;
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: #7c2d12;
+    line-height: 1.5;
+  }
+  .guide-sec-title {
+    margin: 14px 0 6px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #003d82;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 4px;
+  }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -1246,6 +1371,7 @@
       </div>
 
       <button id="btnAdminReset" class="top-tab-3d hidden" onclick="onTopTabClick('reset'); openAdminResetModal();">🔑 Cấp MK <span id="resetCountBadge" class="badge-red hidden">0</span></button>
+      <button id="topTabGuide" class="top-tab-3d" onclick="openGuideView()">📖 Hướng dẫn</button>
       <button id="topTabLogout" class="top-tab-3d top-tab-logout" onclick="logout()">🚪 Thoát</button>
     </nav>
   </header>
@@ -1877,6 +2003,311 @@
       </div>
     </section>
 
+
+    <!-- ========== IN-APP USER GUIDE VIEW (HƯỚNG DẪN SỬ DỤNG CHI TIẾT THEO ĐỐI TƯỢNG) ========== -->
+    <section id="guideView" class="hidden">
+      <div class="guide-banner no-print">
+        <div>
+          <h2>📖 HƯỚNG DẪN CHI TIẾT SỬ DỤNG HỆ THỐNG ĐÁNH GIÁ VIÊN CHỨC (KPI)</h2>
+          <div style="font-size:12px;opacity:.92;">
+            Trường THPT Nguyễn Du, tỉnh Ninh Bình (NĐ 233/2026/NĐ-CP • QĐ 444 &amp; QĐ 445)
+            <span id="guideRoleHint" class="guide-role-pill"></span>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.4);" onclick="window.print()">🖨️ In hướng dẫn</button>
+          <button class="btn btn-warning btn-sm" onclick="onTopTabClick('hub'); showHub();">← Quay lại Màn hình chính</button>
+        </div>
+      </div>
+
+      <div class="chrome-shell">
+        <div class="tabs chrome-tabs no-print">
+          <button class="tab-btn active" data-gtab="gtabCommon" onclick="switchGuideTab('gtabCommon')">1. Hướng dẫn chung</button>
+          <button class="tab-btn" data-gtab="gtabTeacher" onclick="switchGuideTab('gtabTeacher')">2. Giáo viên (Nhóm II)</button>
+          <button class="tab-btn" data-gtab="gtabOffice" onclick="switchGuideTab('gtabOffice')">3. Viên chức VP (Nhóm III)</button>
+          <button class="tab-btn" data-gtab="gtabDept" onclick="switchGuideTab('gtabDept')">4. Tổ trưởng &amp; Tổ phó (I.2)</button>
+          <button class="tab-btn" data-gtab="gtabVice" onclick="switchGuideTab('gtabVice')">5. Phó Hiệu trưởng (I.1)</button>
+          <button class="tab-btn" data-gtab="gtabPrincipal" onclick="switchGuideTab('gtabPrincipal')">6. Hiệu trưởng (Quản trị)</button>
+        </div>
+
+        <div class="chrome-viewport">
+          <!-- GTAB 1: HƯỚNG DẪN CHUNG -->
+          <div id="gtabCommon" class="gtab-panel">
+            <h2 style="margin-top:0;">I. HƯỚNG DẪN CHUNG CHO MỌI ĐỐI TƯỢNG</h2>
+            <p style="font-size:13px;color:#475569;margin-top:0;">Hệ thống vận hành trực tuyến trên máy tính và điện thoại, tối ưu cho ~60 người truy cập cùng lúc, tự động đồng bộ mật khẩu/dữ liệu trên Google Sheets và lưu minh chứng theo từng viên chức trên Google Drive.</p>
+
+            <div class="guide-subgrid">
+              <div class="guide-mini-box">
+                <h4>🔐 1. Đăng nhập &amp; Đổi mật khẩu lần đầu</h4>
+                – Kiểm tra khung xanh <strong>Máy chủ đồng bộ sẵn sàng</strong> trên màn hình đăng nhập.<br>
+                – Nhập email công vụ (<code>@c3nguyendu.edu.vn</code>) và mật khẩu mặc định <code>Nguyendu1976@</code>.<br>
+                – Lần đầu đăng nhập, bắt buộc đổi mật khẩu mới (≥ 8 ký tự, khác MK mặc định) → bấm <strong>Lưu mật khẩu mới &amp; Tiếp tục</strong>. Mật khẩu mới dùng chung trên <strong>mọi thiết bị, trình duyệt</strong>.<br>
+                – Nếu quên MK: bấm <strong>Quên mật khẩu / Đề nghị BGH cấp lại</strong> → chờ BGH đặt lại về <code>Nguyendu1976@</code>.
+              </div>
+              <div class="guide-mini-box orange">
+                <h4>🧭 2. Thanh điều hướng 3D phía trên cùng</h4>
+                – <strong>🏠 Màn hình chính:</strong> Về trang chọn Năm học, Quý &amp; tải Phiếu BM02.<br>
+                – <strong>☁️ Đã đồng bộ ▾:</strong> Mở danh sách thả xuống để bấm <em>Lưu đám mây ngay</em>, <em>Tải dữ liệu mới nhất</em>, <em>Đồng bộ đám mây</em> (BGH) hoặc <em>Reset dữ liệu</em> (Hiệu trưởng).<br>
+                – <strong>🔑 Cấp MK:</strong> Dành cho BGH duyệt cấp lại mật khẩu.<br>
+                – <strong>📖 Hướng dẫn:</strong> Mở tài liệu hướng dẫn chi tiết theo từng đối tượng.<br>
+                – <strong>🚪 Thoát:</strong> Tự động lưu đám mây rồi đăng xuất an toàn.
+              </div>
+              <div class="guide-mini-box">
+                <h4>📄 3. Nạp Phiếu BM02 &amp; Cố định điểm 6 trục</h4>
+                – Hỗ trợ đọc tự động tệp Word (<code>.docx, .doc</code>) và Excel (<code>.xlsx, .csv</code>) chuẩn 9 cột BM02.<br>
+                – Điểm 06 trục Phần B là <strong>cố định</strong>: <code>T1: 25đ | T2: 10đ | T3: 10đ | T4: 10đ | T5: 8đ | T6: 7đ</code> (tổng 70đ).<br>
+                – Nếu tổng điểm thành phần trên phiếu khác điểm trục, app <strong>tự động quy đổi theo tỷ lệ</strong> để khớp chính xác điểm trục.<br>
+                – <strong>Chỉ Hiệu trưởng &amp; Phó Hiệu trưởng</strong> mới có quyền sửa điểm thành phần của trục.
+              </div>
+              <div class="guide-mini-box orange">
+                <h4>☁️ 4. Tự động đổi tên &amp; lưu minh chứng Drive</h4>
+                – Chọn nhiều tệp cùng lúc hoặc bổ sung nhiều lần (tối đa 15MB/tệp).<br>
+                – Tệp tự động lưu vào thư mục mang họ tên viên chức trong <em>Minh chứng đánh giá viên chức</em> và tự đổi tên chuẩn:<br>
+                • Phần A: <code>Quy[X]_PhanA_[Mã]_[Tên gốc]</code><br>
+                • Phần B: <code>Quy[X]_PhanB_[Trục]_[Mã]_[Tên gốc]</code><br>
+                • BM02: <code>Quy[X]_BM02_PhieuGiaoViec_[Tên gốc]</code>
+              </div>
+            </div>
+
+            <div class="guide-sec-title">5. Bảng phân quyền &amp; Quy tắc tự động xếp loại (Điều 25 Quy chế 444)</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:180px;">Mức xếp loại tự động</th>
+                    <th>Điều kiện điểm số và tiêu chuẩn bắt buộc (QĐ 444/QĐ-THPTND)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong style="color:#15803d;">Hoàn thành xuất sắc</strong></td>
+                    <td>Tổng điểm <strong>≥ 90,00đ</strong> <strong>VÀ</strong> đủ cả 04 điều kiện: (1) Phần A ≥ 27,00đ, 100% A1 mức Tốt, không có A2/A3 mức 0%; (2) 100% việc trọng tâm <code>(*)</code> đạt SL ≥ 90%, CL ≥ 90%, không có việc KPI = 0%; (3) ≥ 30% lượt việc vượt mức (CL = 100% hoặc TĐ = 100%); (4) Điểm B quý ≥ 35,00đ.</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color:#0b5ed7;">Hoàn thành tốt</strong></td>
+                    <td>Tổng điểm từ <strong>70,00đ đến &lt; 90,00đ</strong>; HOẶC tổng điểm <strong>≥ 90,00đ nhưng chưa đủ 04 điều kiện HTXS</strong> (xem lý do cụ thể trên thanh Điều 25 màu vàng ở Tab 2).</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color:#b45309;">Hoàn thành</strong></td>
+                    <td>Tổng điểm từ <strong>50,00đ đến &lt; 70,00đ</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong style="color:#b91c1c;">Không hoàn thành</strong></td>
+                    <td>Tổng điểm <strong>dưới 50,00đ</strong>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="guide-note">
+              <strong>⚠️ Xử lý nhanh sự cố:</strong> (1) Khi 50–60 thầy/cô cùng chấm, nếu muốn chắc chắn đã lưu lên máy chủ trước khi đóng máy, bấm <strong>☁️ Đã đồng bộ ▾ → 💾 Lưu đám mây ngay</strong>. (2) Năm học 2026–2027 là năm chuyển tiếp: không chấm Quý I, chấm từ Quý II và Quý III (Điểm B năm = trung bình Q2 &amp; Q3).
+            </div>
+          </div>
+
+          <!-- GTAB 2: GIÁO VIÊN (NHÓM II) -->
+          <div id="gtabTeacher" class="gtab-panel hidden">
+            <h2 style="margin-top:0;">II. HƯỚNG DẪN TỪNG BƯỚC CHO GIÁO VIÊN KHÔNG GIỮ CHỨC VỤ LÃNH ĐẠO (NHÓM II)</h2>
+            <p style="font-size:13px;color:#475569;margin-top:0;">Luồng đánh giá 03 cấp: <strong>Giáo viên tự đánh giá → Tổ trưởng đánh giá → Ban Giám hiệu phê duyệt</strong>. Giáo viên chỉ tải/xóa BM02 của mình và không được sửa ô điểm giao từng trục.</p>
+            <div class="guide-step-list">
+              <div class="guide-step-card">
+                <div class="guide-step-num">1</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Chọn Năm học, Quý đánh giá và nạp Phiếu giao nhiệm vụ (BM02)</strong>
+                  Sau đăng nhập, hệ thống bỏ qua bước chọn phân hệ và vào thẳng màn hình Cá nhân. Chọn <strong>Năm học (2026–2027)</strong> → chọn <strong>Quý đánh giá (Quý II / Quý III)</strong> → tại Bước 3 bấm chọn hoặc kéo thả tệp <strong>BM02</strong> của mình → kiểm tra bảng xem trước (app tự phân bổ 06 trục và chuẩn hóa đúng tổng điểm từng trục) → bấm <strong>✅ Xác nhận &amp; Đồng bộ tất cả Biểu mẫu</strong>. Nếu tải nhầm, bấm <strong>🗑️ Xóa Phiếu giao nhiệm vụ</strong> để tải lại. Sau đó bấm <strong>Thực hiện chấm điểm</strong>.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">2</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Chấm Tab 1 – 1. Phần A (Tiêu chí chung – 30,00 điểm)</strong>
+                  Có thể bấm nhanh <strong>Đặt tất cả mức Tốt (30/30đ)</strong> rồi điều chỉnh riêng các tiêu chí còn hạn chế (nếu có). Nhập ghi chú và bấm <strong>Chọn tệp</strong> để tải minh chứng (ảnh, PDF, Word...) cho các tiêu chí cần thiết.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">3</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Chấm Tab 2 – 2. Phần B (Nhiệm vụ 06 trục – 70,00 điểm)</strong>
+                  Nếu chưa nạp file BM02, kiểm tra Trục T3 bằng 2 nút: <strong>Có chủ nhiệm (T3)</strong> (10đ) hoặc <strong>Không chủ nhiệm (T3)</strong> (tự chia PT3.302 = 6,5đ &amp; PT3.303 = 3,5đ). Nhập tỷ lệ % cho 3 cột <strong>SL (20%)</strong>, <strong>CL (65%)</strong>, <strong>TĐ (15%)</strong> (vượt yêu cầu: 100%; đạt: 90%). Tải tệp minh chứng (sổ điểm SMAS, KHBD, đề kiểm tra, sổ chủ nhiệm...) ở cột <em>Minh chứng</em> — tệp tự đổi tên và lưu lên Drive.
+                </div>
+              </div>
+              <div class="guide-step-card accent">
+                <div class="guide-step-num">4</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Xác nhận và gửi Tổ trưởng bằng nút thả xuống cuối Tab 2 (góc dưới bên phải)</strong>
+                  – Khi <strong>chưa đánh giá xong</strong> Phần A hoặc Phần B: nút hiển thị <strong>💾 Lưu đánh giá</strong> (màu xanh) kèm nhắc phần còn thiếu.<br>
+                  – Khi đã <strong>đánh giá xong cả Phần A và Phần B</strong>: nút tự động <strong>phát sáng màu cam</strong> và hiển thị <strong>📤 Gửi tổ trưởng</strong>. Bấm nút này để nộp phiếu (sau khi gửi, toàn bộ Phần A và Phần B sẽ tự động <strong>khóa cứng</strong> không sửa được nữa).<br>
+                  – Nếu đã gửi nhưng cần chỉnh sửa lại: bấm vào chính nút đó lúc này chỉ còn tùy chọn <strong>🔓 Đề nghị sửa lại</strong>, nhập lý do và chờ Tổ trưởng bấm <em>Cho phép sửa lại</em> để mở khóa.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">5</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Điền nhận xét (Tab 3) và Xuất biểu mẫu Word lưu hồ sơ (Tab 5)</strong>
+                  Tại <strong>Tab 3 (Đánh giá &amp; Duyệt)</strong>, nhập Ưu điểm nổi bật, Hạn chế và kiểm tra mức xếp loại tự động. Tại <strong>Tab 5 (Xuất biểu mẫu)</strong>, chọn <em>Phiếu tự đánh giá theo quý / theo năm (Viên chức – BM01)</em> trong ô thả xuống rồi bấm <strong>📥 Xuất biểu mẫu</strong>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GTAB 3: VIÊN CHỨC VĂN PHÒNG (NHÓM III) -->
+          <div id="gtabOffice" class="gtab-panel hidden">
+            <h2 style="margin-top:0;">III. HƯỚNG DẪN TỪNG BƯỚC CHO VIÊN CHỨC VĂN PHÒNG, HỖ TRỢ (NHÓM III)</h2>
+            <p style="font-size:13px;color:#475569;margin-top:0;">Áp dụng cho Kế toán, Thiết bị – Thí nghiệm, Thư viện, Y tế, Văn thư, Giáo vụ, Thủ quỹ... Luồng đánh giá 03 cấp: <strong>Tự đánh giá → Tổ trưởng Tổ Văn phòng → Ban Giám hiệu</strong>.</p>
+            <div class="guide-step-list">
+              <div class="guide-step-card">
+                <div class="guide-step-num">1</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Chọn kỳ đánh giá và nạp Phiếu BM02 cá nhân</strong>
+                  Sau đăng nhập, hệ thống mở thẳng màn hình Cá nhân. Chọn Năm học, Quý đánh giá → tải tệp Phiếu BM02 của mình (hoặc bấm <strong>🗑️ Xóa Phiếu giao nhiệm vụ</strong> nếu cần tải lại) → bấm <strong>Thực hiện chấm điểm</strong>.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">2</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Chấm Tab 1 (Phần A – 30đ) và Tab 2 (Phần B – 70đ theo khung Nhóm III)</strong>
+                  Chấm đủ 22 tiêu chí Phần A (lưu ý thái độ phục vụ, giải quyết TTHC, phối hợp công tác). Sang Tab 2 kiểm tra nhãn <strong>Nhóm III – Viên chức hỗ trợ</strong> (nếu chưa nạp BM02, bấm <em>Nạp mẫu theo nhóm</em>). Nhập tỷ lệ <strong>SL, CL, TĐ</strong> cho từng công việc khối Văn phòng và tải minh chứng nghiệp vụ (sổ văn bản, biên bản kiểm kê, sổ y tế, đối chiếu kế toán/thủ quỹ...) lên Drive.
+                </div>
+              </div>
+              <div class="guide-step-card accent">
+                <div class="guide-step-num">3</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Gửi Tổ trưởng Tổ Văn phòng ở góc dưới bên phải Tab 2</strong>
+                  Khi đã chấm đủ cả Phần A và Phần B, nút ở cuối bên phải Tab 2 sẽ sáng lên màu cam với chữ <strong>📤 Gửi tổ trưởng</strong>. Bấm gửi để khóa phiếu và chuyển tới Tổ trưởng Tổ Văn phòng. Nếu cần sửa lại sau khi đã gửi, bấm <strong>🔓 Đề nghị sửa lại</strong> để Tổ trưởng Tổ Văn phòng mở khóa.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">4</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Xuất Phiếu tự đánh giá (Tab 5)</strong>
+                  Vào <strong>Tab 5 – 5. Xuất biểu mẫu</strong>, chọn <em>Phiếu tự đánh giá theo quý / theo năm (Viên chức – BM01)</em> rồi bấm <strong>📥 Xuất biểu mẫu</strong> để tải file Word (<code>.doc</code>).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GTAB 4: TỔ TRƯỞNG & PHÓ TỔ TRƯỞNG (NHÓM I.2) -->
+          <div id="gtabDept" class="gtab-panel hidden">
+            <h2 style="margin-top:0;">IV. HƯỚNG DẪN TỪNG BƯỚC CHO TỔ TRƯỞNG &amp; PHÓ TỔ TRƯỞNG (NHÓM I.2)</h2>
+            <p style="font-size:13px;color:#475569;margin-top:0;">Sau khi đăng nhập, sử dụng <strong>khung viền hình chữ nhật ở giữa màn hình</strong> để chọn <strong>👤 Đánh giá Cá nhân</strong> hoặc <strong>🏫 Đánh giá Tổ</strong>.</p>
+            <div class="guide-step-list">
+              <div class="guide-step-card">
+                <div class="guide-step-num">1</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Nhiệm vụ 1: Tự đánh giá KPI cá nhân Tổ trưởng (02 bước – Gửi thẳng BGH)</strong>
+                  Chọn phân hệ <strong>Cá nhân</strong> → nạp Phiếu BM02 cá nhân (Nhóm I.2) → bấm <strong>Thực hiện chấm điểm</strong> → chấm đủ Phần A và Phần B → tại góc dưới bên phải Tab 2 bấm nút sáng cam <strong>📤 Gửi Ban Giám hiệu</strong> (tự động bỏ qua bước Tổ trưởng). Nếu đã gửi mà cần sửa lại, bấm <strong>🔓 Đề nghị sửa lại</strong> để BGH mở khóa.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">2</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Nhiệm vụ 2: Nạp/xóa BM02 và Đánh giá thành viên trong Tổ (Tab 4 &amp; Tab 3)</strong>
+                  – Tại Bước 3 màn hình chính, Tổ trưởng có ô <strong>Chọn viên chức nhận Phiếu BM02</strong> để tải lên hoặc xóa BM02 cho toàn bộ thành viên trong tổ mình.<br>
+                  – Vào <strong>Tab 4 – 4. Tổng hợp</strong> (chỉ hiển thị thành viên tổ mình) → bấm <strong>Xem / Duyệt</strong> từng người, mở link minh chứng Drive ☁️ để đối chiếu → tại <strong>Tab 3</strong> nhập điểm thẩm định vào cột <em>2. Tổ trưởng đánh giá</em> rồi bấm <strong>📤 Gửi Lãnh đạo trường</strong> (hoặc <strong>↩ Trả lại VC</strong> nếu thiếu minh chứng).
+                </div>
+              </div>
+              <div class="guide-step-card accent">
+                <div class="guide-step-num">3</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Xử lý khi giáo viên bấm "Đề nghị sửa lại"</strong>
+                  Khi viên chức trong tổ gửi đề nghị sửa lại, trên dòng của viên chức đó ở <strong>Tab 4 (Tổng hợp)</strong> và trên thanh đầu phiếu sẽ hiện nhãn đỏ <strong>🔔 Đề nghị sửa lại</strong> kèm nút màu cam <strong>🔓 Cho phép sửa lại</strong>. Tổ trưởng bấm nút này để mở khóa lại Phần A &amp; Phần B cho viên chức chỉnh sửa bổ sung.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">4</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Nhiệm vụ 3: Đánh giá chất lượng Tổ chuyên môn / Tổ Văn phòng (Phân hệ Tổ)</strong>
+                  Bấm <strong>🏠 Màn hình chính</strong> → chọn <strong>🏫 Đánh giá Tổ chuyên môn, Tổ Văn phòng</strong> → chọn tổ mình → thực hiện 06 Tab: <strong>Tab 1</strong> cập nhật Sổ theo dõi <code>TC-01/TC-03</code> (tích ô <em>Tổ không giao CM12</em> nếu TCM không có CM12 để tự dồn +1đ sang CM04 &amp; CM05); <strong>Tab 2</strong> chấm chi tiết <code>TC-06</code> (100đ); <strong>Tab 3</strong> nhập minh chứng <code>TC-04</code>; <strong>Tab 4</strong> lập <code>TC-02</code> và bấm <strong>📤 Gửi Lãnh đạo phụ trách thẩm định</strong>; <strong>Tab 6</strong> xuất trọn bộ <code>TC-01..06</code> và <code>BB-01</code>.
+                </div>
+              </div>
+            </div>
+            <div class="guide-note">
+              <strong>📌 Lưu ý cho Phó Tổ trưởng (VCQL 04):</strong> Tự đánh giá cá nhân đi đủ 03 bước (gửi Tổ trưởng bằng nút góc dưới bên phải Tab 2); chỉ tải/xóa BM02 của bản thân; ở Phân hệ Tổ có quyền xem hồ sơ tổ mình để hỗ trợ Tổ trưởng.
+            </div>
+          </div>
+
+          <!-- GTAB 5: PHÓ HIỆU TRƯỞNG (NHÓM I.1) -->
+          <div id="gtabVice" class="gtab-panel hidden">
+            <h2 style="margin-top:0;">V. HƯỚNG DẪN TỪNG BƯỚC CHO PHÓ HIỆU TRƯỞNG (NHÓM I.1 – ADMIN)</h2>
+            <p style="font-size:13px;color:#475569;margin-top:0;">Áp dụng cho Phó Hiệu trưởng Đỗ Văn Biền và Phó Hiệu trưởng Bùi Văn Trọng.</p>
+            <div class="guide-step-list">
+              <div class="guide-step-card">
+                <div class="guide-step-num">1</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Tự đánh giá cá nhân (02 bước – Gửi thẳng Hiệu trưởng)</strong>
+                  Chọn phân hệ <strong>Cá nhân</strong> ở khung giữa màn hình → nạp BM02 (Nhóm I.1) → chấm đủ Phần A &amp; Phần B → bấm nút sáng cam <strong>📤 Gửi Ban Giám hiệu</strong> ở cuối bên phải Tab 2.
+                </div>
+              </div>
+              <div class="guide-step-card accent">
+                <div class="guide-step-num">2</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Tải/xóa BM02 toàn trường &amp; Quyền sửa điểm thành phần 06 trục</strong>
+                  Tại Bước 3 màn hình chính, Phó Hiệu trưởng có quyền chọn tải hoặc xóa Phiếu BM02 cho <strong>tất cả 54 viên chức</strong>. Trong <strong>Tab 2 (Phần B)</strong>, Phó Hiệu trưởng được mở khóa quyền sửa trực tiếp ô <strong>Điểm giao</strong> thành phần từng công việc và sử dụng nút <strong>⚖️ Chuẩn hóa điểm 6 trục</strong> để cân bằng tỷ lệ điểm đúng quy chế.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">3</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Thẩm định 54 viên chức, mở khóa sửa lại &amp; Cấp lại mật khẩu</strong>
+                  Vào <strong>Tab 4 (Tổng hợp)</strong> xem toàn trường, bấm <strong>Xem / Duyệt</strong> kiểm tra xác suất minh chứng Drive, bấm <strong>🔓 Cho phép sửa lại</strong> khi Tổ trưởng/viên chức đề nghị mở khóa, hoặc phối hợp phê duyệt. Bấm tab <strong>🔑 Cấp MK</strong> trên thanh tiêu đề (khi có chấm đỏ) để đặt lại mật khẩu về mặc định cho viên chức.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">4</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Thẩm định Đánh giá Tổ theo phân công Điều 37 Quy chế 444</strong>
+                  Chọn phân hệ <strong>Đánh giá Tổ</strong>: <strong>Đ/c Đỗ Văn Biền</strong> thẩm định 02 tổ (<em>Sử - Địa - KT&amp;PL; Công nghệ - GDTC - QPAN</em>); <strong>Đ/c Bùi Văn Trọng</strong> thẩm định 03 tổ (<em>Ngoại ngữ; Ngữ văn; Văn phòng</em>) và xem <strong>Tab 5 (Tổng hợp 07 Tổ – TC-05)</strong>. Tại Tab 2 (<code>TC-06</code>) bấm <em>Sao chép điểm Tổ sang Thẩm định</em> rồi điều chỉnh → sang Tab 4 (<code>TC-02</code>) bấm <strong>↩ Trả lại Tổ</strong> hoặc <strong>📤 Thẩm định xong → Trình Hiệu trưởng</strong>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GTAB 6: HIỆU TRƯỞNG (QUẢN TRỊ CAO NHẤT) -->
+          <div id="gtabPrincipal" class="gtab-panel hidden">
+            <h2 style="margin-top:0;">VI. HƯỚNG DẪN TỪNG BƯỚC CHO HIỆU TRƯỞNG (QUẢN TRỊ CAO NHẤT)</h2>
+            <p style="font-size:13px;color:#475569;margin-top:0;">Tài khoản <code>hieutruong@c3nguyendu.edu.vn</code> có toàn quyền quản trị, phê duyệt toàn trường và vận hành bản chính thức.</p>
+            <div class="guide-step-list">
+              <div class="guide-step-card">
+                <div class="guide-step-num">1</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Quản trị kho Drive, Năm học, Nhân sự &amp; Cấp lại mật khẩu</strong>
+                  – Bấm tab thả xuống <strong>☁️ Đã đồng bộ ▾ → ⚙️ Đồng bộ đám mây (Cài đặt) → 📁 Khởi tạo 54 thư mục viên chức trên Drive</strong> (chạy 01 lần đầu năm học).<br>
+                  – Tạo năm học mới bằng nút <strong>+ Năm</strong> ở Bước 1; thêm/xóa nhân sự ở Tab 4 (<strong>+ Thêm viên chức</strong> / nút <strong>×</strong>); duyệt cấp lại mật khẩu tại tab <strong>🔑 Cấp MK</strong>.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">2</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Tự đánh giá cá nhân Hiệu trưởng (01 bước – Gửi Sở GD&amp;ĐT)</strong>
+                  Chọn phân hệ <strong>Cá nhân</strong> → nạp nhiệm vụ theo QĐ 5519/QĐ-SGDĐT → chấm Phần A, Phần B → bấm nút <strong>✅ Hoàn thành tự đánh giá</strong> trên thanh đầu phiếu (không có nút gửi tổ trưởng) → vào Tab 5 xuất phiếu gửi Sở GD&amp;ĐT.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">3</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Phê duyệt toàn thể 54 viên chức &amp; Kiểm soát trần HTXS (20% / 25%)</strong>
+                  Có toàn quyền tải/xóa BM02 và sửa điểm thành phần 06 trục cho mọi viên chức. Vào <strong>Tab 4 (Tổng hợp)</strong> trực tiếp chấm/duyệt phiếu của 02 PHT, 07 Tổ trưởng và toàn trường; bật/tắt ô <strong>Trần HTXS 25%</strong> (mặc định 20%); bấm <strong>✅ Phê duyệt chính thức</strong> (hoặc <em>Mở lại</em> khi cần chỉnh); vào Tab 5 xuất <em>Phiếu Lãnh đạo trường đầy đủ 3 cấp (Quý/Năm – BM01)</em> có sẵn chữ ký Hiệu trưởng Nguyễn Thanh Tùng và bảng Excel <code>.csv</code>.
+                </div>
+              </div>
+              <div class="guide-step-card">
+                <div class="guide-step-num">4</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Quản trị, thẩm định &amp; công nhận xếp loại 07 Tổ (Phân hệ Tổ)</strong>
+                  Chọn phân hệ <strong>Đánh giá Tổ</strong> (hiển thị đủ 07 tổ): chọn Phương án B1 (30đ hoặc 25đ + 5đ đột xuất B1.2) ở Tab 1; trực tiếp thẩm định 02 tổ phụ trách (<em>Tổ Toán - Tin</em> và <em>Tổ Lý - Hóa - Sinh</em>); kiểm soát trần tối đa <strong>01 tổ HTXS / 07 tổ</strong> tại Tab 5 (<code>TC-05</code>); mở Tab 4 từng tổ bấm <strong>✅ Hiệu trưởng công nhận chính thức</strong> → vào Tab 6 xuất <code>TC-05</code> và <code>BB-02</code>.
+                </div>
+              </div>
+              <div class="guide-step-card accent">
+                <div class="guide-step-num">5</div>
+                <div class="guide-step-body">
+                  <strong class="st-title">Sao lưu &amp; Khôi phục dữ liệu từ đầu (Reset bản chính thức)</strong>
+                  Trước khi xóa dữ liệu chạy thử: bấm <strong>☁️ Đã đồng bộ ▾ → 🔄 Tải dữ liệu mới nhất</strong>, sau đó vào Tab 5 chọn <strong>Sao lưu toàn bộ dữ liệu (.json)</strong>. Khi sẵn sàng chạy bản chính thức, bấm <strong>☁️ Đã đồng bộ ▾ → 🗑️ Reset dữ liệu từ đầu</strong> (chỉ hiện với Hiệu trưởng), tích chọn phạm vi xóa, gõ chữ <code>RESET</code> và bấm xác nhận. Mọi thiết bị khác khi đăng nhập lại sẽ tự động làm trắng theo bản chính thức.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
   <footer class="app-footer no-print">
     <span>Hệ thống đánh giá viên chức theo KPI do trường THPT Nguyễn Du, tỉnh Ninh Bình phát triển từ năm 2026</span>
@@ -1932,13 +2363,53 @@ async function safeGasFetch(url, options = {}, retries = 2) {
 
 
 function onTopTabClick(tabId) {
-  ['topTabHub', 'topTabSync', 'btnAdminReset'].forEach(id => {
+  ['topTabHub', 'topTabSync', 'btnAdminReset', 'topTabGuide'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('active');
   });
-  const map = { hub: 'topTabHub', sync: 'topTabSync', reset: 'btnAdminReset' };
+  const map = { hub: 'topTabHub', sync: 'topTabSync', reset: 'btnAdminReset', guide: 'topTabGuide' };
   const target = document.getElementById(map[tabId]);
   if (target) target.classList.add('active');
+}
+
+function getRecommendedGuideTab(u) {
+  if (!u) return 'gtabCommon';
+  if (isPrincipalUser(u)) return 'gtabPrincipal';
+  if (u.role === 'ADMIN') return 'gtabVice';
+  if (u.role === 'DEPT' || isGroupOne(u)) return 'gtabDept';
+  if (String(u.posGroup || '').toUpperCase() === 'III') return 'gtabOffice';
+  return 'gtabTeacher';
+}
+
+function switchGuideTab(tabId) {
+  document.querySelectorAll('#guideView .gtab-panel').forEach(p => p.classList.add('hidden'));
+  const target = document.getElementById(tabId);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('#guideView .chrome-tabs .tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-gtab') === tabId);
+  });
+}
+
+function openGuideView() {
+  closeSyncMenu();
+  onTopTabClick('guide');
+  document.getElementById('hubView').classList.add('hidden');
+  document.getElementById('workspaceView').classList.add('hidden');
+  document.getElementById('orgWorkspaceView').classList.add('hidden');
+  document.getElementById('guideView').classList.remove('hidden');
+  const recTab = getRecommendedGuideTab(currentUser);
+  const roleNames = {
+    gtabPrincipal: 'Đang mở mục: Hiệu trưởng (Quản trị)',
+    gtabVice: 'Đang mở mục: Phó Hiệu trưởng',
+    gtabDept: 'Đang mở mục: Tổ trưởng & Tổ phó',
+    gtabOffice: 'Đang mở mục: Viên chức Văn phòng (Nhóm III)',
+    gtabTeacher: 'Đang mở mục: Giáo viên (Nhóm II)',
+    gtabCommon: 'Đang mở mục: Hướng dẫn chung'
+  };
+  const pill = document.getElementById('guideRoleHint');
+  if (pill) pill.textContent = roleNames[recTab] || '';
+  switchGuideTab(recTab);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleSyncMenu(ev) {
@@ -3273,6 +3744,7 @@ function showHub() {
   document.getElementById('hubView').classList.remove('hidden');
   document.getElementById('workspaceView').classList.add('hidden');
   document.getElementById('orgWorkspaceView').classList.add('hidden');
+  const gv = document.getElementById('guideView'); if (gv) gv.classList.add('hidden');
   const isGrp1 = isGroupOne(currentUser);
   const modeBar = document.getElementById('hubModeSelector');
   if (modeBar) modeBar.classList.toggle('hidden', !isGrp1);
@@ -3947,6 +4419,7 @@ function onPositionGroupChange(pgKey) { const rec = getRecord(activeStaffEmail);
 
 function enterWorkspace() {
   document.getElementById('hubView').classList.add('hidden');
+  const gvW = document.getElementById('guideView'); if (gvW) gvW.classList.add('hidden');
   document.getElementById('workspaceView').classList.remove('hidden');
   document.getElementById('wsPeriod').textContent = `${activeYear} • ${activeQuarter}`;
   populateStaffSelect(); switchTab('tabA');
@@ -5469,6 +5942,7 @@ function renderOrgHubInfo() {
 function enterOrgWorkspace() {
   document.getElementById('hubView').classList.add('hidden');
   document.getElementById('workspaceView').classList.add('hidden');
+  const gvO = document.getElementById('guideView'); if (gvO) gvO.classList.add('hidden');
   document.getElementById('orgWorkspaceView').classList.remove('hidden');
 
   const orgs = getAccessibleOrgs(currentUser);
